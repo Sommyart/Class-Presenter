@@ -4,6 +4,9 @@ import { db } from "../../helpers/db";
 import { getServerUserSession } from "../../helpers/getServerUserSession";
 import { schema, OutputType, SlideDetail } from "./detail_GET.schema";
 
+// Signed links last 6 hours (the presenter also refreshes them every 30 minutes).
+const SIGNED_URL_SECONDS = 6 * 60 * 60;
+
 function toNum(value: unknown): number {
   if (typeof value === "number") return value;
   if (typeof value === "bigint") return Number(value);
@@ -59,7 +62,7 @@ export async function handle(request: Request) {
           const signed = await getUrl({
             visibility: "private",
             filename: row.thumbnailPath,
-            expiresInSeconds: 3600,
+            expiresInSeconds: SIGNED_URL_SECONDS,
           });
           thumbnailUrl = signed.ok ? signed.url : null;
         }
@@ -68,7 +71,7 @@ export async function handle(request: Request) {
           const signed = await getUrl({
             visibility: "private",
             filename: row.audioPath,
-            expiresInSeconds: 3600,
+            expiresInSeconds: SIGNED_URL_SECONDS,
           });
           audioUrl = signed.ok ? signed.url : null;
         }
@@ -89,7 +92,7 @@ export async function handle(request: Request) {
       const signed = await getUrl({
         visibility: "private",
         filename: presentation.audioPath,
-        expiresInSeconds: 3600,
+        expiresInSeconds: SIGNED_URL_SECONDS,
       });
       presentationAudioUrl = signed.ok ? signed.url : null;
     }

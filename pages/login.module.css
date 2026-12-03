@@ -39,9 +39,9 @@
 }
 
 .brandIcon {
-  width: 18px;
-  height: 18px;
-  color: var(--primary);
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 3px 5px rgba(80, 40, 190, 0.35));
 }
 
 .title {

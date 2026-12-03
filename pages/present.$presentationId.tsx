@@ -98,7 +98,24 @@ export default function PresentPage() {
   const navigate = useNavigate();
 
   // Same query key the editor writes to, so edited timers are what loads here.
-  const { data, isLoading, isError, error } = usePresentationDetail(presentationId);
+  const { data, isLoading, isError, error, refetch } = usePresentationDetail(presentationId);
+
+  // Slide images are served through signed links that expire. Keep them fresh
+  // while presenting: refresh every 30 minutes, and refresh straight away if
+  // an image fails to load (expired link, dropped connection).
+  useEffect(() => {
+    const timer = setInterval(() => {
+      void refetch();
+    }, 30 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [refetch]);
+  const lastImageRefetchRef = useRef(0);
+  const handleSlideImageError = useCallback(() => {
+    const now = Date.now();
+    if (now - lastImageRefetchRef.current < 10_000) return;
+    lastImageRefetchRef.current = now;
+    void refetch();
+  }, [refetch]);
   const markPresented = useMarkPresented();
 
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -617,6 +634,7 @@ export default function PresentPage() {
                 src={slideAnim.fromUrl}
                 alt=""
                 aria-hidden="true"
+                onError={handleSlideImageError}
                 className={`${styles.slideImage} ${styles.leaving} ${styles[`leave_${slideAnim.style}`]}`}
                 style={{ "--dir": slideAnim.dir === "forward" ? 1 : -1 } as React.CSSProperties}
               />
@@ -626,6 +644,7 @@ export default function PresentPage() {
               key={currentSlide.id}
               src={currentSlide.thumbnailUrl}
               alt={`Slide ${state.currentSlideIndex + 1}`}
+              onError={handleSlideImageError}
               className={`${styles.slideImage} ${
                 // Only while the transition runs. Once it ends the image has no
                 // transform or animation left, so the browser draws it pixel-sharp.

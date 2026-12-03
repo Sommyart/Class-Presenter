@@ -30,7 +30,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
         <Link to="/" className={styles.brand}>
-          <Clock3 className={styles.brandIcon} />
+          <img src="/icons/icon-192.png" alt="" className={styles.brandIcon} />
           <span>
             <span className={styles.brandName}>Class</span>
             <span className={styles.brandAccent}>Presenter</span>

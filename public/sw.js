@@ -4,7 +4,7 @@
  * - Pages: network first, falling back to the cached app shell when offline.
  * - /assets/* (content-hashed by the build) and icons: cache first.
  */
-const VERSION = "cp-v1";
+const VERSION = "cp-v2";
 const SHELL = "cp-shell-" + VERSION;
 const ASSETS = "cp-assets-" + VERSION;
 const PRECACHE = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];

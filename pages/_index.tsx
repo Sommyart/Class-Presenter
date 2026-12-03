@@ -122,7 +122,7 @@ export default function LandingPage() {
       <header className={styles.nav}>
         <div className={styles.navInner}>
           <Link to="/" className={styles.brand}>
-            <Clock3 className={styles.brandIcon} />
+            <img src="/icons/icon-192.png" alt="" className={styles.brandIcon} />
             <span>ClassPresenter</span>
           </Link>
           <nav className={styles.navLinks}>
@@ -134,7 +134,7 @@ export default function LandingPage() {
             <Button asChild variant="ghost" size="sm">
               <Link to="/dashboard">Open App</Link>
             </Button>
-            <Button asChild variant="primary" size="sm">
+            <Button asChild variant="primary" size="sm" className={styles.navCta}>
               <Link to="/presentations">Start Presenting</Link>
             </Button>
           </div>
@@ -168,15 +168,53 @@ export default function LandingPage() {
               </Button>
             </div>
 
-            <div className={styles.heroMock} aria-hidden="true">
-              <div className={styles.heroMockBar}>
-                <span className={styles.heroMockDot} />
-                <span className={styles.heroMockDot} />
-                <span className={styles.heroMockDot} />
+            <div className={styles.preview} aria-hidden="true">
+              <div className={styles.previewGlow} />
+              <div className={styles.monitor}>
+                <div className={styles.monitorBody}>
+                  <div className={styles.screen}>
+                    <div className={styles.screenTop}>
+                      <span className={styles.pill}>
+                        <i className={styles.pillDot} />
+                        Total 18:24
+                      </span>
+                      <span className={styles.slideCount}>Slide 4 / 12</span>
+                    </div>
+                    <div className={styles.screenSlide}>
+                      <span className={styles.slideKicker}>Q3 RESULTS</span>
+                      <span className={styles.slideHeading}>Revenue up 24%</span>
+                      <div className={styles.bars}>
+                        {[34, 48, 42, 66, 84].map((h, i) => (
+                          <span key={i} style={{ height: `${h}%` }} />
+                        ))}
+                      </div>
+                    </div>
+                    <div className={styles.ringWrap}>
+                      <svg viewBox="0 0 100 100" className={styles.ring}>
+                        <circle cx="50" cy="50" r="40" className={styles.ringTrack} />
+                        <circle cx="50" cy="50" r="40" className={styles.ringArc} pathLength={100} />
+                      </svg>
+                      <span className={styles.ringText}>01:30</span>
+                    </div>
+                    <div className={styles.progress}>
+                      <span />
+                    </div>
+                  </div>
+                  <i className={styles.led} />
+                </div>
+                <div className={styles.neck} />
+                <div className={styles.base} />
               </div>
-              <div className={styles.heroMockSlide}>
-                <span className={styles.heroMockSlideText}>Q3 Results — Slide 4 / 12</span>
-                <div className={styles.heroMockTimer}>18:24</div>
+              <div className={`${styles.floatCard} ${styles.floatWarn}`}>
+                <BellRing size={16} />
+                1:00 left on this slide
+              </div>
+              <div className={`${styles.floatCard} ${styles.floatDeck}`}>
+                <span className={styles.deckThumb} />
+                <span className={styles.deckText}>
+                  <b>Sales Training</b>
+                  <small>12 slides · 45 min</small>
+                </span>
               </div>
             </div>
           </div>
@@ -306,7 +344,7 @@ export default function LandingPage() {
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.brand}>
-            <Clock3 className={styles.brandIcon} />
+            <img src="/icons/icon-192.png" alt="" className={styles.brandIcon} />
             <span>ClassPresenter</span>
           </div>
           <p>© {new Date().getFullYear()} ClassPresenter. Present with confidence.</p>

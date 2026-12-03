@@ -5,11 +5,16 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: box-shadow var(--animation-duration-fast) ease, border-color var(--animation-duration-fast) ease;
+  box-shadow: var(--shadow);
+  transition:
+    box-shadow var(--animation-duration-normal) ease,
+    border-color var(--animation-duration-fast) ease,
+    transform var(--animation-duration-normal) ease;
 }
 
 .card:hover {
-  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
   border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
 }
 

@@ -41,10 +41,10 @@
 }
 
 .brandIcon {
-  width: 18px;
-  height: 18px;
-  color: var(--primary);
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
+  filter: drop-shadow(0 3px 5px rgba(80, 40, 190, 0.35));
 }
 
 .nav {
@@ -72,8 +72,9 @@
 }
 
 .navItemActive {
-  background: var(--primary);
+  background: linear-gradient(180deg, var(--primary-top), var(--primary));
   color: var(--primary-foreground);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 10px rgba(124, 92, 231, 0.3);
 }
 
 .navIcon {
