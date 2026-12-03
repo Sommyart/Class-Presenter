@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { z } from "zod";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Form,
   FormControl,
@@ -103,6 +103,10 @@ export const PasswordLoginForm: React.FC<PasswordLoginFormProps> = ({
           </FormControl>
           <FormMessage />
         </FormItem>
+
+        <Link to="/forgot-password" className={styles.forgotLink}>
+          Forgot password?
+        </Link>
 
         <Button
           type="submit"

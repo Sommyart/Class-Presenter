@@ -560,11 +560,11 @@ var require_dist_cjs = __commonJS({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/transport/getSmithyContext.js
-var import_types3, getSmithyContext;
+var import_types, getSmithyContext;
 var init_getSmithyContext = __esm({
   "node_modules/@smithy/core/dist-es/submodules/transport/getSmithyContext.js"() {
-    import_types3 = __toESM(require_dist_cjs());
-    getSmithyContext = (context) => context[import_types3.SMITHY_CONTEXT_KEY] || (context[import_types3.SMITHY_CONTEXT_KEY] = {});
+    import_types = __toESM(require_dist_cjs());
+    getSmithyContext = (context) => context[import_types.SMITHY_CONTEXT_KEY] || (context[import_types.SMITHY_CONTEXT_KEY] = {});
   }
 });
 
@@ -735,13 +735,13 @@ var init_parseQueryString = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/transport/parseUrl.js
-var parseUrl2;
+var parseUrl;
 var init_parseUrl = __esm({
   "node_modules/@smithy/core/dist-es/submodules/transport/parseUrl.js"() {
     init_parseQueryString();
-    parseUrl2 = (url) => {
+    parseUrl = (url) => {
       if (typeof url === "string") {
-        return parseUrl2(new URL(url));
+        return parseUrl(new URL(url));
       }
       const { hostname, pathname, port, protocol, search } = url;
       let query;
@@ -768,7 +768,7 @@ var init_toEndpointV1 = __esm({
     toEndpointV1 = (endpoint) => {
       if (typeof endpoint === "object") {
         if ("url" in endpoint) {
-          const v1Endpoint = parseUrl2(endpoint.url);
+          const v1Endpoint = parseUrl(endpoint.url);
           if (endpoint.headers) {
             v1Endpoint.headers = {};
             for (const name in endpoint.headers) {
@@ -781,7 +781,7 @@ var init_toEndpointV1 = __esm({
         }
         return endpoint;
       }
-      return parseUrl2(endpoint);
+      return parseUrl(endpoint);
     };
   }
 });
@@ -895,7 +895,7 @@ var init_poller = __esm({
     init_circularReplacer();
     init_sleep();
     init_waiter();
-    runPolling = async ({ minDelay, maxDelay, maxWaitTime, abortController, client: client3, abortSignal }, input, acceptorChecks) => {
+    runPolling = async ({ minDelay, maxDelay, maxWaitTime, abortController, client: client2, abortSignal }, input, acceptorChecks) => {
       const observedResponses = {};
       const [minDelayMs, maxDelayMs] = [minDelay * 1e3, maxDelay * 1e3];
       let currentAttempt = 0;
@@ -916,7 +916,7 @@ var init_poller = __esm({
           }
           await sleep(delayMs / 1e3);
         }
-        const { state: state2, reason } = await acceptorChecks(client3, input);
+        const { state: state2, reason } = await acceptorChecks(client2, input);
         if (reason) {
           const message2 = createMessageFromResponse(reason);
           observedResponses[message2] |= 0;
@@ -927,12 +927,12 @@ var init_poller = __esm({
         }
         currentAttempt += 1;
         if (!didWarn403 && Date.now() >= warn403Time) {
-          checkWarn403(observedResponses, client3);
+          checkWarn403(observedResponses, client2);
           didWarn403 = true;
         }
       }
     };
-    checkWarn403 = (observedResponses = {}, client3) => {
+    checkWarn403 = (observedResponses = {}, client2) => {
       const orderedErrors = Object.keys(observedResponses);
       let maxCount = 0;
       let count403 = 0;
@@ -943,7 +943,7 @@ var init_poller = __esm({
           count403 += n3;
         }
       }
-      const clientLogger = client3?.config?.logger;
+      const clientLogger = client2?.config?.logger;
       const warningLogger = typeof clientLogger?.warn === "function" && !clientLogger.constructor?.name?.includes?.("NoOpLogger") ? clientLogger : console;
       if (count403 >= 3 || orderedErrors[orderedErrors.length - 1]?.startsWith("403:")) {
         warningLogger.warn(`@smithy/util-waiter WARN - 403 status code encountered during waiter polling.`);
@@ -1264,8 +1264,8 @@ var init_Schema = __esm({
       namespace;
       traits;
       static assign(instance2, values2) {
-        const schema20 = Object.assign(instance2, values2);
-        return schema20;
+        const schema23 = Object.assign(instance2, values2);
+        return schema23;
       }
       static [Symbol.hasInstance](lhs) {
         const isPrototype = this.prototype.isPrototypeOf(lhs);
@@ -1457,12 +1457,12 @@ var init_NormalizedSchema = __esm({
         this.memberName = memberName;
         const traitStack = [];
         let _ref = ref;
-        let schema20 = ref;
+        let schema23 = ref;
         this._isMemberSchema = false;
         while (isMemberSchema(_ref)) {
           traitStack.push(_ref[1]);
           _ref = _ref[0];
-          schema20 = deref(_ref);
+          schema23 = deref(_ref);
           this._isMemberSchema = true;
         }
         if (traitStack.length > 0) {
@@ -1474,20 +1474,20 @@ var init_NormalizedSchema = __esm({
         } else {
           this.memberTraits = 0;
         }
-        if (schema20 instanceof _NormalizedSchema) {
+        if (schema23 instanceof _NormalizedSchema) {
           const computedMemberTraits = this.memberTraits;
-          Object.assign(this, schema20);
-          this.memberTraits = Object.assign({}, computedMemberTraits, schema20.getMemberTraits(), this.getMemberTraits());
+          Object.assign(this, schema23);
+          this.memberTraits = Object.assign({}, computedMemberTraits, schema23.getMemberTraits(), this.getMemberTraits());
           this.normalizedTraits = void 0;
-          this.memberName = memberName ?? schema20.memberName;
+          this.memberName = memberName ?? schema23.memberName;
           return;
         }
-        this.schema = deref(schema20);
+        this.schema = deref(schema23);
         if (isStaticSchema(this.schema)) {
           this.name = `${this.schema[1]}#${this.schema[2]}`;
           this.traits = this.schema[3];
         } else {
-          this.name = this.memberName ?? String(schema20);
+          this.name = this.memberName ?? String(schema23);
           this.traits = 0;
         }
         if (this._isMemberSchema && !memberName) {
@@ -1635,8 +1635,8 @@ var init_NormalizedSchema = __esm({
         if (!isDoc && !isMap2) {
           throw new Error(`@smithy/core/schema - cannot get key for non-map: ${this.getName(true)}`);
         }
-        const schema20 = this.getSchema();
-        const memberSchema = isDoc ? 15 : schema20[4] ?? 0;
+        const schema23 = this.getSchema();
+        const memberSchema = isDoc ? 15 : schema23[4] ?? 0;
         return member([memberSchema, 0], "key");
       }
       getValueSchema() {
@@ -1789,11 +1789,11 @@ var init_TypeRegistry = __esm({
           }
         }
       }
-      register(shapeId, schema20) {
+      register(shapeId, schema23) {
         const qualifiedName = this.normalizeShapeId(shapeId);
         for (const r5 of [this, _TypeRegistry.for(qualifiedName.split("#")[0])]) {
           if (!r5.schemas.has(qualifiedName)) {
-            r5.schemas.set(qualifiedName, schema20);
+            r5.schemas.set(qualifiedName, schema23);
           }
         }
       }
@@ -1803,9 +1803,9 @@ var init_TypeRegistry = __esm({
           if (!shapeId.includes("#")) {
             const suffix = "#" + shapeId;
             const candidates = [];
-            for (const [shapeId2, schema20] of this.schemas.entries()) {
+            for (const [shapeId2, schema23] of this.schemas.entries()) {
               if (shapeId2.endsWith(suffix)) {
-                candidates.push(schema20);
+                candidates.push(schema23);
               }
             }
             if (candidates.length === 1) {
@@ -1851,9 +1851,9 @@ var init_TypeRegistry = __esm({
         return void 0;
       }
       find(predicate) {
-        for (const schema20 of this.schemas.values()) {
-          if (predicate(schema20)) {
-            return schema20;
+        for (const schema23 of this.schemas.values()) {
+          if (predicate(schema23)) {
+            return schema23;
           }
         }
         return void 0;
@@ -1923,11 +1923,11 @@ var init_schema = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/client/smithy-client/schemaLogFilter.js
-function schemaLogFilter(schema20, data) {
+function schemaLogFilter(schema23, data) {
   if (data == null) {
     return data;
   }
-  const ns = NormalizedSchema.of(schema20);
+  const ns = NormalizedSchema.of(schema23);
   if (ns.getMergedTraits().sensitive) {
     return SENSITIVE_STRING;
   }
@@ -1962,10 +1962,10 @@ var init_schemaLogFilter = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/client/smithy-client/command.js
-var import_types4, operationEventStreamMarker, Command, ClassBuilder;
+var import_types2, operationEventStreamMarker, Command, ClassBuilder;
 var init_command = __esm({
   "node_modules/@smithy/core/dist-es/submodules/client/smithy-client/command.js"() {
-    import_types4 = __toESM(require_dist_cjs());
+    import_types2 = __toESM(require_dist_cjs());
     init_MiddlewareStack();
     init_schemaLogFilter();
     init_schema();
@@ -1982,7 +1982,7 @@ var init_command = __esm({
         }
         const stack = clientStack.concat(this.middlewareStack);
         const { logger: logger2 } = configuration;
-        const additionalSmithyContext = additionalContext[import_types4.SMITHY_CONTEXT_KEY];
+        const additionalSmithyContext = additionalContext[import_types2.SMITHY_CONTEXT_KEY];
         const handlerExecutionContext = {
           logger: logger2,
           clientName,
@@ -1990,7 +1990,7 @@ var init_command = __esm({
           inputFilterSensitiveLog,
           outputFilterSensitiveLog,
           ...additionalContext,
-          [import_types4.SMITHY_CONTEXT_KEY]: {
+          [import_types2.SMITHY_CONTEXT_KEY]: {
             ...additionalSmithyContext,
             commandInstance: this,
             ...smithyContext,
@@ -2004,14 +2004,14 @@ var init_command = __esm({
           delete requestOptions.metricsRecorder;
         }
         let isEventStream;
-        const schema20 = this.schema;
-        const marker = schema20?.[operationEventStreamMarker];
+        const schema23 = this.schema;
+        const marker = schema23?.[operationEventStreamMarker];
         if (marker !== void 0) {
           isEventStream = marker;
-        } else if (schema20) {
-          if (Array.isArray(schema20) && schema20[0] === 9) {
-            const [, , , , input$, output$] = schema20;
-            isEventStream = schema20[operationEventStreamMarker] = Boolean(NormalizedSchema.of(input$).getEventStreamMember() || NormalizedSchema.of(output$).getEventStreamMember());
+        } else if (schema23) {
+          if (Array.isArray(schema23) && schema23[0] === 9) {
+            const [, , , , input$, output$] = schema23;
+            isEventStream = schema23[operationEventStreamMarker] = Boolean(NormalizedSchema.of(input$).getEventStreamMember() || NormalizedSchema.of(output$).getEventStreamMember());
           }
         }
         if (isEventStream) {
@@ -2341,18 +2341,18 @@ var init_emitWarningIfUnsupportedVersion2 = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/client/smithy-client/extensions/checksum.js
-var import_types5, knownAlgorithms, getChecksumConfiguration, resolveChecksumRuntimeConfig;
+var import_types3, knownAlgorithms, getChecksumConfiguration, resolveChecksumRuntimeConfig;
 var init_checksum = __esm({
   "node_modules/@smithy/core/dist-es/submodules/client/smithy-client/extensions/checksum.js"() {
     init_transport();
-    import_types5 = __toESM(require_dist_cjs());
-    knownAlgorithms = Object.values(import_types5.AlgorithmId);
+    import_types3 = __toESM(require_dist_cjs());
+    knownAlgorithms = Object.values(import_types3.AlgorithmId);
     getChecksumConfiguration = (runtimeConfig) => {
       const checksumAlgorithms = [];
-      for (const id in import_types5.AlgorithmId) {
-        if (!hasOwn(import_types5.AlgorithmId, id))
+      for (const id in import_types3.AlgorithmId) {
+        if (!hasOwn(import_types3.AlgorithmId, id))
           continue;
-        const algorithmId = import_types5.AlgorithmId[id];
+        const algorithmId = import_types3.AlgorithmId[id];
         if (runtimeConfig[algorithmId] === void 0) {
           continue;
         }
@@ -2661,7 +2661,7 @@ var init_client_command_builder = __esm({
 // node_modules/@smithy/core/dist-es/submodules/client/index.js
 var client_exports = {};
 __export(client_exports, {
-  AlgorithmId: () => import_types5.AlgorithmId,
+  AlgorithmId: () => import_types3.AlgorithmId,
   Client: () => Client,
   Command: () => Command,
   NoOpLogger: () => NoOpLogger,
@@ -3837,10 +3837,10 @@ var init_fromValue = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/config/property-provider/memoize.js
-var memoize2;
+var memoize;
 var init_memoize = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/property-provider/memoize.js"() {
-    memoize2 = (provider, isExpired, requiresRefresh) => {
+    memoize = (provider, isExpired, requiresRefresh) => {
       let resolved;
       let pending;
       let hasResult;
@@ -3970,14 +3970,14 @@ var init_getProfileName = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getSSOTokenFilepath.js
-import { createHash as createHash2 } from "node:crypto";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 var getSSOTokenFilepath;
 var init_getSSOTokenFilepath = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getSSOTokenFilepath.js"() {
     init_getHomeDir();
     getSSOTokenFilepath = (id) => {
-      const hasher = createHash2("sha1");
+      const hasher = createHash("sha1");
       const cacheName = hasher.update(id).digest("hex");
       return join(getHomeDir(), ".aws", "sso", "cache", `${cacheName}.json`);
     };
@@ -4011,20 +4011,20 @@ var init_constants3 = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getConfigData.js
-var import_types6, getConfigData;
+var import_types4, getConfigData;
 var init_getConfigData = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getConfigData.js"() {
-    import_types6 = __toESM(require_dist_cjs());
+    import_types4 = __toESM(require_dist_cjs());
     init_constants3();
     getConfigData = (data) => Object.entries(data).filter(([key2]) => {
       const indexOfSeparator = key2.indexOf(CONFIG_PREFIX_SEPARATOR);
       if (indexOfSeparator === -1) {
         return false;
       }
-      return Object.values(import_types6.IniSectionType).includes(key2.substring(0, indexOfSeparator));
+      return Object.values(import_types4.IniSectionType).includes(key2.substring(0, indexOfSeparator));
     }).reduce((acc, [key2, value]) => {
       const indexOfSeparator = key2.indexOf(CONFIG_PREFIX_SEPARATOR);
-      const updatedKey = key2.substring(0, indexOfSeparator) === import_types6.IniSectionType.PROFILE ? key2.substring(indexOfSeparator + 1) : key2;
+      const updatedKey = key2.substring(0, indexOfSeparator) === import_types4.IniSectionType.PROFILE ? key2.substring(indexOfSeparator + 1) : key2;
       acc[updatedKey] = value;
       return acc;
     }, {
@@ -4056,10 +4056,10 @@ var init_getCredentialsFilepath = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/parseIni.js
-var import_types7, prefixKeyRegex, profileNameBlockList, parseIni;
+var import_types5, prefixKeyRegex, profileNameBlockList, parseIni;
 var init_parseIni = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/parseIni.js"() {
-    import_types7 = __toESM(require_dist_cjs());
+    import_types5 = __toESM(require_dist_cjs());
     init_constants3();
     prefixKeyRegex = /^([\w-]+)\s(["'])?([\w-@+.%:/]+)\2$/;
     profileNameBlockList = ["__proto__", "profile __proto__"];
@@ -4077,7 +4077,7 @@ var init_parseIni = __esm({
           const matches = prefixKeyRegex.exec(sectionName);
           if (matches) {
             const [, prefix, , name] = matches;
-            if (Object.values(import_types7.IniSectionType).includes(prefix)) {
+            if (Object.values(import_types5.IniSectionType).includes(prefix)) {
               currentSection = [prefix, name].join(CONFIG_PREFIX_SEPARATOR);
             }
           } else {
@@ -4172,12 +4172,12 @@ var init_loadSharedConfigFiles = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getSsoSessionData.js
-var import_types8, getSsoSessionData;
+var import_types6, getSsoSessionData;
 var init_getSsoSessionData = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getSsoSessionData.js"() {
-    import_types8 = __toESM(require_dist_cjs());
+    import_types6 = __toESM(require_dist_cjs());
     init_loadSharedConfigFiles();
-    getSsoSessionData = (data) => Object.entries(data).filter(([key2]) => key2.startsWith(import_types8.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR)).reduce((acc, [key2, value]) => ({ ...acc, [key2.substring(key2.indexOf(CONFIG_PREFIX_SEPARATOR) + 1)]: value }), {});
+    getSsoSessionData = (data) => Object.entries(data).filter(([key2]) => key2.startsWith(import_types6.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR)).reduce((acc, [key2, value]) => ({ ...acc, [key2.substring(key2.indexOf(CONFIG_PREFIX_SEPARATOR) + 1)]: value }), {});
   }
 });
 
@@ -4316,12 +4316,12 @@ var init_fromSharedConfigFiles = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/config/node-config-provider/fromStatic.js
-var isFunction2, fromStatic;
+var isFunction, fromStatic;
 var init_fromStatic = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/node-config-provider/fromStatic.js"() {
     init_fromValue();
-    isFunction2 = (func) => typeof func === "function";
-    fromStatic = (defaultValue) => isFunction2(defaultValue) ? async () => await defaultValue() : fromValue(defaultValue);
+    isFunction = (func) => typeof func === "function";
+    fromStatic = (defaultValue) => isFunction(defaultValue) ? async () => await defaultValue() : fromValue(defaultValue);
   }
 });
 
@@ -4337,7 +4337,7 @@ var init_configLoader = __esm({
     loadConfig = ({ environmentVariableSelector, configFileSelector, default: defaultValue }, configuration = {}) => {
       const { signingName, logger: logger2 } = configuration;
       const envOptions = { signingName, logger: logger2 };
-      return memoize2(chain(fromEnv(environmentVariableSelector, envOptions), fromSharedConfigFiles(configFileSelector, configuration), fromStatic(defaultValue)));
+      return memoize(chain(fromEnv(environmentVariableSelector, envOptions), fromSharedConfigFiles(configFileSelector, configuration), fromStatic(defaultValue)));
     };
   }
 });
@@ -4754,7 +4754,7 @@ var init_resolveDefaultsModeConfig = __esm({
     init_memoize();
     init_constants4();
     init_defaultsModeConfig();
-    resolveDefaultsModeConfig = ({ region = loadConfig(NODE_REGION_CONFIG_OPTIONS), defaultsMode = loadConfig(NODE_DEFAULTS_MODE_CONFIG_OPTIONS) } = {}) => memoize2(async () => {
+    resolveDefaultsModeConfig = ({ region = loadConfig(NODE_REGION_CONFIG_OPTIONS), defaultsMode = loadConfig(NODE_DEFAULTS_MODE_CONFIG_OPTIONS) } = {}) => memoize(async () => {
       const mode = typeof defaultsMode === "function" ? await defaultsMode() : defaultsMode;
       switch (mode?.toLowerCase()) {
         case "auto":
@@ -4830,7 +4830,7 @@ __export(config_exports, {
   loadConfig: () => loadConfig,
   loadSharedConfigFiles: () => loadSharedConfigFiles,
   loadSsoSessionData: () => loadSsoSessionData,
-  memoize: () => memoize2,
+  memoize: () => memoize,
   nodeDualstackConfigSelectors: () => nodeDualstackConfigSelectors,
   nodeFipsConfigSelectors: () => nodeFipsConfigSelectors,
   numberSelector: () => numberSelector,
@@ -5492,14 +5492,14 @@ var init_isIpAddress = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/endpoints/util-endpoints/lib/parseURL.js
-var import_types14, DEFAULT_PORTS, parseURL;
+var import_types12, DEFAULT_PORTS, parseURL;
 var init_parseURL = __esm({
   "node_modules/@smithy/core/dist-es/submodules/endpoints/util-endpoints/lib/parseURL.js"() {
-    import_types14 = __toESM(require_dist_cjs());
+    import_types12 = __toESM(require_dist_cjs());
     init_isIpAddress();
     DEFAULT_PORTS = {
-      [import_types14.EndpointURLScheme.HTTP]: 80,
-      [import_types14.EndpointURLScheme.HTTPS]: 443
+      [import_types12.EndpointURLScheme.HTTP]: 80,
+      [import_types12.EndpointURLScheme.HTTPS]: 443
     };
     parseURL = (value) => {
       const whatwgURL = (() => {
@@ -5528,7 +5528,7 @@ var init_parseURL = __esm({
         return null;
       }
       const scheme = protocol.slice(0, -1);
-      if (!Object.values(import_types14.EndpointURLScheme).includes(scheme)) {
+      if (!Object.values(import_types12.EndpointURLScheme).includes(scheme)) {
         return null;
       }
       const isIp = isIpAddress(hostname);
@@ -6175,7 +6175,7 @@ var init_serdePlugin = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/serde/hash-node/hash-node.js
-import { createHash as createHash3, createHmac } from "node:crypto";
+import { createHash as createHash2, createHmac } from "node:crypto";
 function castSourceData(toCast, encoding) {
   if (Buffer.isBuffer(toCast)) {
     return toCast;
@@ -6209,7 +6209,7 @@ var init_hash_node = __esm({
         return Promise.resolve(this.hash.digest());
       }
       reset() {
-        this.hash = this.secret ? createHmac(this.algorithmIdentifier, castSourceData(this.secret)) : createHash3(this.algorithmIdentifier);
+        this.hash = this.secret ? createHmac(this.algorithmIdentifier, castSourceData(this.secret)) : createHash2(this.algorithmIdentifier);
       }
     };
   }
@@ -7428,11 +7428,11 @@ var init_Md5Js = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/checksum/md5/Md5Node.js
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 function buildNativeClass() {
   return class Md5Node {
     digestLength = 16;
-    hash = createHash4("md5");
+    hash = createHash3("md5");
     update(data) {
       this.hash.update(toUint8Array(data));
     }
@@ -7441,7 +7441,7 @@ function buildNativeClass() {
       return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
     }
     reset() {
-      this.hash = createHash4("md5");
+      this.hash = createHash3("md5");
     }
   };
 }
@@ -7452,7 +7452,7 @@ var init_Md5Node = __esm({
     init_Md5Js();
     hasNativeCrypto = (() => {
       try {
-        createHash4("md5");
+        createHash3("md5");
         return true;
       } catch {
         return false;
@@ -7769,7 +7769,7 @@ var init_Sha256Js = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/checksum/sha256/Sha256Node.js
-import { createHash as createHash5, createHmac as createHmac2 } from "node:crypto";
+import { createHash as createHash4, createHmac as createHmac2 } from "node:crypto";
 function buildNativeClass3() {
   return class Sha256Node {
     digestLength = 32;
@@ -7803,7 +7803,7 @@ function buildNativeClass3() {
       this.finished = false;
     }
     createHash() {
-      return this.secret ? createHmac2("sha256", toBuffer(this.secret)) : createHash5("sha256");
+      return this.secret ? createHmac2("sha256", toBuffer(this.secret)) : createHash4("sha256");
     }
   };
 }
@@ -7822,7 +7822,7 @@ var init_Sha256Node = __esm({
     init_Sha256Js();
     hasNativeCrypto2 = (() => {
       try {
-        createHash5("sha256");
+        createHash4("sha256");
         return true;
       } catch {
         return false;
@@ -9081,24 +9081,24 @@ var init_HttpProtocol = __esm({
       }
       resolveError(name, namespaces, registries) {
         const defaultErrorSchema = [-3, "", "Error", 0, [], [], 0];
-        let schema20;
+        let schema23;
         for (const registry of registries) {
           for (const ns of namespaces) {
             try {
               if (ns === "*") {
-                schema20 = registry.getSchema(name);
+                schema23 = registry.getSchema(name);
               } else {
-                schema20 = registry.getSchema(ns + "#" + name);
+                schema23 = registry.getSchema(ns + "#" + name);
               }
-              const errorCtor = registry.getErrorCtor(schema20);
+              const errorCtor = registry.getErrorCtor(schema23);
               if (errorCtor) {
-                return [schema20, errorCtor, "modeled"];
+                return [schema23, errorCtor, "modeled"];
               } else {
                 const syntheticErrorSchema = registry.getBaseException();
                 if (syntheticErrorSchema) {
                   const syntheticErrorCtor = registry.getErrorCtor(syntheticErrorSchema);
                   if (syntheticErrorCtor) {
-                    return [schema20, syntheticErrorCtor, "synthetic"];
+                    return [schema23, syntheticErrorCtor, "synthetic"];
                   }
                 }
               }
@@ -9148,8 +9148,8 @@ var init_HttpProtocol = __esm({
       getDefaultContentType() {
         throw new Error(`@smithy/core/protocols - ${this.constructor.name} getDefaultContentType() implementation missing.`);
       }
-      async deserializeHttpMessage(schema20, context, response, arg4, arg5) {
-        void schema20;
+      async deserializeHttpMessage(schema23, context, response, arg4, arg5) {
+        void schema23;
         void context;
         void response;
         void arg4;
@@ -9379,7 +9379,7 @@ var init_HttpBindingProtocol = __esm({
         dataObject.$metadata = this.deserializeMetadata(response);
         return dataObject;
       }
-      async deserializeHttpMessage(schema20, context, response, arg4, arg5) {
+      async deserializeHttpMessage(schema23, context, response, arg4, arg5) {
         let dataObject;
         if (arg4 instanceof Set) {
           dataObject = arg5;
@@ -9388,7 +9388,7 @@ var init_HttpBindingProtocol = __esm({
         }
         let discardResponseBody = true;
         const deserializer = this.deserializer;
-        const ns = NormalizedSchema.of(schema20);
+        const ns = NormalizedSchema.of(schema23);
         const nonHttpBindingMembers = [];
         for (const [memberName, memberSchema] of ns.structIterator()) {
           const memberTraits = memberSchema.getMemberTraits();
@@ -9474,7 +9474,7 @@ var init_RpcProtocol = __esm({
         const headers = {};
         const endpoint = await context.endpoint();
         const ns = NormalizedSchema.of(operationSchema?.input);
-        const schema20 = ns.getSchema();
+        const schema23 = ns.getSchema();
         let payload;
         const input = _input && typeof _input === "object" ? _input : {};
         const request = new HttpRequest({
@@ -9508,7 +9508,7 @@ var init_RpcProtocol = __esm({
               });
             }
           } else {
-            serializer.write(schema20, input);
+            serializer.write(schema23, input);
             payload = serializer.flush();
           }
         }
@@ -9761,8 +9761,8 @@ var init_HttpInterceptingShapeDeserializer = __esm({
         this.codecDeserializer.setSerdeContext(serdeContext);
         this.serdeContext = serdeContext;
       }
-      read(schema20, data) {
-        const ns = NormalizedSchema.of(schema20);
+      read(schema23, data) {
+        const ns = NormalizedSchema.of(schema23);
         const traits = ns.getMergedTraits();
         const toString = this.serdeContext?.utf8Encoder ?? toUtf8;
         if (traits.httpHeader || traits.httpResponseCode) {
@@ -9803,8 +9803,8 @@ var init_ToStringShapeSerializer = __esm({
         super();
         this.settings = settings;
       }
-      write(schema20, value) {
-        const ns = NormalizedSchema.of(schema20);
+      write(schema23, value) {
+        const ns = NormalizedSchema.of(schema23);
         switch (typeof value) {
           case "object":
             if (value === null) {
@@ -9902,8 +9902,8 @@ var init_HttpInterceptingShapeSerializer = __esm({
         this.codecSerializer.setSerdeContext(serdeContext);
         this.stringSerializer.setSerdeContext(serdeContext);
       }
-      write(schema20, value) {
-        const ns = NormalizedSchema.of(schema20);
+      write(schema23, value) {
+        const ns = NormalizedSchema.of(schema23);
         const traits = ns.getMergedTraits();
         if (traits.httpHeader || traits.httpLabel || traits.httpQuery) {
           this.stringSerializer.write(ns, value);
@@ -9925,15 +9925,15 @@ var init_HttpInterceptingShapeSerializer = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/protocols/protocol-http/Field.js
-var import_types25, Field;
+var import_types23, Field;
 var init_Field = __esm({
   "node_modules/@smithy/core/dist-es/submodules/protocols/protocol-http/Field.js"() {
-    import_types25 = __toESM(require_dist_cjs());
+    import_types23 = __toESM(require_dist_cjs());
     Field = class {
       name;
       kind;
       values;
-      constructor({ name, kind = import_types25.FieldPosition.HEADER, values: values2 = [] }) {
+      constructor({ name, kind = import_types23.FieldPosition.HEADER, values: values2 = [] }) {
         this.name = name;
         this.kind = kind;
         this.values = values2;
@@ -10292,8 +10292,8 @@ var init_jsonReviver = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/protocols/json/needsReviver.js
-function needsReviver(schema20) {
-  const ns = NormalizedSchema.of(schema20);
+function needsReviver(schema23) {
+  const ns = NormalizedSchema.of(schema23);
   const raw = ns.getSchema();
   if (Array.isArray(raw) && ns.isStructSchema()) {
     if (REVIVER_SYMBOL in raw) {
@@ -10348,7 +10348,7 @@ var init_common = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/protocols/json/parseJsonBody.js
-async function parseJsonBody(streamBody, context, schema20) {
+async function parseJsonBody(streamBody, context, schema23) {
   let parsingInput;
   if (detectBufferParsing() && typeof streamBody?.[Symbol.asyncIterator] === "function") {
     const buffer2 = await collectBody(streamBody, context);
@@ -10366,7 +10366,7 @@ async function parseJsonBody(streamBody, context, schema20) {
   if (parsingInput.length === 0) {
     return {};
   }
-  const reviver = schema20 && needsReviver(schema20) ? jsonReviver : void 0;
+  const reviver = schema23 && needsReviver(schema23) ? jsonReviver : void 0;
   try {
     return JSON.parse(parsingInput, reviver);
   } catch (e5) {
@@ -10486,8 +10486,8 @@ var init_JsonShapeDeserializer2 = __esm({
         super();
         this.settings = settings;
       }
-      async read(schema20, data) {
-        const reviver = needsReviver(schema20) ? jsonReviver : void 0;
+      async read(schema23, data) {
+        const reviver = needsReviver(schema23) ? jsonReviver : void 0;
         let parsed;
         if (typeof data === "string") {
           if (data.length === 0) {
@@ -10501,16 +10501,16 @@ var init_JsonShapeDeserializer2 = __esm({
           const buf = Buffer.isBuffer(data) ? data : Buffer.from(data.buffer, data.byteOffset, data.byteLength);
           parsed = JSON.parse(buf, reviver);
         } else {
-          parsed = await parseJsonBody(data, this.serdeContext, schema20);
+          parsed = await parseJsonBody(data, this.serdeContext, schema23);
         }
-        return this._read(schema20, parsed);
+        return this._read(schema23, parsed);
       }
-      readObject(schema20, data) {
-        return this._read(schema20, data);
+      readObject(schema23, data) {
+        return this._read(schema23, data);
       }
-      _read(schema20, value) {
+      _read(schema23, value) {
         const isObject3 = value !== null && typeof value === "object";
-        const ns = NormalizedSchema.of(schema20);
+        const ns = NormalizedSchema.of(schema23);
         if (isObject3) {
           if (ns.isStructSchema()) {
             return this._readStruct(ns, value);
@@ -10788,7 +10788,7 @@ var init_JsonBytesStringAdapter = __esm({
 function alloc(size2) {
   return JsonBytesStringAdapter.allocUnsafe(size2);
 }
-var encoder3, OPEN_BRACE, CLOSE_BRACE, OPEN_BRACKET, CLOSE_BRACKET, QUOTE, COLON, COMMA, BACKSLASH, TRUE, FALSE, NULL, ESCAPE_TABLE, INITIAL_BUFFER_SIZE, JsonShapeSerializer2;
+var encoder, OPEN_BRACE, CLOSE_BRACE, OPEN_BRACKET, CLOSE_BRACKET, QUOTE, COLON, COMMA, BACKSLASH, TRUE, FALSE, NULL, ESCAPE_TABLE, INITIAL_BUFFER_SIZE, JsonShapeSerializer2;
 var init_JsonShapeSerializer2 = __esm({
   "node_modules/@smithy/core/dist-es/submodules/protocols/json/codec-v2/JsonShapeSerializer2.js"() {
     init_determineTimestampFormat();
@@ -10797,7 +10797,7 @@ var init_JsonShapeSerializer2 = __esm({
     init_ConfigurableSerdeContext();
     init_transport();
     init_JsonBytesStringAdapter();
-    encoder3 = new TextEncoder();
+    encoder = new TextEncoder();
     OPEN_BRACE = 123;
     CLOSE_BRACE = 125;
     OPEN_BRACKET = 91;
@@ -10835,18 +10835,18 @@ var init_JsonShapeSerializer2 = __esm({
         this.settings = settings;
         this.json = alloc(INITIAL_BUFFER_SIZE);
       }
-      write(schema20, value) {
+      write(schema23, value) {
         this.i = 0;
         this.rawValue = value;
-        this.rootSchema = NormalizedSchema.of(schema20);
+        this.rootSchema = NormalizedSchema.of(schema23);
         this.passthrough = this.rootSchema.isBlobSchema() || this.rootSchema.isStringSchema();
         if (!this.passthrough) {
           this.writeValue(this.rootSchema, value, void 0);
         }
       }
-      writeDiscriminatedDocument(schema20, value) {
+      writeDiscriminatedDocument(schema23, value) {
         this.i = 0;
-        this.rootSchema = NormalizedSchema.of(schema20);
+        this.rootSchema = NormalizedSchema.of(schema23);
         const ns = this.rootSchema;
         if (ns.isStructSchema() && value != null && typeof value === "object") {
           this.writeValue(ns, value, void 0);
@@ -10854,7 +10854,7 @@ var init_JsonShapeSerializer2 = __esm({
           const z = prefix.length;
           this.ensure(z);
           this.json.copyWithin(1 + z, 1, this.i);
-          encoder3.encodeInto(prefix, this.json.subarray(1));
+          encoder.encodeInto(prefix, this.json.subarray(1));
           this.i += z;
         } else {
           this.writeValue(ns, value, void 0);
@@ -10874,9 +10874,9 @@ var init_JsonShapeSerializer2 = __esm({
         return result;
       }
       ensure(byteCount) {
-        const { i: i5, json: json2 } = this;
-        if (i5 + byteCount > json2.length) {
-          let newSize = json2.length * 2;
+        const { i: i5, json: json4 } = this;
+        if (i5 + byteCount > json4.length) {
+          let newSize = json4.length * 2;
           while (newSize < i5 + byteCount) {
             newSize *= 2;
           }
@@ -10888,9 +10888,9 @@ var init_JsonShapeSerializer2 = __esm({
       writeAscii(s2) {
         const z = s2.length;
         this.ensure(z);
-        let { i: i5, json: json2 } = this;
+        let { i: i5, json: json4 } = this;
         for (let j5 = 0; j5 < z; ++j5) {
-          json2[i5] = s2.charCodeAt(j5);
+          json4[i5] = s2.charCodeAt(j5);
           i5 += 1;
         }
         this.i = i5;
@@ -10898,12 +10898,12 @@ var init_JsonShapeSerializer2 = __esm({
       writeAsciiQuoted(s2) {
         const z = s2.length;
         this.ensure(z + 4);
-        let { json: json2, i: i5 } = this;
-        json2[i5++] = QUOTE;
+        let { json: json4, i: i5 } = this;
+        json4[i5++] = QUOTE;
         for (let j5 = 0; j5 < z; ++j5) {
-          json2[i5++] = s2.charCodeAt(j5);
+          json4[i5++] = s2.charCodeAt(j5);
         }
-        json2[i5++] = QUOTE;
+        json4[i5++] = QUOTE;
         this.i = i5;
       }
       writeJsonString(s2) {
@@ -10929,7 +10929,7 @@ var init_JsonShapeSerializer2 = __esm({
             const next = j5 + 1 < z ? s2.charCodeAt(j5 + 1) : 0;
             if (next >= 56320 && next <= 57343) {
               this.ensure(4);
-              const { written } = encoder3.encodeInto(s2.substring(j5, j5 + 2), this.json.subarray(this.i));
+              const { written } = encoder.encodeInto(s2.substring(j5, j5 + 2), this.json.subarray(this.i));
               this.i += written;
               ++j5;
             } else {
@@ -10940,14 +10940,14 @@ var init_JsonShapeSerializer2 = __esm({
             this.ensure(6 + (z - j5 - 1) * 3 + 1);
             this.writeUnicodeEscape(c5);
           } else {
-            let { i: i5, json: json2 } = this;
+            let { i: i5, json: json4 } = this;
             if (c5 < 2048) {
-              json2[i5++] = 192 | c5 >> 6;
-              json2[i5++] = 128 | c5 & 63;
+              json4[i5++] = 192 | c5 >> 6;
+              json4[i5++] = 128 | c5 & 63;
             } else {
-              json2[i5++] = 224 | c5 >> 12;
-              json2[i5++] = 128 | c5 >> 6 & 63;
-              json2[i5++] = 128 | c5 & 63;
+              json4[i5++] = 224 | c5 >> 12;
+              json4[i5++] = 128 | c5 >> 6 & 63;
+              json4[i5++] = 128 | c5 & 63;
             }
             this.i = i5;
           }
@@ -10955,12 +10955,12 @@ var init_JsonShapeSerializer2 = __esm({
         this.json[this.i++] = QUOTE;
       }
       writeUnicodeEscape(code) {
-        let { json: json2, i: i5 } = this;
-        json2[i5++] = BACKSLASH;
-        json2[i5++] = 117;
+        let { json: json4, i: i5 } = this;
+        json4[i5++] = BACKSLASH;
+        json4[i5++] = 117;
         const hex = code.toString(16).padStart(4, "0");
         for (let j5 = 0; j5 < 4; ++j5) {
-          json2[i5++] = hex.charCodeAt(j5);
+          json4[i5++] = hex.charCodeAt(j5);
         }
         this.i = i5;
       }
@@ -10975,10 +10975,10 @@ var init_JsonShapeSerializer2 = __esm({
       writeBase64(data) {
         const b64Len = Math.ceil(data.length / 3) * 4;
         this.ensure(b64Len + 2);
-        const json2 = this.json;
+        const json4 = this.json;
         const B64 = _JsonShapeSerializer2.B64;
         let i5 = this.i;
-        json2[i5++] = QUOTE;
+        json4[i5++] = QUOTE;
         const len = data.length;
         const remainder = len % 3;
         const mainLen = len - remainder;
@@ -10986,33 +10986,33 @@ var init_JsonShapeSerializer2 = __esm({
           const a5 = data[j5];
           const b6 = data[j5 + 1];
           const c5 = data[j5 + 2];
-          json2[i5++] = B64[a5 >> 2];
-          json2[i5++] = B64[(a5 & 3) << 4 | b6 >> 4];
-          json2[i5++] = B64[(b6 & 15) << 2 | c5 >> 6];
-          json2[i5++] = B64[c5 & 63];
+          json4[i5++] = B64[a5 >> 2];
+          json4[i5++] = B64[(a5 & 3) << 4 | b6 >> 4];
+          json4[i5++] = B64[(b6 & 15) << 2 | c5 >> 6];
+          json4[i5++] = B64[c5 & 63];
         }
         if (remainder === 2) {
           const a5 = data[mainLen];
           const b6 = data[mainLen + 1];
-          json2[i5++] = B64[a5 >> 2];
-          json2[i5++] = B64[(a5 & 3) << 4 | b6 >> 4];
-          json2[i5++] = B64[(b6 & 15) << 2];
-          json2[i5++] = 61;
+          json4[i5++] = B64[a5 >> 2];
+          json4[i5++] = B64[(a5 & 3) << 4 | b6 >> 4];
+          json4[i5++] = B64[(b6 & 15) << 2];
+          json4[i5++] = 61;
         } else if (remainder === 1) {
           const a5 = data[mainLen];
-          json2[i5++] = B64[a5 >> 2];
-          json2[i5++] = B64[(a5 & 3) << 4];
-          json2[i5++] = 61;
-          json2[i5++] = 61;
+          json4[i5++] = B64[a5 >> 2];
+          json4[i5++] = B64[(a5 & 3) << 4];
+          json4[i5++] = 61;
+          json4[i5++] = 61;
         }
-        json2[i5++] = QUOTE;
+        json4[i5++] = QUOTE;
         this.i = i5;
       }
-      writeValue(schema20, value, container) {
+      writeValue(schema23, value, container) {
         if (value == null) {
           if (container?.isStructSchema()) {
             if (value === void 0) {
-              const ns2 = NormalizedSchema.of(schema20);
+              const ns2 = NormalizedSchema.of(schema23);
               if (ns2.isIdempotencyToken()) {
                 this.writeAsciiQuoted(generateIdempotencyToken());
                 return;
@@ -11025,7 +11025,7 @@ var init_JsonShapeSerializer2 = __esm({
           this.i += 4;
           return;
         }
-        const ns = NormalizedSchema.of(schema20);
+        const ns = NormalizedSchema.of(schema23);
         const isObject3 = typeof value === "object";
         if (ns.isStringSchema()) {
           const mediaType = ns.getMergedTraits().mediaType;
@@ -11075,8 +11075,8 @@ var init_JsonShapeSerializer2 = __esm({
             }
             return;
           }
-          const json2 = JSON.stringify(value);
-          this.writeAscii(json2);
+          const json4 = JSON.stringify(value);
+          this.writeAscii(json4);
           return;
         }
         if (typeof value === "string") {
@@ -11099,12 +11099,12 @@ var init_JsonShapeSerializer2 = __esm({
         }
         if (typeof value === "boolean") {
           this.ensure(5);
-          let { i: i5, json: json2 } = this;
+          let { i: i5, json: json4 } = this;
           if (value) {
-            json2.set(TRUE, i5);
+            json4.set(TRUE, i5);
             i5 += 4;
           } else {
-            json2.set(FALSE, i5);
+            json4.set(FALSE, i5);
             i5 += 5;
           }
           this.i = i5;
@@ -11187,9 +11187,9 @@ var init_JsonShapeSerializer2 = __esm({
                 break;
               }
             }
-            let json2;
+            let json4;
             if (!hasSpecials) {
-              json2 = JSON.stringify(value);
+              json4 = JSON.stringify(value);
             } else {
               const out = [];
               for (let i5 = 0; i5 < value.length; ++i5) {
@@ -11202,10 +11202,10 @@ var init_JsonShapeSerializer2 = __esm({
                   out.push(v);
                 }
               }
-              json2 = JSON.stringify(out);
+              json4 = JSON.stringify(out);
             }
-            this.ensure(json2.length * 3);
-            this.i += encoder3.encodeInto(json2, this.json.subarray(this.i)).written;
+            this.ensure(json4.length * 3);
+            this.i += encoder.encodeInto(json4, this.json.subarray(this.i)).written;
             return;
           }
         }
@@ -11245,12 +11245,12 @@ var init_JsonShapeSerializer2 = __esm({
                 value[k5] = void 0;
               }
             }
-            const json2 = JSON.stringify(value);
+            const json4 = JSON.stringify(value);
             if (modifications) {
               Object.assign(value, modifications);
             }
-            this.ensure(json2.length * 3);
-            this.i += encoder3.encodeInto(json2, this.json.subarray(this.i)).written;
+            this.ensure(json4.length * 3);
+            this.i += encoder.encodeInto(json4, this.json.subarray(this.i)).written;
             return;
           }
         }
@@ -11459,16 +11459,16 @@ var init_JsonShapeDeserializer = __esm({
         super();
         this.settings = settings;
       }
-      async read(schema20, data) {
-        const reviver = needsReviver(schema20) ? jsonReviver : void 0;
-        return this._read(schema20, typeof data === "string" ? JSON.parse(data, reviver) : await parseJsonBody(data, this.serdeContext, schema20));
+      async read(schema23, data) {
+        const reviver = needsReviver(schema23) ? jsonReviver : void 0;
+        return this._read(schema23, typeof data === "string" ? JSON.parse(data, reviver) : await parseJsonBody(data, this.serdeContext, schema23));
       }
-      readObject(schema20, data) {
-        return this._read(schema20, data);
+      readObject(schema23, data) {
+        return this._read(schema23, data);
       }
-      _read(schema20, value) {
+      _read(schema23, value) {
         const isObject3 = value !== null && typeof value === "object";
-        const ns = NormalizedSchema.of(schema20);
+        const ns = NormalizedSchema.of(schema23);
         if (isObject3) {
           if (ns.isStructSchema()) {
             const record = value;
@@ -11642,7 +11642,7 @@ var init_jsonReplacer = __esm({
           return value;
         };
       }
-      replaceInJson(json2) {
+      replaceInJson(json4) {
         if (this.stage === 0) {
           throw new Error("@aws-sdk/core/protocols - JsonReplacer not created yet.");
         }
@@ -11651,12 +11651,12 @@ var init_jsonReplacer = __esm({
         }
         this.stage = 2;
         if (this.counter === 0) {
-          return json2;
+          return json4;
         }
         for (const [key2, value] of this.values) {
-          json2 = json2.replace(key2, value);
+          json4 = json4.replace(key2, value);
         }
-        return json2;
+        return json4;
       }
     };
   }
@@ -11682,8 +11682,8 @@ var init_JsonShapeSerializer = __esm({
         super();
         this.settings = settings;
       }
-      write(schema20, value) {
-        this.rootSchema = NormalizedSchema.of(schema20);
+      write(schema23, value) {
+        this.rootSchema = NormalizedSchema.of(schema23);
         this.buffer = this._write(this.rootSchema, value);
       }
       flush() {
@@ -11699,15 +11699,15 @@ var init_JsonShapeSerializer = __esm({
         }
         return this.buffer;
       }
-      writeDiscriminatedDocument(schema20, value) {
-        this.write(schema20, value);
+      writeDiscriminatedDocument(schema23, value) {
+        this.write(schema23, value);
         if (typeof this.buffer === "object") {
-          this.buffer.__type = NormalizedSchema.of(schema20).getName(true);
+          this.buffer.__type = NormalizedSchema.of(schema23).getName(true);
         }
       }
-      _write(schema20, value, container) {
+      _write(schema23, value, container) {
         const isObject3 = value !== null && typeof value === "object";
-        const ns = NormalizedSchema.of(schema20);
+        const ns = NormalizedSchema.of(schema23);
         if (isObject3) {
           if (ns.isStructSchema()) {
             const record = value;
@@ -11933,7 +11933,7 @@ __export(protocols_exports, {
   parseJsonBody: () => parseJsonBody,
   parseJsonErrorBody: () => parseJsonErrorBody,
   parseQueryString: () => parseQueryString,
-  parseUrl: () => parseUrl2,
+  parseUrl: () => parseUrl,
   requestBuilder: () => requestBuilder,
   resolveHttpHandlerRuntimeConfig: () => resolveHttpHandlerRuntimeConfig,
   resolvedPath: () => resolvedPath
@@ -13551,10 +13551,10 @@ function createPaginator(ClientCtor, CommandCtor, inputTokenName, outputTokenNam
 var makePagedClientRequest, get;
 var init_createPaginator = __esm({
   "node_modules/@smithy/core/dist-es/legacy-root-exports/pagination/createPaginator.js"() {
-    makePagedClientRequest = async (CommandCtor, client3, input, withCommand = (_) => _, ...args) => {
+    makePagedClientRequest = async (CommandCtor, client2, input, withCommand = (_) => _, ...args) => {
       let command5 = new CommandCtor(input);
       command5 = withCommand(command5) ?? command5;
-      return await client3.send(command5, ...args);
+      return await client2.send(command5, ...args);
     };
     get = (fromObject, path) => {
       let cursor = fromObject;
@@ -13611,11 +13611,11 @@ var init_DefaultIdentityProviderConfig = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/legacy-root-exports/util-identity-and-auth/httpAuthSchemes/httpApiKeyAuth.js
-var import_types26, HttpApiKeyAuthSigner;
+var import_types24, HttpApiKeyAuthSigner;
 var init_httpApiKeyAuth = __esm({
   "node_modules/@smithy/core/dist-es/legacy-root-exports/util-identity-and-auth/httpAuthSchemes/httpApiKeyAuth.js"() {
     init_protocols();
-    import_types26 = __toESM(require_dist_cjs());
+    import_types24 = __toESM(require_dist_cjs());
     HttpApiKeyAuthSigner = class {
       async sign(httpRequest, identity, signingProperties) {
         if (!signingProperties) {
@@ -13631,9 +13631,9 @@ var init_httpApiKeyAuth = __esm({
           throw new Error("request could not be signed with `apiKey` since the `apiKey` is not defined");
         }
         const clonedRequest = HttpRequest.clone(httpRequest);
-        if (signingProperties.in === import_types26.HttpApiKeyAuthLocation.QUERY) {
+        if (signingProperties.in === import_types24.HttpApiKeyAuthLocation.QUERY) {
           clonedRequest.query[signingProperties.name] = identity.apiKey;
-        } else if (signingProperties.in === import_types26.HttpApiKeyAuthLocation.HEADER) {
+        } else if (signingProperties.in === import_types24.HttpApiKeyAuthLocation.HEADER) {
           clonedRequest.headers[signingProperties.name] = signingProperties.scheme ? `${signingProperties.scheme} ${identity.apiKey}` : identity.apiKey;
         } else {
           throw new Error("request can only be signed with `apiKey` locations `query` or `header`, but found: `" + signingProperties.in + "`");
@@ -15410,7 +15410,7 @@ var init_resolveDefaultAwsRegionalEndpointsConfig = __esm({
       }
       return input;
     };
-    toEndpointV12 = (endpoint) => parseUrl2(endpoint.url);
+    toEndpointV12 = (endpoint) => parseUrl(endpoint.url);
   }
 });
 
@@ -17462,11 +17462,11 @@ var init_throw_200_exceptions = __esm({
 });
 
 // node_modules/@aws-sdk/core/dist-es/submodules/util/util-arn-parser/arn.js
-var validate, parse3, build;
+var validate, parse2, build;
 var init_arn = __esm({
   "node_modules/@aws-sdk/core/dist-es/submodules/util/util-arn-parser/arn.js"() {
     validate = (str) => typeof str === "string" && str.indexOf("arn:") === 0 && str.split(":").length >= 6;
-    parse3 = (arn) => {
+    parse2 = (arn) => {
       const segments = arn.split(":");
       if (segments.length < 6 || segments[0] !== "arn")
         throw new Error("Malformed ARN");
@@ -17539,7 +17539,7 @@ __export(util_exports, {
   build: () => build,
   formatUrl: () => formatUrl,
   hasOwn: () => hasOwn2,
-  parse: () => parse3,
+  parse: () => parse2,
   validate: () => validate
 });
 var init_util2 = __esm({
@@ -17757,7 +17757,7 @@ var init_ProtocolLib = __esm({
         try {
           return registry.getSchema(errorName);
         } catch (e5) {
-          return registry.find((schema20) => NormalizedSchema.of(schema20).getMergedTraits().awsQueryError?.[0] === errorName);
+          return registry.find((schema23) => NormalizedSchema.of(schema23).getMergedTraits().awsQueryError?.[0] === errorName);
         }
       }
     };
@@ -18294,8 +18294,8 @@ var init_XmlShapeDeserializer = __esm({
         this.serdeContext = serdeContext;
         this.stringDeserializer.setSerdeContext(serdeContext);
       }
-      read(schema20, bytes, key2) {
-        const ns = NormalizedSchema.of(schema20);
+      read(schema23, bytes, key2) {
+        const ns = NormalizedSchema.of(schema23);
         const memberSchemas = ns.getMemberSchemas();
         const isEventPayload = ns.isStructSchema() && ns.isMemberSchema() && !!Object.values(memberSchemas).find((memberNs) => {
           return !!memberNs.getMemberTraits().eventPayload;
@@ -18313,7 +18313,7 @@ var init_XmlShapeDeserializer = __esm({
         }
         const xmlString = (this.serdeContext?.utf8Encoder ?? toUtf8)(bytes);
         const parsedObject = this.parseXml(xmlString);
-        return this.readSchema(schema20, key2 ? parsedObject[key2] : parsedObject);
+        return this.readSchema(schema23, key2 ? parsedObject[key2] : parsedObject);
       }
       readSchema(_schema, value) {
         const ns = NormalizedSchema.of(_schema);
@@ -18443,11 +18443,11 @@ var init_QueryShapeSerializer = __esm({
         super();
         this.settings = settings;
       }
-      write(schema20, value, prefix = "") {
+      write(schema23, value, prefix = "") {
         if (this.buffer === void 0) {
           this.buffer = "";
         }
-        const ns = NormalizedSchema.of(schema20);
+        const ns = NormalizedSchema.of(schema23);
         if (prefix && !prefix.endsWith(".")) {
           prefix += ".";
         }
@@ -18784,8 +18784,8 @@ var init_XmlShapeSerializer = __esm({
         super();
         this.settings = settings;
       }
-      write(schema20, value) {
-        const ns = NormalizedSchema.of(schema20);
+      write(schema23, value) {
+        const ns = NormalizedSchema.of(schema23);
         if (ns.isStringSchema() && typeof value === "string") {
           this.stringBuffer = value;
         } else if (ns.isBlobSchema()) {
@@ -19472,7 +19472,7 @@ var init_bucketEndpointMiddleware = __esm({
         if (options.bucketEndpoint) {
           request.hostname = bucketName;
         } else if (validate(bucketName)) {
-          const bucketArn = parse3(bucketName);
+          const bucketArn = parse2(bucketName);
           const clientRegion = await options.region();
           const useDualstackEndpoint = await options.useDualstackEndpoint();
           const useFipsEndpoint = await options.useFipsEndpoint();
@@ -19852,11 +19852,11 @@ var init_utils3 = __esm({
 });
 
 // node_modules/@aws-sdk/core/dist-es/submodules/httpAuthSchemes/aws_sdk/AwsSdkSigV4Signer.js
-var import_types29, throwSigningPropertyError, hasEventStreamOutput, validateSigningProperties, AwsSdkSigV4Signer, AWSSDKSigV4Signer;
+var import_types27, throwSigningPropertyError, hasEventStreamOutput, validateSigningProperties, AwsSdkSigV4Signer, AWSSDKSigV4Signer;
 var init_AwsSdkSigV4Signer = __esm({
   "node_modules/@aws-sdk/core/dist-es/submodules/httpAuthSchemes/aws_sdk/AwsSdkSigV4Signer.js"() {
     init_protocols();
-    import_types29 = __toESM(require_dist_cjs());
+    import_types27 = __toESM(require_dist_cjs());
     init_utils3();
     throwSigningPropertyError = (name, property) => {
       if (!property) {
@@ -19866,7 +19866,7 @@ var init_AwsSdkSigV4Signer = __esm({
     };
     hasEventStreamOutput = (signingProperties) => {
       const context = signingProperties.context;
-      const eventStream = context?.[import_types29.SMITHY_CONTEXT_KEY]?.eventStream;
+      const eventStream = context?.[import_types27.SMITHY_CONTEXT_KEY]?.eventStream;
       return eventStream?.output === true;
     };
     validateSigningProperties = async (signingProperties) => {
@@ -21842,13 +21842,13 @@ var init_package = __esm({
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso-oidc/endpoint/bdd.js
-var k, a, b2, c, d, e, f, g, h, i, j, _data, root, r, nodes, bdd;
+var k, a, b, c, d, e, f, g, h, i, j, _data, root, r, nodes, bdd;
 var init_bdd = __esm({
   "node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso-oidc/endpoint/bdd.js"() {
     init_endpoints();
     k = "ref";
     a = -1;
-    b2 = true;
+    b = true;
     c = "isSet";
     d = "PartitionResult";
     e = "booleanEquals";
@@ -21862,10 +21862,10 @@ var init_bdd = __esm({
         [c, [g]],
         [c, j],
         ["aws.partition", j, d],
-        [e, [{ [k]: "UseFIPS" }, b2]],
-        [e, [{ [k]: "UseDualStack" }, b2]],
-        [e, [{ fn: f, argv: [h, "supportsDualStack"] }, b2]],
-        [e, [{ fn: f, argv: [h, "supportsFIPS"] }, b2]],
+        [e, [{ [k]: "UseFIPS" }, b]],
+        [e, [{ [k]: "UseDualStack" }, b]],
+        [e, [{ fn: f, argv: [h, "supportsDualStack"] }, b]],
+        [e, [{ fn: f, argv: [h, "supportsFIPS"] }, b]],
         ["stringEquals", [{ fn: f, argv: [h, "name"] }, "aws-us-gov"]]
       ],
       results: [
@@ -21935,18 +21935,18 @@ var init_bdd = __esm({
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso-oidc/endpoint/endpointResolver.js
-var cache2, defaultEndpointResolver;
+var cache, defaultEndpointResolver;
 var init_endpointResolver = __esm({
   "node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso-oidc/endpoint/endpointResolver.js"() {
     init_client3();
     init_endpoints();
     init_bdd();
-    cache2 = new EndpointCache({
+    cache = new EndpointCache({
       size: 50,
       params: ["Endpoint", "Region", "UseDualStack", "UseFIPS"]
     });
     defaultEndpointResolver = (endpointParams, context = {}) => {
-      return cache2.get(endpointParams, () => decideEndpoint(bdd, {
+      return cache.get(endpointParams, () => decideEndpoint(bdd, {
         endpointParams,
         logger: context.logger
       }));
@@ -22403,7 +22403,7 @@ var init_runtimeConfig_shared = __esm({
         },
         serviceId: config?.serviceId ?? "SSO OIDC",
         sha256: config?.sha256 ?? Sha256Node,
-        urlParser: config?.urlParser ?? parseUrl2,
+        urlParser: config?.urlParser ?? parseUrl,
         utf8Decoder: config?.utf8Decoder ?? fromUtf8,
         utf8Encoder: config?.utf8Encoder ?? toUtf8
       };
@@ -22938,13 +22938,13 @@ var init_EndpointParameters2 = __esm({
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso/endpoint/bdd.js
-var k2, a2, b3, c2, d2, e2, f2, g2, h2, i2, j2, _data2, root2, r2, nodes2, bdd2;
+var k2, a2, b2, c2, d2, e2, f2, g2, h2, i2, j2, _data2, root2, r2, nodes2, bdd2;
 var init_bdd2 = __esm({
   "node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso/endpoint/bdd.js"() {
     init_endpoints();
     k2 = "ref";
     a2 = -1;
-    b3 = true;
+    b2 = true;
     c2 = "isSet";
     d2 = "PartitionResult";
     e2 = "booleanEquals";
@@ -22958,10 +22958,10 @@ var init_bdd2 = __esm({
         [c2, [g2]],
         [c2, j2],
         ["aws.partition", j2, d2],
-        [e2, [{ [k2]: "UseFIPS" }, b3]],
-        [e2, [{ [k2]: "UseDualStack" }, b3]],
-        [e2, [{ fn: f2, argv: [h2, "supportsDualStack"] }, b3]],
-        [e2, [{ fn: f2, argv: [h2, "supportsFIPS"] }, b3]],
+        [e2, [{ [k2]: "UseFIPS" }, b2]],
+        [e2, [{ [k2]: "UseDualStack" }, b2]],
+        [e2, [{ fn: f2, argv: [h2, "supportsDualStack"] }, b2]],
+        [e2, [{ fn: f2, argv: [h2, "supportsFIPS"] }, b2]],
         ["stringEquals", [{ fn: f2, argv: [h2, "name"] }, "aws-us-gov"]]
       ],
       results: [
@@ -23031,18 +23031,18 @@ var init_bdd2 = __esm({
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso/endpoint/endpointResolver.js
-var cache3, defaultEndpointResolver2;
+var cache2, defaultEndpointResolver2;
 var init_endpointResolver2 = __esm({
   "node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso/endpoint/endpointResolver.js"() {
     init_client3();
     init_endpoints();
     init_bdd2();
-    cache3 = new EndpointCache({
+    cache2 = new EndpointCache({
       size: 50,
       params: ["Endpoint", "Region", "UseDualStack", "UseFIPS"]
     });
     defaultEndpointResolver2 = (endpointParams, context = {}) => {
-      return cache3.get(endpointParams, () => decideEndpoint(bdd2, {
+      return cache2.get(endpointParams, () => decideEndpoint(bdd2, {
         endpointParams,
         logger: context.logger
       }));
@@ -23292,7 +23292,7 @@ var init_runtimeConfig_shared2 = __esm({
         },
         serviceId: config?.serviceId ?? "SSO",
         sha256: config?.sha256 ?? Sha256Node,
-        urlParser: config?.urlParser ?? parseUrl2,
+        urlParser: config?.urlParser ?? parseUrl,
         utf8Decoder: config?.utf8Decoder ?? fromUtf8,
         utf8Encoder: config?.utf8Encoder ?? toUtf8
       };
@@ -23739,13 +23739,13 @@ Reference: https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.ht
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sts/endpoint/bdd.js
-var q, a3, b4, c3, d3, e3, f3, g3, h3, i3, j3, k3, l, m, n, o, p, _data3, root3, r3, nodes3, bdd3;
+var q, a3, b3, c3, d3, e3, f3, g3, h3, i3, j3, k3, l, m, n, o, p, _data3, root3, r3, nodes3, bdd3;
 var init_bdd3 = __esm({
   "node_modules/@aws-sdk/nested-clients/dist-es/submodules/sts/endpoint/bdd.js"() {
     init_endpoints();
     q = "ref";
     a3 = -1;
-    b4 = true;
+    b3 = true;
     c3 = "isSet";
     d3 = "PartitionResult";
     e3 = "booleanEquals";
@@ -23765,13 +23765,13 @@ var init_bdd3 = __esm({
         [c3, [l]],
         [c3, p],
         ["aws.partition", p, d3],
-        [e3, [{ [q]: "UseFIPS" }, b4]],
-        [e3, [{ [q]: "UseDualStack" }, b4]],
+        [e3, [{ [q]: "UseFIPS" }, b3]],
+        [e3, [{ [q]: "UseDualStack" }, b3]],
         [f3, [m, "aws-global"]],
-        [e3, [{ [q]: "UseGlobalEndpoint" }, b4]],
+        [e3, [{ [q]: "UseGlobalEndpoint" }, b3]],
         [f3, [m, "eu-central-1"]],
-        [e3, [{ fn: g3, argv: [n, "supportsDualStack"] }, b4]],
-        [e3, [{ fn: g3, argv: [n, "supportsFIPS"] }, b4]],
+        [e3, [{ fn: g3, argv: [n, "supportsDualStack"] }, b3]],
+        [e3, [{ fn: g3, argv: [n, "supportsFIPS"] }, b3]],
         [f3, [m, "ap-south-1"]],
         [f3, [m, "eu-north-1"]],
         [f3, [m, "eu-west-1"]],
@@ -23908,18 +23908,18 @@ var init_bdd3 = __esm({
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sts/endpoint/endpointResolver.js
-var cache4, defaultEndpointResolver3;
+var cache3, defaultEndpointResolver3;
 var init_endpointResolver3 = __esm({
   "node_modules/@aws-sdk/nested-clients/dist-es/submodules/sts/endpoint/endpointResolver.js"() {
     init_client3();
     init_endpoints();
     init_bdd3();
-    cache4 = new EndpointCache({
+    cache3 = new EndpointCache({
       size: 50,
       params: ["Endpoint", "Region", "UseDualStack", "UseFIPS", "UseGlobalEndpoint"]
     });
     defaultEndpointResolver3 = (endpointParams, context = {}) => {
-      return cache4.get(endpointParams, () => decideEndpoint(bdd3, {
+      return cache3.get(endpointParams, () => decideEndpoint(bdd3, {
         endpointParams,
         logger: context.logger
       }));
@@ -24515,7 +24515,7 @@ var init_runtimeConfig_shared3 = __esm({
         serviceId: config?.serviceId ?? "STS",
         sha256: config?.sha256 ?? Sha256Node,
         signerConstructor: config?.signerConstructor ?? import_signature_v4_multi_region3.SignatureV4MultiRegion,
-        urlParser: config?.urlParser ?? parseUrl2,
+        urlParser: config?.urlParser ?? parseUrl,
         utf8Decoder: config?.utf8Decoder ?? fromUtf8,
         utf8Encoder: config?.utf8Encoder ?? toUtf8
       };
@@ -25041,13 +25041,13 @@ var init_EndpointParameters4 = __esm({
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/signin/endpoint/bdd.js
-var s, a4, b5, c4, d4, e4, f4, g4, h4, i4, j4, k4, l2, m2, n2, o2, p2, q2, _data4, root4, r4, nodes4, bdd4;
+var s, a4, b4, c4, d4, e4, f4, g4, h4, i4, j4, k4, l2, m2, n2, o2, p2, q2, _data4, root4, r4, nodes4, bdd4;
 var init_bdd4 = __esm({
   "node_modules/@aws-sdk/nested-clients/dist-es/submodules/signin/endpoint/bdd.js"() {
     init_endpoints();
     s = "ref";
     a4 = -1;
-    b5 = false;
+    b4 = false;
     c4 = true;
     d4 = "isSet";
     e4 = "booleanEquals";
@@ -25066,12 +25066,12 @@ var init_bdd4 = __esm({
     _data4 = {
       conditions: [
         [d4, q2],
-        [e4, [{ fn: f4, argv: [{ [s]: "IsControlPlane" }, b5] }, c4]],
+        [e4, [{ fn: f4, argv: [{ [s]: "IsControlPlane" }, b4] }, c4]],
         [d4, [k4]],
         ["aws.partition", q2, g4],
         [e4, [{ [s]: "UseFIPS" }, c4]],
         [h4, [l2, "aws"]],
-        [e4, [{ fn: f4, argv: [{ [s]: "IsOAuthEndpoint" }, b5] }, c4]],
+        [e4, [{ fn: f4, argv: [{ [s]: "IsOAuthEndpoint" }, b4] }, c4]],
         [e4, [{ [s]: "UseDualStack" }, c4]],
         [h4, [l2, "aws-cn"]],
         [h4, [m2, "us-gov-west-1"]],
@@ -25244,18 +25244,18 @@ var init_bdd4 = __esm({
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/signin/endpoint/endpointResolver.js
-var cache5, defaultEndpointResolver4;
+var cache4, defaultEndpointResolver4;
 var init_endpointResolver4 = __esm({
   "node_modules/@aws-sdk/nested-clients/dist-es/submodules/signin/endpoint/endpointResolver.js"() {
     init_client3();
     init_endpoints();
     init_bdd4();
-    cache5 = new EndpointCache({
+    cache4 = new EndpointCache({
       size: 50,
       params: ["Endpoint", "IsControlPlane", "IsOAuthEndpoint", "Region", "UseDualStack", "UseFIPS"]
     });
     defaultEndpointResolver4 = (endpointParams, context = {}) => {
-      return cache5.get(endpointParams, () => decideEndpoint(bdd4, {
+      return cache4.get(endpointParams, () => decideEndpoint(bdd4, {
         endpointParams,
         logger: context.logger
       }));
@@ -25575,7 +25575,7 @@ var init_runtimeConfig_shared4 = __esm({
         },
         serviceId: config?.serviceId ?? "Signin",
         sha256: config?.sha256 ?? Sha256Node,
-        urlParser: config?.urlParser ?? parseUrl2,
+        urlParser: config?.urlParser ?? parseUrl,
         utf8Decoder: config?.utf8Decoder ?? fromUtf8,
         utf8Encoder: config?.utf8Encoder ?? toUtf8
       };
@@ -25944,7 +25944,7 @@ var require_dist_cjs11 = __commonJS({
         };
         const requestHandler = isH22(this.callerClientConfig?.requestHandler) ? void 0 : this.callerClientConfig?.requestHandler;
         const region = this.profileData.region ?? await this.callerClientConfig?.region?.() ?? process.env.AWS_REGION;
-        const client3 = new SigninClient2({
+        const client2 = new SigninClient2({
           credentials: {
             accessKeyId: "",
             secretAccessKey: ""
@@ -25955,7 +25955,7 @@ var require_dist_cjs11 = __commonJS({
           userAgentAppId,
           ...this.init?.clientConfig
         });
-        this.createDPoPInterceptor(client3.middlewareStack);
+        this.createDPoPInterceptor(client2.middlewareStack);
         const commandInput = {
           tokenInput: {
             clientId: freshToken.clientId,
@@ -25964,7 +25964,7 @@ var require_dist_cjs11 = __commonJS({
           }
         };
         try {
-          const response = await client3.send(new CreateOAuth2TokenCommand2(commandInput));
+          const response = await client2.send(new CreateOAuth2TokenCommand2(commandInput));
           const { accessKeyId, secretAccessKey, sessionToken } = response.tokenOutput?.accessToken ?? {};
           const { refreshToken, expiresIn } = response.tokenOutput ?? {};
           if (!accessKeyId || !secretAccessKey || !sessionToken || !refreshToken) {
@@ -26823,7 +26823,7 @@ var init_Sha1Js = __esm({
 });
 
 // node_modules/@aws-sdk/checksums/dist-es/submodules/sha/sha1/Sha1Node.js
-import { createHash as createHash6, createHmac as createHmac3 } from "node:crypto";
+import { createHash as createHash5, createHmac as createHmac3 } from "node:crypto";
 function buildNativeClass4() {
   return class Sha1Node {
     digestLength = 20;
@@ -26857,7 +26857,7 @@ function buildNativeClass4() {
       this.finished = false;
     }
     createHash() {
-      return this.secret ? createHmac3("sha1", toBuffer2(this.secret)) : createHash6("sha1");
+      return this.secret ? createHmac3("sha1", toBuffer2(this.secret)) : createHash5("sha1");
     }
   };
 }
@@ -26876,7 +26876,7 @@ var init_Sha1Node = __esm({
     init_Sha1Js();
     hasNativeCrypto3 = (() => {
       try {
-        createHash6("sha1");
+        createHash5("sha1");
         return true;
       } catch {
         return false;
@@ -35250,7 +35250,7 @@ var require_dist_cjs16 = __commonJS({
     };
     var GetObjectAttributesCommand = class extends command5(_ep5, _mw1, "GetObjectAttributes", GetObjectAttributes$) {
     };
-    var GetObjectCommand2 = class extends command5(_ep05, _mw7, "GetObject", GetObject$) {
+    var GetObjectCommand3 = class extends command5(_ep05, _mw7, "GetObject", GetObject$) {
     };
     var GetObjectLegalHoldCommand = class extends command5(_ep5, _mw05, "GetObjectLegalHold", GetObjectLegalHold$) {
     };
@@ -35266,7 +35266,7 @@ var require_dist_cjs16 = __commonJS({
     };
     var HeadBucketCommand = class extends command5(_ep5, _mw05, "HeadBucket", HeadBucket$) {
     };
-    var HeadObjectCommand = class extends command5(_ep05, _mw8, "HeadObject", HeadObject$) {
+    var HeadObjectCommand2 = class extends command5(_ep05, _mw8, "HeadObject", HeadObject$) {
     };
     var ListBucketAnalyticsConfigurationsCommand = class extends command5(_ep3, _mw05, "ListBucketAnalyticsConfigurations", ListBucketAnalyticsConfigurations$) {
     };
@@ -35334,7 +35334,7 @@ var require_dist_cjs16 = __commonJS({
     };
     var PutObjectAnnotationCommand = class extends command5(_ep05, _mw10, "PutObjectAnnotation", PutObjectAnnotation$) {
     };
-    var PutObjectCommand2 = class extends command5(_ep05, _mw11, "PutObject", PutObject$) {
+    var PutObjectCommand3 = class extends command5(_ep05, _mw11, "PutObject", PutObject$) {
     };
     var PutObjectLegalHoldCommand = class extends command5(_ep5, _mw5, "PutObjectLegalHold", PutObjectLegalHold$) {
     };
@@ -35371,10 +35371,10 @@ var require_dist_cjs16 = __commonJS({
     var paginateListObjectAnnotations = createPaginator2(S3Client2, ListObjectAnnotationsCommand, "ContinuationToken", "NextContinuationToken", "MaxAnnotationResults");
     var paginateListObjectsV2 = createPaginator2(S3Client2, ListObjectsV2Command, "ContinuationToken", "NextContinuationToken", "MaxKeys");
     var paginateListParts = createPaginator2(S3Client2, ListPartsCommand, "PartNumberMarker", "NextPartNumberMarker", "MaxParts");
-    var checkState$3 = async (client3, input) => {
+    var checkState$3 = async (client2, input) => {
       let reason;
       try {
-        let result = await client3.send(new HeadBucketCommand(input));
+        let result = await client2.send(new HeadBucketCommand(input));
         reason = result;
         return { state: WaiterState2.SUCCESS, reason };
       } catch (exception) {
@@ -35394,10 +35394,10 @@ var require_dist_cjs16 = __commonJS({
       const result = await createWaiter2({ ...serviceDefaults, ...params }, input, checkState$3);
       return checkExceptions2(result);
     };
-    var checkState$2 = async (client3, input) => {
+    var checkState$2 = async (client2, input) => {
       let reason;
       try {
-        let result = await client3.send(new HeadBucketCommand(input));
+        let result = await client2.send(new HeadBucketCommand(input));
         reason = result;
       } catch (exception) {
         reason = exception;
@@ -35416,10 +35416,10 @@ var require_dist_cjs16 = __commonJS({
       const result = await createWaiter2({ ...serviceDefaults, ...params }, input, checkState$2);
       return checkExceptions2(result);
     };
-    var checkState$1 = async (client3, input) => {
+    var checkState$1 = async (client2, input) => {
       let reason;
       try {
-        let result = await client3.send(new HeadObjectCommand(input));
+        let result = await client2.send(new HeadObjectCommand2(input));
         reason = result;
         return { state: WaiterState2.SUCCESS, reason };
       } catch (exception) {
@@ -35439,10 +35439,10 @@ var require_dist_cjs16 = __commonJS({
       const result = await createWaiter2({ ...serviceDefaults, ...params }, input, checkState$1);
       return checkExceptions2(result);
     };
-    var checkState = async (client3, input) => {
+    var checkState = async (client2, input) => {
       let reason;
       try {
-        let result = await client3.send(new HeadObjectCommand(input));
+        let result = await client2.send(new HeadObjectCommand2(input));
         reason = result;
       } catch (exception) {
         reason = exception;
@@ -35513,7 +35513,7 @@ var require_dist_cjs16 = __commonJS({
       GetBucketTaggingCommand,
       GetBucketVersioningCommand,
       GetBucketWebsiteCommand,
-      GetObjectCommand: GetObjectCommand2,
+      GetObjectCommand: GetObjectCommand3,
       GetObjectAclCommand,
       GetObjectAnnotationCommand,
       GetObjectAttributesCommand,
@@ -35524,7 +35524,7 @@ var require_dist_cjs16 = __commonJS({
       GetObjectTorrentCommand,
       GetPublicAccessBlockCommand,
       HeadBucketCommand,
-      HeadObjectCommand,
+      HeadObjectCommand: HeadObjectCommand2,
       ListBucketAnalyticsConfigurationsCommand,
       ListBucketIntelligentTieringConfigurationsCommand,
       ListBucketInventoryConfigurationsCommand,
@@ -35556,7 +35556,7 @@ var require_dist_cjs16 = __commonJS({
       PutBucketTaggingCommand,
       PutBucketVersioningCommand,
       PutBucketWebsiteCommand,
-      PutObjectCommand: PutObjectCommand2,
+      PutObjectCommand: PutObjectCommand3,
       PutObjectAclCommand,
       PutObjectAnnotationCommand,
       PutObjectLegalHoldCommand,
@@ -36316,7 +36316,7 @@ var require_dist_cjs16 = __commonJS({
     exports.GetObjectAttributesOutput$ = GetObjectAttributesOutput$;
     exports.GetObjectAttributesParts$ = GetObjectAttributesParts$;
     exports.GetObjectAttributesRequest$ = GetObjectAttributesRequest$;
-    exports.GetObjectCommand = GetObjectCommand2;
+    exports.GetObjectCommand = GetObjectCommand3;
     exports.GetObjectLegalHold$ = GetObjectLegalHold$;
     exports.GetObjectLegalHoldCommand = GetObjectLegalHoldCommand;
     exports.GetObjectLegalHoldOutput$ = GetObjectLegalHoldOutput$;
@@ -36351,7 +36351,7 @@ var require_dist_cjs16 = __commonJS({
     exports.HeadBucketOutput$ = HeadBucketOutput$;
     exports.HeadBucketRequest$ = HeadBucketRequest$;
     exports.HeadObject$ = HeadObject$;
-    exports.HeadObjectCommand = HeadObjectCommand;
+    exports.HeadObjectCommand = HeadObjectCommand2;
     exports.HeadObjectOutput$ = HeadObjectOutput$;
     exports.HeadObjectRequest$ = HeadObjectRequest$;
     exports.IdempotencyParameterMismatch = IdempotencyParameterMismatch;
@@ -36586,7 +36586,7 @@ var require_dist_cjs16 = __commonJS({
     exports.PutObjectAnnotationCommand = PutObjectAnnotationCommand;
     exports.PutObjectAnnotationOutput$ = PutObjectAnnotationOutput$;
     exports.PutObjectAnnotationRequest$ = PutObjectAnnotationRequest$;
-    exports.PutObjectCommand = PutObjectCommand2;
+    exports.PutObjectCommand = PutObjectCommand3;
     exports.PutObjectLegalHold$ = PutObjectLegalHold$;
     exports.PutObjectLegalHoldCommand = PutObjectLegalHoldCommand;
     exports.PutObjectLegalHoldOutput$ = PutObjectLegalHoldOutput$;
@@ -36800,11 +36800,11 @@ var require_dist_cjs17 = __commonJS({
         }
       }
     };
-    var getSignedUrl2 = async (client3, command5, options = {}) => {
+    var getSignedUrl2 = async (client2, command5, options = {}) => {
       let s3Presigner;
       let region;
-      if (typeof client3.config.endpointProvider === "function") {
-        const endpointV2 = await getEndpointFromInstructions2(command5.input, command5.constructor, client3.config);
+      if (typeof client2.config.endpointProvider === "function") {
+        const endpointV2 = await getEndpointFromInstructions2(command5.input, command5.constructor, client2.config);
         const authScheme = endpointV2.properties?.authSchemes?.[0];
         if (authScheme?.name === "sigv4a") {
           region = authScheme?.signingRegionSet?.join(",");
@@ -36812,12 +36812,12 @@ var require_dist_cjs17 = __commonJS({
           region = authScheme?.signingRegion;
         }
         s3Presigner = new S3RequestPresigner({
-          ...client3.config,
+          ...client2.config,
           signingName: authScheme?.signingName,
           region: async () => region
         });
       } else {
-        s3Presigner = new S3RequestPresigner(client3.config);
+        s3Presigner = new S3RequestPresigner(client2.config);
       }
       const presignInterceptMiddleware = (next, context) => async (args) => {
         const { request } = args;
@@ -36847,14 +36847,14 @@ var require_dist_cjs17 = __commonJS({
         };
       };
       const middlewareName = "presignInterceptMiddleware";
-      const clientStack = client3.middlewareStack.clone();
+      const clientStack = client2.middlewareStack.clone();
       clientStack.addRelativeTo(presignInterceptMiddleware, {
         name: middlewareName,
         relation: "before",
         toMiddleware: "awsAuthMiddleware",
         override: true
       });
-      const handler = command5.resolveMiddleware(clientStack, client3.config, {});
+      const handler = command5.resolveMiddleware(clientStack, client2.config, {});
       const { output } = await handler({ input: command5.input });
       const { presigned } = output;
       return formatUrl2(presigned);
@@ -36864,29 +36864,813 @@ var require_dist_cjs17 = __commonJS({
   }
 });
 
-// endpoints/auth/establish_session_POST.ts
-var establish_session_POST_exports = {};
-__export(establish_session_POST_exports, {
+// endpoints/admin/storage_copy_POST.ts
+var storage_copy_POST_exports = {};
+__export(storage_copy_POST_exports, {
   handle: () => handle
 });
 
+// node_modules/superjson/dist/double-indexed-kv.js
+var DoubleIndexedKV = class {
+  constructor() {
+    this.keyToValue = /* @__PURE__ */ new Map();
+    this.valueToKey = /* @__PURE__ */ new Map();
+  }
+  set(key2, value) {
+    this.keyToValue.set(key2, value);
+    this.valueToKey.set(value, key2);
+  }
+  getByKey(key2) {
+    return this.keyToValue.get(key2);
+  }
+  getByValue(value) {
+    return this.valueToKey.get(value);
+  }
+  clear() {
+    this.keyToValue.clear();
+    this.valueToKey.clear();
+  }
+};
+
+// node_modules/superjson/dist/registry.js
+var Registry = class {
+  constructor(generateIdentifier) {
+    this.generateIdentifier = generateIdentifier;
+    this.kv = new DoubleIndexedKV();
+  }
+  register(value, identifier) {
+    if (this.kv.getByValue(value)) {
+      return;
+    }
+    if (!identifier) {
+      identifier = this.generateIdentifier(value);
+    }
+    this.kv.set(identifier, value);
+  }
+  clear() {
+    this.kv.clear();
+  }
+  getIdentifier(value) {
+    return this.kv.getByValue(value);
+  }
+  getValue(identifier) {
+    return this.kv.getByKey(identifier);
+  }
+};
+
+// node_modules/superjson/dist/class-registry.js
+var ClassRegistry = class extends Registry {
+  constructor() {
+    super((c5) => c5.name);
+    this.classToAllowedProps = /* @__PURE__ */ new Map();
+  }
+  register(value, options) {
+    if (typeof options === "object") {
+      if (options.allowProps) {
+        this.classToAllowedProps.set(value, options.allowProps);
+      }
+      super.register(value, options.identifier);
+    } else {
+      super.register(value, options);
+    }
+  }
+  getAllowedProps(value) {
+    return this.classToAllowedProps.get(value);
+  }
+};
+
+// node_modules/superjson/dist/util.js
+function valuesOfObj(record) {
+  if ("values" in Object) {
+    return Object.values(record);
+  }
+  const values2 = [];
+  for (const key2 in record) {
+    if (record.hasOwnProperty(key2)) {
+      values2.push(record[key2]);
+    }
+  }
+  return values2;
+}
+function find(record, predicate) {
+  const values2 = valuesOfObj(record);
+  if ("find" in values2) {
+    return values2.find(predicate);
+  }
+  const valuesNotNever = values2;
+  for (let i5 = 0; i5 < valuesNotNever.length; i5++) {
+    const value = valuesNotNever[i5];
+    if (predicate(value)) {
+      return value;
+    }
+  }
+  return void 0;
+}
+function forEach(record, run) {
+  Object.entries(record).forEach(([key2, value]) => run(value, key2));
+}
+function includes(arr, value) {
+  return arr.indexOf(value) !== -1;
+}
+function findArr(record, predicate) {
+  for (let i5 = 0; i5 < record.length; i5++) {
+    const value = record[i5];
+    if (predicate(value)) {
+      return value;
+    }
+  }
+  return void 0;
+}
+
+// node_modules/superjson/dist/custom-transformer-registry.js
+var CustomTransformerRegistry = class {
+  constructor() {
+    this.transfomers = {};
+  }
+  register(transformer) {
+    this.transfomers[transformer.name] = transformer;
+  }
+  findApplicable(v) {
+    return find(this.transfomers, (transformer) => transformer.isApplicable(v));
+  }
+  findByName(name) {
+    return this.transfomers[name];
+  }
+};
+
+// node_modules/superjson/dist/is.js
+var getType = (payload) => Object.prototype.toString.call(payload).slice(8, -1);
+var isUndefined = (payload) => typeof payload === "undefined";
+var isNull = (payload) => payload === null;
+var isPlainObject = (payload) => {
+  if (typeof payload !== "object" || payload === null)
+    return false;
+  if (payload === Object.prototype)
+    return false;
+  if (Object.getPrototypeOf(payload) === null)
+    return true;
+  return Object.getPrototypeOf(payload) === Object.prototype;
+};
+var isEmptyObject = (payload) => isPlainObject(payload) && Object.keys(payload).length === 0;
+var isArray = (payload) => Array.isArray(payload);
+var isString = (payload) => typeof payload === "string";
+var isNumber = (payload) => typeof payload === "number" && !isNaN(payload);
+var isBoolean = (payload) => typeof payload === "boolean";
+var isRegExp = (payload) => payload instanceof RegExp;
+var isMap = (payload) => payload instanceof Map;
+var isSet = (payload) => payload instanceof Set;
+var isSymbol = (payload) => getType(payload) === "Symbol";
+var isDate = (payload) => payload instanceof Date && !isNaN(payload.valueOf());
+var isError = (payload) => payload instanceof Error;
+var isNaNValue = (payload) => typeof payload === "number" && isNaN(payload);
+var isPrimitive = (payload) => isBoolean(payload) || isNull(payload) || isUndefined(payload) || isNumber(payload) || isString(payload) || isSymbol(payload);
+var isBigint = (payload) => typeof payload === "bigint";
+var isInfinite = (payload) => payload === Infinity || payload === -Infinity;
+var isTypedArray = (payload) => ArrayBuffer.isView(payload) && !(payload instanceof DataView);
+var isURL = (payload) => payload instanceof URL;
+
+// node_modules/superjson/dist/pathstringifier.js
+var escapeKey = (key2) => key2.replace(/\./g, "\\.");
+var stringifyPath = (path) => path.map(String).map(escapeKey).join(".");
+var parsePath = (string) => {
+  const result = [];
+  let segment = "";
+  for (let i5 = 0; i5 < string.length; i5++) {
+    let char = string.charAt(i5);
+    const isEscapedDot = char === "\\" && string.charAt(i5 + 1) === ".";
+    if (isEscapedDot) {
+      segment += ".";
+      i5++;
+      continue;
+    }
+    const isEndOfSegment = char === ".";
+    if (isEndOfSegment) {
+      result.push(segment);
+      segment = "";
+      continue;
+    }
+    segment += char;
+  }
+  const lastSegment = segment;
+  result.push(lastSegment);
+  return result;
+};
+
+// node_modules/superjson/dist/transformer.js
+function simpleTransformation(isApplicable, annotation, transform, untransform) {
+  return {
+    isApplicable,
+    annotation,
+    transform,
+    untransform
+  };
+}
+var simpleRules = [
+  simpleTransformation(isUndefined, "undefined", () => null, () => void 0),
+  simpleTransformation(isBigint, "bigint", (v) => v.toString(), (v) => {
+    if (typeof BigInt !== "undefined") {
+      return BigInt(v);
+    }
+    console.error("Please add a BigInt polyfill.");
+    return v;
+  }),
+  simpleTransformation(isDate, "Date", (v) => v.toISOString(), (v) => new Date(v)),
+  simpleTransformation(isError, "Error", (v, superJson) => {
+    const baseError = {
+      name: v.name,
+      message: v.message
+    };
+    superJson.allowedErrorProps.forEach((prop) => {
+      baseError[prop] = v[prop];
+    });
+    return baseError;
+  }, (v, superJson) => {
+    const e5 = new Error(v.message);
+    e5.name = v.name;
+    e5.stack = v.stack;
+    superJson.allowedErrorProps.forEach((prop) => {
+      e5[prop] = v[prop];
+    });
+    return e5;
+  }),
+  simpleTransformation(isRegExp, "regexp", (v) => "" + v, (regex) => {
+    const body = regex.slice(1, regex.lastIndexOf("/"));
+    const flags = regex.slice(regex.lastIndexOf("/") + 1);
+    return new RegExp(body, flags);
+  }),
+  simpleTransformation(
+    isSet,
+    "set",
+    // (sets only exist in es6+)
+    // eslint-disable-next-line es5/no-es6-methods
+    (v) => [...v.values()],
+    (v) => new Set(v)
+  ),
+  simpleTransformation(isMap, "map", (v) => [...v.entries()], (v) => new Map(v)),
+  simpleTransformation((v) => isNaNValue(v) || isInfinite(v), "number", (v) => {
+    if (isNaNValue(v)) {
+      return "NaN";
+    }
+    if (v > 0) {
+      return "Infinity";
+    } else {
+      return "-Infinity";
+    }
+  }, Number),
+  simpleTransformation((v) => v === 0 && 1 / v === -Infinity, "number", () => {
+    return "-0";
+  }, Number),
+  simpleTransformation(isURL, "URL", (v) => v.toString(), (v) => new URL(v))
+];
+function compositeTransformation(isApplicable, annotation, transform, untransform) {
+  return {
+    isApplicable,
+    annotation,
+    transform,
+    untransform
+  };
+}
+var symbolRule = compositeTransformation((s2, superJson) => {
+  if (isSymbol(s2)) {
+    const isRegistered = !!superJson.symbolRegistry.getIdentifier(s2);
+    return isRegistered;
+  }
+  return false;
+}, (s2, superJson) => {
+  const identifier = superJson.symbolRegistry.getIdentifier(s2);
+  return ["symbol", identifier];
+}, (v) => v.description, (_, a5, superJson) => {
+  const value = superJson.symbolRegistry.getValue(a5[1]);
+  if (!value) {
+    throw new Error("Trying to deserialize unknown symbol");
+  }
+  return value;
+});
+var constructorToName = [
+  Int8Array,
+  Uint8Array,
+  Int16Array,
+  Uint16Array,
+  Int32Array,
+  Uint32Array,
+  Float32Array,
+  Float64Array,
+  Uint8ClampedArray
+].reduce((obj, ctor) => {
+  obj[ctor.name] = ctor;
+  return obj;
+}, {});
+var typedArrayRule = compositeTransformation(isTypedArray, (v) => ["typed-array", v.constructor.name], (v) => [...v], (v, a5) => {
+  const ctor = constructorToName[a5[1]];
+  if (!ctor) {
+    throw new Error("Trying to deserialize unknown typed array");
+  }
+  return new ctor(v);
+});
+function isInstanceOfRegisteredClass(potentialClass, superJson) {
+  if (potentialClass?.constructor) {
+    const isRegistered = !!superJson.classRegistry.getIdentifier(potentialClass.constructor);
+    return isRegistered;
+  }
+  return false;
+}
+var classRule = compositeTransformation(isInstanceOfRegisteredClass, (clazz, superJson) => {
+  const identifier = superJson.classRegistry.getIdentifier(clazz.constructor);
+  return ["class", identifier];
+}, (clazz, superJson) => {
+  const allowedProps = superJson.classRegistry.getAllowedProps(clazz.constructor);
+  if (!allowedProps) {
+    return { ...clazz };
+  }
+  const result = {};
+  allowedProps.forEach((prop) => {
+    result[prop] = clazz[prop];
+  });
+  return result;
+}, (v, a5, superJson) => {
+  const clazz = superJson.classRegistry.getValue(a5[1]);
+  if (!clazz) {
+    throw new Error(`Trying to deserialize unknown class '${a5[1]}' - check https://github.com/blitz-js/superjson/issues/116#issuecomment-773996564`);
+  }
+  return Object.assign(Object.create(clazz.prototype), v);
+});
+var customRule = compositeTransformation((value, superJson) => {
+  return !!superJson.customTransformerRegistry.findApplicable(value);
+}, (value, superJson) => {
+  const transformer = superJson.customTransformerRegistry.findApplicable(value);
+  return ["custom", transformer.name];
+}, (value, superJson) => {
+  const transformer = superJson.customTransformerRegistry.findApplicable(value);
+  return transformer.serialize(value);
+}, (v, a5, superJson) => {
+  const transformer = superJson.customTransformerRegistry.findByName(a5[1]);
+  if (!transformer) {
+    throw new Error("Trying to deserialize unknown custom value");
+  }
+  return transformer.deserialize(v);
+});
+var compositeRules = [classRule, symbolRule, customRule, typedArrayRule];
+var transformValue = (value, superJson) => {
+  const applicableCompositeRule = findArr(compositeRules, (rule) => rule.isApplicable(value, superJson));
+  if (applicableCompositeRule) {
+    return {
+      value: applicableCompositeRule.transform(value, superJson),
+      type: applicableCompositeRule.annotation(value, superJson)
+    };
+  }
+  const applicableSimpleRule = findArr(simpleRules, (rule) => rule.isApplicable(value, superJson));
+  if (applicableSimpleRule) {
+    return {
+      value: applicableSimpleRule.transform(value, superJson),
+      type: applicableSimpleRule.annotation
+    };
+  }
+  return void 0;
+};
+var simpleRulesByAnnotation = {};
+simpleRules.forEach((rule) => {
+  simpleRulesByAnnotation[rule.annotation] = rule;
+});
+var untransformValue = (json4, type, superJson) => {
+  if (isArray(type)) {
+    switch (type[0]) {
+      case "symbol":
+        return symbolRule.untransform(json4, type, superJson);
+      case "class":
+        return classRule.untransform(json4, type, superJson);
+      case "custom":
+        return customRule.untransform(json4, type, superJson);
+      case "typed-array":
+        return typedArrayRule.untransform(json4, type, superJson);
+      default:
+        throw new Error("Unknown transformation: " + type);
+    }
+  } else {
+    const transformation = simpleRulesByAnnotation[type];
+    if (!transformation) {
+      throw new Error("Unknown transformation: " + type);
+    }
+    return transformation.untransform(json4, superJson);
+  }
+};
+
+// node_modules/superjson/dist/accessDeep.js
+var getNthKey = (value, n3) => {
+  if (n3 > value.size)
+    throw new Error("index out of bounds");
+  const keys = value.keys();
+  while (n3 > 0) {
+    keys.next();
+    n3--;
+  }
+  return keys.next().value;
+};
+function validatePath(path) {
+  if (includes(path, "__proto__")) {
+    throw new Error("__proto__ is not allowed as a property");
+  }
+  if (includes(path, "prototype")) {
+    throw new Error("prototype is not allowed as a property");
+  }
+  if (includes(path, "constructor")) {
+    throw new Error("constructor is not allowed as a property");
+  }
+}
+var getDeep = (object, path) => {
+  validatePath(path);
+  for (let i5 = 0; i5 < path.length; i5++) {
+    const key2 = path[i5];
+    if (isSet(object)) {
+      object = getNthKey(object, +key2);
+    } else if (isMap(object)) {
+      const row = +key2;
+      const type = +path[++i5] === 0 ? "key" : "value";
+      const keyOfRow = getNthKey(object, row);
+      switch (type) {
+        case "key":
+          object = keyOfRow;
+          break;
+        case "value":
+          object = object.get(keyOfRow);
+          break;
+      }
+    } else {
+      object = object[key2];
+    }
+  }
+  return object;
+};
+var setDeep = (object, path, mapper) => {
+  validatePath(path);
+  if (path.length === 0) {
+    return mapper(object);
+  }
+  let parent = object;
+  for (let i5 = 0; i5 < path.length - 1; i5++) {
+    const key2 = path[i5];
+    if (isArray(parent)) {
+      const index = +key2;
+      parent = parent[index];
+    } else if (isPlainObject(parent)) {
+      parent = parent[key2];
+    } else if (isSet(parent)) {
+      const row = +key2;
+      parent = getNthKey(parent, row);
+    } else if (isMap(parent)) {
+      const isEnd = i5 === path.length - 2;
+      if (isEnd) {
+        break;
+      }
+      const row = +key2;
+      const type = +path[++i5] === 0 ? "key" : "value";
+      const keyOfRow = getNthKey(parent, row);
+      switch (type) {
+        case "key":
+          parent = keyOfRow;
+          break;
+        case "value":
+          parent = parent.get(keyOfRow);
+          break;
+      }
+    }
+  }
+  const lastKey = path[path.length - 1];
+  if (isArray(parent)) {
+    parent[+lastKey] = mapper(parent[+lastKey]);
+  } else if (isPlainObject(parent)) {
+    parent[lastKey] = mapper(parent[lastKey]);
+  }
+  if (isSet(parent)) {
+    const oldValue = getNthKey(parent, +lastKey);
+    const newValue = mapper(oldValue);
+    if (oldValue !== newValue) {
+      parent.delete(oldValue);
+      parent.add(newValue);
+    }
+  }
+  if (isMap(parent)) {
+    const row = +path[path.length - 2];
+    const keyToRow = getNthKey(parent, row);
+    const type = +lastKey === 0 ? "key" : "value";
+    switch (type) {
+      case "key": {
+        const newKey = mapper(keyToRow);
+        parent.set(newKey, parent.get(keyToRow));
+        if (newKey !== keyToRow) {
+          parent.delete(keyToRow);
+        }
+        break;
+      }
+      case "value": {
+        parent.set(keyToRow, mapper(parent.get(keyToRow)));
+        break;
+      }
+    }
+  }
+  return object;
+};
+
+// node_modules/superjson/dist/plainer.js
+function traverse(tree, walker2, origin = []) {
+  if (!tree) {
+    return;
+  }
+  if (!isArray(tree)) {
+    forEach(tree, (subtree, key2) => traverse(subtree, walker2, [...origin, ...parsePath(key2)]));
+    return;
+  }
+  const [nodeValue, children] = tree;
+  if (children) {
+    forEach(children, (child, key2) => {
+      traverse(child, walker2, [...origin, ...parsePath(key2)]);
+    });
+  }
+  walker2(nodeValue, origin);
+}
+function applyValueAnnotations(plain, annotations, superJson) {
+  traverse(annotations, (type, path) => {
+    plain = setDeep(plain, path, (v) => untransformValue(v, type, superJson));
+  });
+  return plain;
+}
+function applyReferentialEqualityAnnotations(plain, annotations) {
+  function apply(identicalPaths, path) {
+    const object = getDeep(plain, parsePath(path));
+    identicalPaths.map(parsePath).forEach((identicalObjectPath) => {
+      plain = setDeep(plain, identicalObjectPath, () => object);
+    });
+  }
+  if (isArray(annotations)) {
+    const [root5, other] = annotations;
+    root5.forEach((identicalPath) => {
+      plain = setDeep(plain, parsePath(identicalPath), () => plain);
+    });
+    if (other) {
+      forEach(other, apply);
+    }
+  } else {
+    forEach(annotations, apply);
+  }
+  return plain;
+}
+var isDeep = (object, superJson) => isPlainObject(object) || isArray(object) || isMap(object) || isSet(object) || isInstanceOfRegisteredClass(object, superJson);
+function addIdentity(object, path, identities) {
+  const existingSet = identities.get(object);
+  if (existingSet) {
+    existingSet.push(path);
+  } else {
+    identities.set(object, [path]);
+  }
+}
+function generateReferentialEqualityAnnotations(identitites, dedupe) {
+  const result = {};
+  let rootEqualityPaths = void 0;
+  identitites.forEach((paths) => {
+    if (paths.length <= 1) {
+      return;
+    }
+    if (!dedupe) {
+      paths = paths.map((path) => path.map(String)).sort((a5, b6) => a5.length - b6.length);
+    }
+    const [representativePath, ...identicalPaths] = paths;
+    if (representativePath.length === 0) {
+      rootEqualityPaths = identicalPaths.map(stringifyPath);
+    } else {
+      result[stringifyPath(representativePath)] = identicalPaths.map(stringifyPath);
+    }
+  });
+  if (rootEqualityPaths) {
+    if (isEmptyObject(result)) {
+      return [rootEqualityPaths];
+    } else {
+      return [rootEqualityPaths, result];
+    }
+  } else {
+    return isEmptyObject(result) ? void 0 : result;
+  }
+}
+var walker = (object, identities, superJson, dedupe, path = [], objectsInThisPath = [], seenObjects = /* @__PURE__ */ new Map()) => {
+  const primitive = isPrimitive(object);
+  if (!primitive) {
+    addIdentity(object, path, identities);
+    const seen = seenObjects.get(object);
+    if (seen) {
+      return dedupe ? {
+        transformedValue: null
+      } : seen;
+    }
+  }
+  if (!isDeep(object, superJson)) {
+    const transformed2 = transformValue(object, superJson);
+    const result2 = transformed2 ? {
+      transformedValue: transformed2.value,
+      annotations: [transformed2.type]
+    } : {
+      transformedValue: object
+    };
+    if (!primitive) {
+      seenObjects.set(object, result2);
+    }
+    return result2;
+  }
+  if (includes(objectsInThisPath, object)) {
+    return {
+      transformedValue: null
+    };
+  }
+  const transformationResult = transformValue(object, superJson);
+  const transformed = transformationResult?.value ?? object;
+  const transformedValue = isArray(transformed) ? [] : {};
+  const innerAnnotations = {};
+  forEach(transformed, (value, index) => {
+    if (index === "__proto__" || index === "constructor" || index === "prototype") {
+      throw new Error(`Detected property ${index}. This is a prototype pollution risk, please remove it from your object.`);
+    }
+    const recursiveResult = walker(value, identities, superJson, dedupe, [...path, index], [...objectsInThisPath, object], seenObjects);
+    transformedValue[index] = recursiveResult.transformedValue;
+    if (isArray(recursiveResult.annotations)) {
+      innerAnnotations[index] = recursiveResult.annotations;
+    } else if (isPlainObject(recursiveResult.annotations)) {
+      forEach(recursiveResult.annotations, (tree, key2) => {
+        innerAnnotations[escapeKey(index) + "." + key2] = tree;
+      });
+    }
+  });
+  const result = isEmptyObject(innerAnnotations) ? {
+    transformedValue,
+    annotations: !!transformationResult ? [transformationResult.type] : void 0
+  } : {
+    transformedValue,
+    annotations: !!transformationResult ? [transformationResult.type, innerAnnotations] : innerAnnotations
+  };
+  if (!primitive) {
+    seenObjects.set(object, result);
+  }
+  return result;
+};
+
+// node_modules/is-what/dist/index.js
+function getType2(payload) {
+  return Object.prototype.toString.call(payload).slice(8, -1);
+}
+function isArray2(payload) {
+  return getType2(payload) === "Array";
+}
+function isPlainObject2(payload) {
+  if (getType2(payload) !== "Object")
+    return false;
+  const prototype = Object.getPrototypeOf(payload);
+  return !!prototype && prototype.constructor === Object && prototype === Object.prototype;
+}
+function isNull2(payload) {
+  return getType2(payload) === "Null";
+}
+function isOneOf(a5, b6, c5, d5, e5) {
+  return (value) => a5(value) || b6(value) || !!c5 && c5(value) || !!d5 && d5(value) || !!e5 && e5(value);
+}
+function isUndefined2(payload) {
+  return getType2(payload) === "Undefined";
+}
+var isNullOrUndefined = isOneOf(isNull2, isUndefined2);
+
+// node_modules/copy-anything/dist/index.js
+function assignProp(carry, key2, newVal, originalObject, includeNonenumerable) {
+  const propType = {}.propertyIsEnumerable.call(originalObject, key2) ? "enumerable" : "nonenumerable";
+  if (propType === "enumerable")
+    carry[key2] = newVal;
+  if (includeNonenumerable && propType === "nonenumerable") {
+    Object.defineProperty(carry, key2, {
+      value: newVal,
+      enumerable: false,
+      writable: true,
+      configurable: true
+    });
+  }
+}
+function copy(target, options = {}) {
+  if (isArray2(target)) {
+    return target.map((item) => copy(item, options));
+  }
+  if (!isPlainObject2(target)) {
+    return target;
+  }
+  const props = Object.getOwnPropertyNames(target);
+  const symbols = Object.getOwnPropertySymbols(target);
+  return [...props, ...symbols].reduce((carry, key2) => {
+    if (isArray2(options.props) && !options.props.includes(key2)) {
+      return carry;
+    }
+    const val = target[key2];
+    const newVal = copy(val, options);
+    assignProp(carry, key2, newVal, target, options.nonenumerable);
+    return carry;
+  }, {});
+}
+
+// node_modules/superjson/dist/index.js
+var SuperJSON = class {
+  /**
+   * @param dedupeReferentialEqualities  If true, SuperJSON will make sure only one instance of referentially equal objects are serialized and the rest are replaced with `null`.
+   */
+  constructor({ dedupe = false } = {}) {
+    this.classRegistry = new ClassRegistry();
+    this.symbolRegistry = new Registry((s2) => s2.description ?? "");
+    this.customTransformerRegistry = new CustomTransformerRegistry();
+    this.allowedErrorProps = [];
+    this.dedupe = dedupe;
+  }
+  serialize(object) {
+    const identities = /* @__PURE__ */ new Map();
+    const output = walker(object, identities, this, this.dedupe);
+    const res = {
+      json: output.transformedValue
+    };
+    if (output.annotations) {
+      res.meta = {
+        ...res.meta,
+        values: output.annotations
+      };
+    }
+    const equalityAnnotations = generateReferentialEqualityAnnotations(identities, this.dedupe);
+    if (equalityAnnotations) {
+      res.meta = {
+        ...res.meta,
+        referentialEqualities: equalityAnnotations
+      };
+    }
+    return res;
+  }
+  deserialize(payload) {
+    const { json: json4, meta } = payload;
+    let result = copy(json4);
+    if (meta?.values) {
+      result = applyValueAnnotations(result, meta.values, this);
+    }
+    if (meta?.referentialEqualities) {
+      result = applyReferentialEqualityAnnotations(result, meta.referentialEqualities);
+    }
+    return result;
+  }
+  stringify(object) {
+    return JSON.stringify(this.serialize(object));
+  }
+  parse(string) {
+    return this.deserialize(JSON.parse(string));
+  }
+  registerClass(v, options) {
+    this.classRegistry.register(v, options);
+  }
+  registerSymbol(v, identifier) {
+    this.symbolRegistry.register(v, identifier);
+  }
+  registerCustom(transformer, name) {
+    this.customTransformerRegistry.register({
+      name,
+      ...transformer
+    });
+  }
+  allowErrorProps(...props) {
+    this.allowedErrorProps.push(...props);
+  }
+};
+SuperJSON.defaultInstance = new SuperJSON();
+SuperJSON.serialize = SuperJSON.defaultInstance.serialize.bind(SuperJSON.defaultInstance);
+SuperJSON.deserialize = SuperJSON.defaultInstance.deserialize.bind(SuperJSON.defaultInstance);
+SuperJSON.stringify = SuperJSON.defaultInstance.stringify.bind(SuperJSON.defaultInstance);
+SuperJSON.parse = SuperJSON.defaultInstance.parse.bind(SuperJSON.defaultInstance);
+SuperJSON.registerClass = SuperJSON.defaultInstance.registerClass.bind(SuperJSON.defaultInstance);
+SuperJSON.registerSymbol = SuperJSON.defaultInstance.registerSymbol.bind(SuperJSON.defaultInstance);
+SuperJSON.registerCustom = SuperJSON.defaultInstance.registerCustom.bind(SuperJSON.defaultInstance);
+SuperJSON.allowErrorProps = SuperJSON.defaultInstance.allowErrorProps.bind(SuperJSON.defaultInstance);
+var serialize = SuperJSON.serialize;
+var deserialize = SuperJSON.deserialize;
+var stringify = SuperJSON.stringify;
+var parse = SuperJSON.parse;
+var registerClass = SuperJSON.registerClass;
+var registerCustom = SuperJSON.registerCustom;
+var registerSymbol = SuperJSON.registerSymbol;
+var allowErrorProps = SuperJSON.allowErrorProps;
+
+// endpoints/admin/storage_copy_POST.ts
+var import_client_s32 = __toESM(require_dist_cjs16());
+
 // node_modules/kysely/dist/esm/util/object-utils.js
-function isUndefined(obj) {
+function isUndefined3(obj) {
   return typeof obj === "undefined" || obj === void 0;
 }
-function isString(obj) {
+function isString2(obj) {
   return typeof obj === "string";
 }
-function isNumber(obj) {
+function isNumber2(obj) {
   return typeof obj === "number";
 }
-function isBoolean(obj) {
+function isBoolean2(obj) {
   return typeof obj === "boolean";
 }
-function isNull(obj) {
+function isNull3(obj) {
   return obj === null;
 }
-function isDate(obj) {
+function isDate2(obj) {
   return obj instanceof Date;
 }
 function isBigInt(obj) {
@@ -36895,7 +37679,7 @@ function isBigInt(obj) {
 function isBuffer(obj) {
   return typeof Buffer !== "undefined" && Buffer.isBuffer(obj);
 }
-function isFunction(obj) {
+function isFunction2(obj) {
   return typeof obj === "function";
 }
 function isObject(obj) {
@@ -36904,8 +37688,8 @@ function isObject(obj) {
 function isArrayBufferOrView(obj) {
   return obj instanceof ArrayBuffer || ArrayBuffer.isView(obj);
 }
-function isPlainObject(obj) {
-  return isObject(obj) && !Array.isArray(obj) && !isDate(obj) && !isBuffer(obj) && !isArrayBufferOrView(obj);
+function isPlainObject3(obj) {
+  return isObject(obj) && !Array.isArray(obj) && !isDate2(obj) && !isBuffer(obj) && !isArrayBufferOrView(obj);
 }
 function freeze(obj) {
   return Object.freeze(obj);
@@ -36985,10 +37769,10 @@ var CreateSchemaNode = freeze({
   is(node) {
     return node.kind === "CreateSchemaNode";
   },
-  create(schema20, params) {
+  create(schema23, params) {
     return freeze({
       kind: "CreateSchemaNode",
-      schema: IdentifierNode.create(schema20),
+      schema: IdentifierNode.create(schema23),
       ...params
     });
   },
@@ -37056,10 +37840,10 @@ var SchemableIdentifierNode = freeze({
       identifier: IdentifierNode.create(identifier)
     });
   },
-  createWithSchema(schema20, identifier) {
+  createWithSchema(schema23, identifier) {
     return freeze({
       kind: "SchemableIdentifierNode",
-      schema: IdentifierNode.create(schema20),
+      schema: IdentifierNode.create(schema23),
       identifier: IdentifierNode.create(identifier)
     });
   }
@@ -37090,10 +37874,10 @@ var DropSchemaNode = freeze({
   is(node) {
     return node.kind === "DropSchemaNode";
   },
-  create(schema20, params) {
+  create(schema23, params) {
     return freeze({
       kind: "DropSchemaNode",
-      schema: IdentifierNode.create(schema20),
+      schema: IdentifierNode.create(schema23),
       ...params
     });
   },
@@ -37150,17 +37934,17 @@ var TableNode = freeze({
       table: SchemableIdentifierNode.create(table2)
     });
   },
-  createWithSchema(schema20, table2) {
+  createWithSchema(schema23, table2) {
     return freeze({
       kind: "TableNode",
-      table: SchemableIdentifierNode.createWithSchema(schema20, table2)
+      table: SchemableIdentifierNode.createWithSchema(schema23, table2)
     });
   }
 });
 
 // node_modules/kysely/dist/esm/operation-node/operation-node-source.js
 function isOperationNodeSource(obj) {
-  return isObject(obj) && isFunction(obj.toOperationNode);
+  return isObject(obj) && isFunction2(obj.toOperationNode);
 }
 
 // node_modules/kysely/dist/esm/expression/expression.js
@@ -37168,7 +37952,7 @@ function isExpression(obj) {
   return isObject(obj) && "expressionType" in obj && isOperationNodeSource(obj);
 }
 function isAliasedExpression(obj) {
-  return isObject(obj) && "expression" in obj && isString(obj.alias) && isOperationNodeSource(obj);
+  return isObject(obj) && "expression" in obj && isString2(obj.alias) && isOperationNodeSource(obj);
 }
 
 // node_modules/kysely/dist/esm/operation-node/select-modifier-node.js
@@ -37359,7 +38143,7 @@ var OperatorNode = freeze({
   }
 });
 function isJSONOperator(op2) {
-  return isString(op2) && JSON_OPERATORS.includes(op2);
+  return isString2(op2) && JSON_OPERATORS.includes(op2);
 }
 
 // node_modules/kysely/dist/esm/operation-node/column-node.js
@@ -37433,7 +38217,7 @@ var DynamicReferenceBuilder = class {
   }
 };
 function isDynamicReferenceBuilder(obj) {
-  return isObject(obj) && isOperationNodeSource(obj) && isString(obj.dynamicReference);
+  return isObject(obj) && isOperationNodeSource(obj) && isString2(obj.dynamicReference);
 }
 
 // node_modules/kysely/dist/esm/operation-node/order-by-item-node.js
@@ -37588,7 +38372,7 @@ var JSONPathNode = freeze({
 
 // node_modules/kysely/dist/esm/parser/reference-parser.js
 function parseSimpleReferenceExpression(exp) {
-  if (isString(exp)) {
+  if (isString2(exp)) {
     return parseStringReference(exp);
   }
   return exp.toOperationNode();
@@ -37656,8 +38440,8 @@ function parseOrderedColumnName(column) {
   }
 }
 function parseStringReferenceWithTableAndSchema(parts) {
-  const [schema20, table2, column] = parts;
-  return ReferenceNode.create(ColumnNode.create(column), TableNode.createWithSchema(schema20, table2));
+  const [schema23, table2, column] = parts;
+  return ReferenceNode.create(ColumnNode.create(column), TableNode.createWithSchema(schema23, table2));
 }
 function parseStringReferenceWithTable(parts) {
   const [table2, column] = parts;
@@ -37727,7 +38511,7 @@ function parseValueExpression(exp) {
   return ValueNode.create(exp);
 }
 function isSafeImmediateValue(value) {
-  return isNumber(value) || isBoolean(value) || isNull(value);
+  return isNumber2(value) || isBoolean2(value) || isNull3(value);
 }
 function parseSafeImmediateValue(value) {
   if (!isSafeImmediateValue(value)) {
@@ -37774,7 +38558,7 @@ function parseReferentialBinaryOperation(left, operator, right) {
   return BinaryOperationNode.create(parseReferenceExpression(left), parseOperator(operator), parseReferenceExpression(right));
 }
 function parseFilterObject(obj, combinator) {
-  return parseFilterList(Object.entries(obj).filter(([, v]) => !isUndefined(v)).map(([k5, v]) => parseValueBinaryOperation(k5, needsIsOperator(v) ? "is" : "=", v)), combinator);
+  return parseFilterList(Object.entries(obj).filter(([, v]) => !isUndefined3(v)).map(([k5, v]) => parseValueBinaryOperation(k5, needsIsOperator(v) ? "is" : "=", v)), combinator);
 }
 function parseFilterList(list2, combinator) {
   const combine = combinator === "and" ? AndNode.create : OrNode.create;
@@ -37794,10 +38578,10 @@ function isIsOperator(operator) {
   return operator === "is" || operator === "is not";
 }
 function needsIsOperator(value) {
-  return isNull(value) || isBoolean(value);
+  return isNull3(value) || isBoolean2(value);
 }
 function parseOperator(operator) {
-  if (isString(operator) && OPERATORS.includes(operator)) {
+  if (isString2(operator) && OPERATORS.includes(operator)) {
     return OperatorNode.create(operator);
   }
   if (isOperationNodeSource(operator)) {
@@ -38185,7 +38969,7 @@ var SelectionNode = freeze({
 
 // node_modules/kysely/dist/esm/parser/select-parser.js
 function parseSelectArg(selection) {
-  if (isFunction(selection)) {
+  if (isFunction2(selection)) {
     return parseSelectArg(selection(expressionBuilder()));
   } else if (isReadonlyArray(selection)) {
     return selection.map((it) => parseSelectExpression(it));
@@ -38194,7 +38978,7 @@ function parseSelectArg(selection) {
   }
 }
 function parseSelectExpression(selection) {
-  if (isString(selection)) {
+  if (isString2(selection)) {
     return SelectionNode.create(parseAliasedStringReference(selection));
   } else if (isDynamicReferenceBuilder(selection)) {
     return SelectionNode.create(selection.toOperationNode());
@@ -38212,7 +38996,7 @@ function parseSelectAll(table2) {
   }
 }
 function parseSelectAllArg(table2) {
-  if (isString(table2)) {
+  if (isString2(table2)) {
     return SelectionNode.createSelectAllFromTable(parseTable(table2));
   }
   throw new Error(`invalid value selectAll expression: ${JSON.stringify(table2)}`);
@@ -38245,7 +39029,7 @@ var DefaultInsertValueNode = freeze({
 
 // node_modules/kysely/dist/esm/parser/insert-values-parser.js
 function parseInsertExpression(arg) {
-  const objectOrList = isFunction(arg) ? arg(expressionBuilder()) : arg;
+  const objectOrList = isFunction2(arg) ? arg(expressionBuilder()) : arg;
   const list2 = isReadonlyArray(objectOrList) ? objectOrList : freeze([objectOrList]);
   return parseInsertColumnsAndValues(list2);
 }
@@ -38276,11 +39060,11 @@ function parseRowValues(row, columns) {
   let hasUndefinedOrComplexColumns = false;
   for (const col of rowColumns) {
     const columnIdx = columns.get(col);
-    if (isUndefined(columnIdx)) {
+    if (isUndefined3(columnIdx)) {
       continue;
     }
     const value = row[col];
-    if (isUndefined(value) || isExpressionOrFactory(value)) {
+    if (isUndefined3(value) || isExpressionOrFactory(value)) {
       hasUndefinedOrComplexColumns = true;
     }
     rowValues[columnIdx] = value;
@@ -38288,7 +39072,7 @@ function parseRowValues(row, columns) {
   const hasMissingColumns = rowColumns.length < columns.size;
   if (hasMissingColumns || hasUndefinedOrComplexColumns) {
     const defaultValue = DefaultInsertValueNode.create();
-    return ValueListNode.create(rowValues.map((it) => isUndefined(it) ? defaultValue : parseValueExpression(it)));
+    return ValueListNode.create(rowValues.map((it) => isUndefined3(it) ? defaultValue : parseValueExpression(it)));
   }
   return PrimitiveValueListNode.create(rowValues);
 }
@@ -38496,7 +39280,7 @@ var ColumnUpdateNode = freeze({
 
 // node_modules/kysely/dist/esm/parser/update-set-parser.js
 function parseUpdateExpression(update) {
-  const updateObj = isFunction(update) ? update(expressionBuilder()) : update;
+  const updateObj = isFunction2(update) ? update(expressionBuilder()) : update;
   return Object.entries(updateObj).filter(([_, value]) => value !== void 0).map(([key2, value]) => {
     return ColumnUpdateNode.create(ColumnNode.create(key2), parseValueExpression(value));
   });
@@ -40174,7 +40958,7 @@ preventAwait(CTEBuilder, "don't await CTEBuilder instances. They are never execu
 // node_modules/kysely/dist/esm/parser/with-parser.js
 function parseCommonTableExpression(nameOrBuilderCallback, expression) {
   const expressionNode = expression(createQueryCreator()).toOperationNode();
-  if (isFunction(nameOrBuilderCallback)) {
+  if (isFunction2(nameOrBuilderCallback)) {
     return nameOrBuilderCallback(cteBuilderFactory(expressionNode)).toOperationNode();
   }
   return CommonTableExpressionNode.create(parseCommonTableExpressionName(nameOrBuilderCallback), expressionNode);
@@ -41092,9 +41876,9 @@ var WithSchemaTransformer = class extends OperationNodeTransformer {
   #schema;
   #schemableIds = /* @__PURE__ */ new Set();
   #ctes = /* @__PURE__ */ new Set();
-  constructor(schema20) {
+  constructor(schema23) {
     super();
-    this.#schema = schema20;
+    this.#schema = schema23;
   }
   transformNodeImpl(node) {
     if (!this.#isRootOperationNode(node)) {
@@ -41195,8 +41979,8 @@ var WithSchemaTransformer = class extends OperationNodeTransformer {
 // node_modules/kysely/dist/esm/plugin/with-schema/with-schema-plugin.js
 var WithSchemaPlugin = class {
   #transformer;
-  constructor(schema20) {
-    this.#transformer = new WithSchemaTransformer(schema20);
+  constructor(schema23) {
+    this.#transformer = new WithSchemaTransformer(schema23);
   }
   transformQuery(args) {
     return this.#transformer.transformNode(args.node);
@@ -41465,10 +42249,10 @@ var QueryCreator = class _QueryCreator {
    * select "p"."name" from "mammals"."pet" as "p"
    * ```
    */
-  withSchema(schema20) {
+  withSchema(schema23) {
     return new _QueryCreator({
       ...this.#props,
-      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema20))
+      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema23))
     });
   }
 };
@@ -41665,7 +42449,7 @@ var GroupByItemNode = freeze({
 
 // node_modules/kysely/dist/esm/parser/group-by-parser.js
 function parseGroupBy(groupBy) {
-  groupBy = isFunction(groupBy) ? groupBy(expressionBuilder()) : groupBy;
+  groupBy = isFunction2(groupBy) ? groupBy(expressionBuilder()) : groupBy;
   return parseReferenceExpressionOrList(groupBy).map(GroupByItemNode.create);
 }
 
@@ -41686,7 +42470,7 @@ var SetOperationNode = freeze({
 
 // node_modules/kysely/dist/esm/parser/set-operation-parser.js
 function parseSetOperations(operator, expression, all) {
-  if (isFunction(expression)) {
+  if (isFunction2(expression)) {
     expression = expression(createExpressionBuilder());
   }
   if (!isReadonlyArray(expression)) {
@@ -42781,11 +43565,11 @@ function createExpressionBuilder(executor = NOOP_QUERY_EXECUTOR) {
     },
     case(reference) {
       return new CaseBuilder({
-        node: CaseNode.create(isUndefined(reference) ? void 0 : parseReferenceExpression(reference))
+        node: CaseNode.create(isUndefined3(reference) ? void 0 : parseReferenceExpression(reference))
       });
     },
     ref(reference, op2) {
-      if (isUndefined(op2)) {
+      if (isUndefined3(op2)) {
         return new ExpressionWrapper(parseStringReference(reference));
       }
       return new JSONPathBuilder(parseJSONReference(reference, op2));
@@ -42846,8 +43630,8 @@ function createExpressionBuilder(executor = NOOP_QUERY_EXECUTOR) {
         return new ExpressionWrapper(ParensNode.create(node));
       }
     },
-    withSchema(schema20) {
-      return createExpressionBuilder(executor.withPluginAtFront(new WithSchemaPlugin(schema20)));
+    withSchema(schema23) {
+      return createExpressionBuilder(executor.withPluginAtFront(new WithSchemaPlugin(schema23)));
     }
   });
   eb.fn = createFunctionModule();
@@ -42862,7 +43646,7 @@ function expressionBuilder(_) {
 function parseExpression(exp) {
   if (isOperationNodeSource(exp)) {
     return exp.toOperationNode();
-  } else if (isFunction(exp)) {
+  } else if (isFunction2(exp)) {
     return exp(expressionBuilder()).toOperationNode();
   }
   throw new Error(`invalid expression: ${JSON.stringify(exp)}`);
@@ -42870,13 +43654,13 @@ function parseExpression(exp) {
 function parseAliasedExpression(exp) {
   if (isOperationNodeSource(exp)) {
     return exp.toOperationNode();
-  } else if (isFunction(exp)) {
+  } else if (isFunction2(exp)) {
     return exp(expressionBuilder()).toOperationNode();
   }
   throw new Error(`invalid aliased expression: ${JSON.stringify(exp)}`);
 }
 function isExpressionOrFactory(obj) {
-  return isExpression(obj) || isAliasedExpression(obj) || isFunction(obj);
+  return isExpression(obj) || isAliasedExpression(obj) || isFunction2(obj);
 }
 
 // node_modules/kysely/dist/esm/parser/table-parser.js
@@ -42888,7 +43672,7 @@ function parseTableExpressionOrList(table2) {
   }
 }
 function parseTableExpression(table2) {
-  if (isString(table2)) {
+  if (isString2(table2)) {
     return parseAliasedTable(table2);
   } else {
     return parseAliasedExpression(table2);
@@ -42906,8 +43690,8 @@ function parseAliasedTable(from) {
 function parseTable(from) {
   const SCHEMA_SEPARATOR = ".";
   if (from.includes(SCHEMA_SEPARATOR)) {
-    const [schema20, table2] = from.split(SCHEMA_SEPARATOR).map(trim2);
-    return TableNode.createWithSchema(schema20, table2);
+    const [schema23, table2] = from.split(SCHEMA_SEPARATOR).map(trim2);
+    return TableNode.createWithSchema(schema23, table2);
   } else {
     return TableNode.create(from);
   }
@@ -44946,11 +45730,11 @@ var SchemaModule = class _SchemaModule {
    *   .execute()
    * ```
    */
-  createSchema(schema20) {
+  createSchema(schema23) {
     return new CreateSchemaBuilder({
       queryId: createQueryId(),
       executor: this.#executor,
-      node: CreateSchemaNode.create(schema20)
+      node: CreateSchemaNode.create(schema23)
     });
   }
   /**
@@ -44964,11 +45748,11 @@ var SchemaModule = class _SchemaModule {
    *   .execute()
    * ```
    */
-  dropSchema(schema20) {
+  dropSchema(schema23) {
     return new DropSchemaBuilder({
       queryId: createQueryId(),
       executor: this.#executor,
-      node: DropSchemaNode.create(schema20)
+      node: DropSchemaNode.create(schema23)
     });
   }
   /**
@@ -45086,8 +45870,8 @@ var SchemaModule = class _SchemaModule {
   /**
    * See {@link QueryCreator.withSchema}
    */
-  withSchema(schema20) {
-    return new _SchemaModule(this.#executor.withPluginAtFront(new WithSchemaPlugin(schema20)));
+  withSchema(schema23) {
+    return new _SchemaModule(this.#executor.withPluginAtFront(new WithSchemaPlugin(schema23)));
   }
 };
 
@@ -45238,7 +46022,7 @@ var DefaultQueryExecutor = class _DefaultQueryExecutor extends QueryExecutorBase
 
 // node_modules/kysely/dist/esm/util/performance-now.js
 function performanceNow() {
-  if (typeof performance !== "undefined" && isFunction(performance.now)) {
+  if (typeof performance !== "undefined" && isFunction2(performance.now)) {
     return performance.now();
   } else {
     return Date.now();
@@ -45393,7 +46177,7 @@ var Log = class {
   #levels;
   #logger;
   constructor(config) {
-    if (isFunction(config)) {
+    if (isFunction2(config)) {
       this.#logger = config;
       this.#levels = freeze({
         query: true,
@@ -45436,7 +46220,7 @@ function defaultLogger(event) {
 
 // node_modules/kysely/dist/esm/util/compilable.js
 function isCompilable(value) {
-  return isObject(value) && isFunction(value.compile);
+  return isObject(value) && isFunction2(value.compile);
 }
 
 // node_modules/kysely/dist/esm/kysely.js
@@ -45491,7 +46275,7 @@ var Kysely = class _Kysely extends QueryCreator {
   }
   case(value) {
     return new CaseBuilder({
-      node: CaseNode.create(isUndefined(value) ? void 0 : parseExpression(value))
+      node: CaseNode.create(isUndefined3(value) ? void 0 : parseExpression(value))
     });
   }
   /**
@@ -45622,10 +46406,10 @@ var Kysely = class _Kysely extends QueryCreator {
   /**
    * @override
    */
-  withSchema(schema20) {
+  withSchema(schema23) {
     return new _Kysely({
       ...this.#props,
-      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema20))
+      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema23))
     });
   }
   /**
@@ -45731,10 +46515,10 @@ var Transaction = class _Transaction extends Kysely {
   /**
    * @override
    */
-  withSchema(schema20) {
+  withSchema(schema23) {
     return new _Transaction({
       ...this.#props,
-      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema20))
+      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema23))
     });
   }
   withTables() {
@@ -46279,7 +47063,7 @@ var DefaultQueryCompiler = class extends OperationNodeVisitor {
     this.append(this.getRightIdentifierWrapper());
   }
   compileUnwrappedIdentifier(node) {
-    if (!isString(node.name)) {
+    if (!isString2(node.name)) {
       throw new Error("a non-string identifier was passed to compileUnwrappedIdentifier.");
     }
     this.append(this.sanitizeIdentifier(node.name));
@@ -46688,7 +47472,7 @@ var DefaultQueryCompiler = class extends OperationNodeVisitor {
   visitCommonTableExpression(node) {
     this.visitNode(node.name);
     this.append(" as ");
-    if (isBoolean(node.materialized)) {
+    if (isBoolean2(node.materialized)) {
       if (!node.materialized) {
         this.append("not ");
       }
@@ -47074,13 +47858,13 @@ var DefaultQueryCompiler = class extends OperationNodeVisitor {
     this.#parameters.push(parameter);
   }
   appendImmediateValue(value) {
-    if (isString(value)) {
+    if (isString2(value)) {
       this.append(`'${value}'`);
-    } else if (isNumber(value) || isBoolean(value)) {
+    } else if (isNumber2(value) || isBoolean2(value)) {
       this.append(value.toString());
-    } else if (isNull(value)) {
+    } else if (isNull3(value)) {
       this.append("null");
-    } else if (isDate(value)) {
+    } else if (isDate2(value)) {
       this.appendImmediateValue(value.toISOString());
     } else if (isBigInt(value)) {
       this.appendImmediateValue(value.toString());
@@ -47241,7 +48025,7 @@ ${stackExtension}`;
   return err;
 }
 function isStackHolder(obj) {
-  return isObject(obj) && isString(obj.stack);
+  return isObject(obj) && isString2(obj.stack);
 }
 
 // node_modules/kysely/dist/esm/dialect/postgres/postgres-driver.js
@@ -47254,16 +48038,16 @@ var PostgresDriver = class {
     this.#config = freeze({ ...config });
   }
   async init() {
-    this.#pool = isFunction(this.#config.pool) ? await this.#config.pool() : this.#config.pool;
+    this.#pool = isFunction2(this.#config.pool) ? await this.#config.pool() : this.#config.pool;
   }
   async acquireConnection() {
-    const client3 = await this.#pool.connect();
-    let connection2 = this.#connections.get(client3);
+    const client2 = await this.#pool.connect();
+    let connection2 = this.#connections.get(client2);
     if (!connection2) {
-      connection2 = new PostgresConnection(client3, {
+      connection2 = new PostgresConnection(client2, {
         cursor: this.#config.cursor ?? null
       });
-      this.#connections.set(client3, connection2);
+      this.#connections.set(client2, connection2);
       if (this.#config?.onCreateConnection) {
         await this.#config.onCreateConnection(connection2);
       }
@@ -47297,8 +48081,8 @@ var PostgresDriver = class {
 var PostgresConnection = class {
   #client;
   #options;
-  constructor(client3, options) {
-    this.#client = client3;
+  constructor(client2, options) {
+    this.#client = client2;
     this.#options = options;
   }
   async executeQuery(compiledQuery) {
@@ -47367,7 +48151,7 @@ var SnakeCaseTransformer = class extends OperationNodeTransformer {
 
 // node_modules/kysely/dist/esm/plugin/camel-case/camel-case.js
 function createSnakeCaseMapper({ upperCase = false, underscoreBeforeDigits = false, underscoreBetweenUppercaseLetters = false } = {}) {
-  return memoize((str) => {
+  return memoize2((str) => {
     if (str.length === 0) {
       return str;
     }
@@ -47404,7 +48188,7 @@ function createSnakeCaseMapper({ upperCase = false, underscoreBeforeDigits = fal
   });
 }
 function createCamelCaseMapper({ upperCase = false } = {}) {
-  return memoize((str) => {
+  return memoize2((str) => {
     if (str.length === 0) {
       return str;
     }
@@ -47438,7 +48222,7 @@ function isAllUpperCaseSnakeCase(str) {
 function isDigit(char) {
   return char >= "0" && char <= "9";
 }
-function memoize(func) {
+function memoize2(func) {
   const cache6 = /* @__PURE__ */ new Map();
   return (str) => {
     let mapped = cache6.get(str);
@@ -47494,7 +48278,7 @@ var CamelCasePlugin = class {
   }
 };
 function canMap(obj, opt) {
-  return isPlainObject(obj) && !opt?.maintainNestedObjectKeys;
+  return isPlainObject3(obj) && !opt?.maintainNestedObjectKeys;
 }
 
 // node_modules/kysely-postgres-js/dist/index.mjs
@@ -47954,7 +48738,7 @@ function handleValue(x, parameters, types2, options) {
   );
 }
 var defaultHandlers = typeHandlers(types);
-function stringify(q3, string, value, parameters, types2, options) {
+function stringify2(q3, string, value, parameters, types2, options) {
   for (let i5 = 1; i5 < q3.strings.length; i5++) {
     string += stringifyValue(string, value, parameters, types2, options) + q3.strings[i5];
     value = q3.args[i5];
@@ -47966,7 +48750,7 @@ function stringifyValue(string, value, parameters, types2, o3) {
 }
 function fragment(q3, parameters, types2, options) {
   q3.fragment = true;
-  return stringify(q3, q3.strings[0], q3.args[0], parameters, types2, options);
+  return stringify2(q3, q3.strings[0], q3.args[0], parameters, types2, options);
 }
 function valuesBuilder(first, parameters, types2, columns, options) {
   return first.map(
@@ -48211,70 +48995,70 @@ var messages = "BCcDdEFfHPpQSX".split("").reduce((acc, x) => {
   const v = x.charCodeAt(0);
   acc[x] = () => {
     buffer[0] = v;
-    b.i = 5;
-    return b;
+    b5.i = 5;
+    return b5;
   };
   return acc;
 }, {});
-var b = Object.assign(reset, messages, {
+var b5 = Object.assign(reset, messages, {
   N: String.fromCharCode(0),
   i: 0,
   inc(x) {
-    b.i += x;
-    return b;
+    b5.i += x;
+    return b5;
   },
   str(x) {
     const length = Buffer.byteLength(x);
     fit(length);
-    b.i += buffer.write(x, b.i, length, "utf8");
-    return b;
+    b5.i += buffer.write(x, b5.i, length, "utf8");
+    return b5;
   },
   i16(x) {
     fit(2);
-    buffer.writeUInt16BE(x, b.i);
-    b.i += 2;
-    return b;
+    buffer.writeUInt16BE(x, b5.i);
+    b5.i += 2;
+    return b5;
   },
   i32(x, i5) {
     if (i5 || i5 === 0) {
       buffer.writeUInt32BE(x, i5);
-      return b;
+      return b5;
     }
     fit(4);
-    buffer.writeUInt32BE(x, b.i);
-    b.i += 4;
-    return b;
+    buffer.writeUInt32BE(x, b5.i);
+    b5.i += 4;
+    return b5;
   },
   z(x) {
     fit(x);
-    buffer.fill(0, b.i, b.i + x);
-    b.i += x;
-    return b;
+    buffer.fill(0, b5.i, b5.i + x);
+    b5.i += x;
+    return b5;
   },
   raw(x) {
-    buffer = Buffer.concat([buffer.subarray(0, b.i), x]);
-    b.i = buffer.length;
-    return b;
+    buffer = Buffer.concat([buffer.subarray(0, b5.i), x]);
+    b5.i = buffer.length;
+    return b5;
   },
   end(at = 1) {
-    buffer.writeUInt32BE(b.i - at, at);
-    const out = buffer.subarray(0, b.i);
-    b.i = 0;
+    buffer.writeUInt32BE(b5.i - at, at);
+    const out = buffer.subarray(0, b5.i);
+    b5.i = 0;
     buffer = Buffer.allocUnsafe(size);
     return out;
   }
 });
-var bytes_default = b;
+var bytes_default = b5;
 function fit(x) {
-  if (buffer.length - b.i < x) {
+  if (buffer.length - b5.i < x) {
     const prev = buffer, length = prev.length;
     buffer = Buffer.allocUnsafe(length + (length >> 1) + x);
     prev.copy(buffer);
   }
 }
 function reset() {
-  b.i = 0;
-  return b;
+  b5.i = 0;
+  return b5;
 }
 
 // node_modules/postgres/src/connection.js
@@ -48434,7 +49218,7 @@ function Connection(options, queues = {}, { onopen = noop2, onend = noop2, onclo
   }
   function build2(q3) {
     const parameters = [], types2 = [];
-    const string = stringify(q3, q3.strings[0], q3.args[0], parameters, types2, options);
+    const string = stringify2(q3, q3.strings[0], q3.args[0], parameters, types2, options);
     !q3.tagged && q3.args.forEach((x) => handleValue(x, parameters, types2, options));
     q3.prepare = options.prepare && ("prepare" in q3.options ? q3.options.prepare : true);
     q3.string = string;
@@ -48506,7 +49290,7 @@ function Connection(options, queues = {}, { onopen = noop2, onend = noop2, onclo
         break;
       }
       try {
-        handle28(incoming.subarray(0, length + 1));
+        handle31(incoming.subarray(0, length + 1));
       } catch (e5) {
         query && (query.cursorFn || query.describeFirst) && write(Sync);
         errored(e5);
@@ -48613,7 +49397,7 @@ function Connection(options, queues = {}, { onopen = noop2, onend = noop2, onclo
     delay = (typeof backoff2 === "function" ? backoff2(options.shared.retries) : backoff2) * 1e3;
     onclose(connection2, Errors.connection("CONNECTION_CLOSED", options, socket));
   }
-  function handle28(xs, x = xs[0]) {
+  function handle31(xs, x = xs[0]) {
     (x === 68 ? DataRow : (
       // D
       x === 100 ? CopyData : (
@@ -49199,13 +49983,13 @@ function Subscribe(postgres2, options) {
     }
     function data(x2) {
       if (x2[0] === 119) {
-        parse(x2.subarray(25), state3, sql3.options.parsers, handle28, options.transform);
+        parse3(x2.subarray(25), state3, sql3.options.parsers, handle31, options.transform);
       } else if (x2[0] === 107 && x2[17]) {
         state3.lsn = x2.subarray(1, 9);
         pong();
       }
     }
-    function handle28(a5, b6) {
+    function handle31(a5, b6) {
       const path = b6.relation.schema + "." + b6.relation.table;
       call("*", a5, b6);
       call("*:" + path, a5, b6);
@@ -49229,7 +50013,7 @@ function Subscribe(postgres2, options) {
 function Time(x) {
   return new Date(Date.UTC(2e3, 0, 1) + Number(x / BigInt(1e3)));
 }
-function parse(x, state2, parsers2, handle28, transform) {
+function parse3(x, state2, parsers2, handle31, transform) {
   const char = (acc, [k5, v]) => (acc[k5.charCodeAt(0)] = v, acc);
   Object.entries({
     R: (x2) => {
@@ -49268,7 +50052,7 @@ function parse(x, state2, parsers2, handle28, transform) {
       let i5 = 1;
       const relation = state2[x2.readUInt32BE(i5)];
       const { row } = tuples(x2, relation.columns, i5 += 7, transform);
-      handle28(row, {
+      handle31(row, {
         command: "insert",
         relation
       });
@@ -49278,7 +50062,7 @@ function parse(x, state2, parsers2, handle28, transform) {
       const relation = state2[x2.readUInt32BE(i5)];
       i5 += 4;
       const key2 = x2[i5] === 75;
-      handle28(
+      handle31(
         key2 || x2[i5] === 79 ? tuples(x2, relation.columns, i5 += 3, transform).row : null,
         {
           command: "delete",
@@ -49295,7 +50079,7 @@ function parse(x, state2, parsers2, handle28, transform) {
       const xs = key2 || x2[i5] === 79 ? tuples(x2, relation.columns, i5 += 3, transform) : null;
       xs && (i5 = xs.i);
       const { row } = tuples(x2, relation.columns, i5 + 3, transform);
-      handle28(row, {
+      handle31(row, {
         command: "update",
         relation,
         key: key2,
@@ -49451,7 +50235,7 @@ function Postgres(a5, b6) {
       unsafe,
       notify,
       array,
-      json: json2,
+      json: json4,
       file
     });
     return sql3;
@@ -49608,7 +50392,7 @@ function Postgres(a5, b6) {
     queue === open ? c5.idleTimer.start() : c5.idleTimer.cancel();
     return c5;
   }
-  function json2(x) {
+  function json4(x) {
     return new Parameter(x, 3802);
   }
   function array(x, type) {
@@ -49686,7 +50470,7 @@ function Postgres(a5, b6) {
 function parseOptions(a5, b6) {
   if (a5 && a5.shared)
     return a5;
-  const env2 = process.env, o3 = (!a5 || typeof a5 === "string" ? b6 : a5) || {}, { url, multihost } = parseUrl(a5), query = [...url.searchParams].reduce((a6, [b7, c5]) => (a6[b7] = c5, a6), {}), host = o3.hostname || o3.host || multihost || url.hostname || env2.PGHOST || "localhost", port = o3.port || url.port || env2.PGPORT || 5432, user = o3.user || o3.username || url.username || env2.PGUSERNAME || env2.PGUSER || osUsername();
+  const env2 = process.env, o3 = (!a5 || typeof a5 === "string" ? b6 : a5) || {}, { url, multihost } = parseUrl2(a5), query = [...url.searchParams].reduce((a6, [b7, c5]) => (a6[b7] = c5, a6), {}), host = o3.hostname || o3.host || multihost || url.hostname || env2.PGHOST || "localhost", port = o3.port || url.port || env2.PGPORT || 5432, user = o3.user || o3.username || url.username || env2.PGUSERNAME || env2.PGUSER || osUsername();
   o3.no_prepare && (o3.prepare = false);
   query.sslmode && (query.ssl = query.sslmode, delete query.sslmode);
   "timeout" in o3 && (console.log("The timeout option is deprecated, use idle_timeout instead"), o3.idle_timeout = o3.timeout);
@@ -49770,7 +50554,7 @@ function parseTransform(x) {
     }
   };
 }
-function parseUrl(url) {
+function parseUrl2(url) {
   if (!url || typeof url !== "string")
     return { url: { searchParams: /* @__PURE__ */ new Map() } };
   let host = url;
@@ -49840,6 +50624,886 @@ var db = new Proxy({}, {
     return typeof value === "function" ? value.bind(real) : value;
   }
 });
+
+// node_modules/jose/dist/webapi/lib/buffer_utils.js
+var encoder2 = new TextEncoder();
+var decoder = new TextDecoder();
+var strictDecoder = new TextDecoder("utf-8", { fatal: true });
+var MAX_INT32 = 2 ** 32;
+function concat(...buffers) {
+  const size2 = buffers.reduce((acc, { length }) => acc + length, 0), buf = new Uint8Array(size2);
+  let i5 = 0;
+  for (const buffer2 of buffers)
+    buf.set(buffer2, i5), i5 += buffer2.length;
+  return buf;
+}
+var NON_ASCII = /[^\x00-\x7f]/;
+function encode(string) {
+  if (typeof string == "string" && string.length >= 128) {
+    if (NON_ASCII.test(string))
+      throw new TypeError("non-ASCII string encountered in encode()");
+    return encoder2.encode(string);
+  }
+  const bytes = new Uint8Array(string.length);
+  for (let i5 = 0; i5 < string.length; i5++) {
+    const code = string.charCodeAt(i5);
+    if (code > 127)
+      throw new TypeError("non-ASCII string encountered in encode()");
+    bytes[i5] = code;
+  }
+  return bytes;
+}
+function encodeBase64(input, url = false) {
+  if (Uint8Array.prototype.toBase64)
+    return input.toBase64({ alphabet: url ? "base64url" : "base64", omitPadding: url });
+  const CHUNK_SIZE = 32768, arr = [];
+  for (let i5 = 0; i5 < input.length; i5 += CHUNK_SIZE)
+    arr.push(String.fromCharCode.apply(null, input.subarray(i5, i5 + CHUNK_SIZE)));
+  const encoded = btoa(arr.join(""));
+  return url ? encoded.replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_") : encoded;
+}
+function decodeBase64(encoded, url = false) {
+  if (Uint8Array.fromBase64)
+    return Uint8Array.fromBase64(encoded, { alphabet: url ? "base64url" : "base64" });
+  if (url) {
+    if (encoded.includes("+") || encoded.includes("/"))
+      throw new TypeError("Invalid base64url");
+    encoded = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  }
+  const binary = atob(encoded), bytes = new Uint8Array(binary.length);
+  for (let i5 = 0; i5 < binary.length; i5++)
+    bytes[i5] = binary.charCodeAt(i5);
+  return bytes;
+}
+
+// node_modules/jose/dist/webapi/util/errors.js
+var JOSEError = class extends Error {
+  static code = "ERR_JOSE_GENERIC";
+  code = "ERR_JOSE_GENERIC";
+  constructor(message2, options) {
+    super(message2, options), this.name = this.constructor.name, Error.captureStackTrace?.(this, this.constructor);
+  }
+};
+var JWTClaimValidationFailed = class extends JOSEError {
+  static code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
+  code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
+  claim;
+  reason;
+  payload;
+  constructor(message2, payload, claim = "unspecified", reason = "unspecified") {
+    super(message2, { cause: { claim, reason, payload } }), this.claim = claim, this.reason = reason, this.payload = payload;
+  }
+};
+var JWTExpired = class extends JOSEError {
+  static code = "ERR_JWT_EXPIRED";
+  code = "ERR_JWT_EXPIRED";
+  claim;
+  reason;
+  payload;
+  constructor(message2, payload, claim = "unspecified", reason = "unspecified") {
+    super(message2, { cause: { claim, reason, payload } }), this.claim = claim, this.reason = reason, this.payload = payload;
+  }
+};
+var JOSEAlgNotAllowed = class extends JOSEError {
+  static code = "ERR_JOSE_ALG_NOT_ALLOWED";
+  code = "ERR_JOSE_ALG_NOT_ALLOWED";
+};
+var JOSENotSupported = class extends JOSEError {
+  static code = "ERR_JOSE_NOT_SUPPORTED";
+  code = "ERR_JOSE_NOT_SUPPORTED";
+};
+var JWSInvalid = class extends JOSEError {
+  static code = "ERR_JWS_INVALID";
+  code = "ERR_JWS_INVALID";
+};
+var JWTInvalid = class extends JOSEError {
+  static code = "ERR_JWT_INVALID";
+  code = "ERR_JWT_INVALID";
+};
+var JWSSignatureVerificationFailed = class extends JOSEError {
+  static code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
+  code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
+  constructor(message2 = "signature verification failed", options) {
+    super(message2, options);
+  }
+};
+
+// node_modules/jose/dist/webapi/util/base64url.js
+var invalid = "The input to be decoded is not correctly encoded.";
+function decode(input) {
+  try {
+    return decodeBase64(typeof input == "string" ? input : decoder.decode(input), true);
+  } catch (cause) {
+    throw new TypeError(invalid, { cause });
+  }
+}
+function encode2(input) {
+  return encodeBase64(typeof input == "string" ? encoder2.encode(input) : input, true);
+}
+
+// node_modules/jose/dist/webapi/lib/validate.js
+function isObject2(input) {
+  if (typeof input != "object" || input === null || Object.prototype.toString.call(input) !== "[object Object]")
+    return false;
+  const prototype = Object.getPrototypeOf(input);
+  return prototype === null || Object.getPrototypeOf(prototype) === null;
+}
+function isDisjoint(...headers) {
+  const parameters = /* @__PURE__ */ new Set();
+  for (const header of headers)
+    if (header)
+      for (const parameter of Object.keys(header)) {
+        if (parameters.has(parameter))
+          return false;
+        parameters.add(parameter);
+      }
+  return true;
+}
+function assertNotSet(value, name) {
+  if (value !== void 0)
+    throw new TypeError(`${name} can only be called once`);
+}
+function decodeBase64url(value, label, ErrorClass) {
+  try {
+    return decode(value);
+  } catch {
+    throw new ErrorClass(`Failed to base64url decode the ${label}`);
+  }
+}
+function encodeBase64url(value, label, ErrorClass) {
+  try {
+    return encode(value);
+  } catch {
+    throw new ErrorClass(`The ${label} is not a valid base64url string`);
+  }
+}
+function parseJoseHeader(b64, ErrorClass, message2) {
+  let parsed;
+  try {
+    parsed = JSON.parse(strictDecoder.decode(decode(b64)));
+  } catch {
+    throw new ErrorClass(message2);
+  }
+  if (!isObject2(parsed))
+    throw new ErrorClass(message2);
+  return parsed;
+}
+var JWS_RECOGNIZED = { __proto__: null, b64: true };
+function validateAlgorithms(option, algorithms) {
+  if (algorithms !== void 0 && (!Array.isArray(algorithms) || algorithms.some((s2) => typeof s2 != "string")))
+    throw new TypeError(`"${option}" option must be an array of strings`);
+  return algorithms === void 0 ? void 0 : new Set(algorithms);
+}
+function validateCritDuplicates(Err, protectedHeader) {
+  const { crit } = protectedHeader ?? {};
+  if (Array.isArray(crit) && new Set(crit).size !== crit.length)
+    throw new Err('"crit" (Critical) Header Parameter MUST NOT contain duplicate values');
+}
+function validateCrit(Err, recognizedDefault, recognizedOption, protectedHeader, joseHeader) {
+  if (joseHeader.crit !== void 0 && protectedHeader?.crit === void 0)
+    throw new Err('"crit" (Critical) Header Parameter MUST be integrity protected');
+  if (!protectedHeader || protectedHeader.crit === void 0)
+    return [];
+  if (!Array.isArray(protectedHeader.crit) || protectedHeader.crit.length === 0 || protectedHeader.crit.some((input) => typeof input != "string" || input.length === 0))
+    throw new Err('"crit" (Critical) Header Parameter MUST be an array of non-empty strings when present');
+  const recognized = recognizedOption === void 0 ? recognizedDefault : { __proto__: null, ...recognizedOption, ...recognizedDefault };
+  for (const parameter of protectedHeader.crit) {
+    if (!(parameter in recognized))
+      throw new JOSENotSupported(`Extension Header Parameter "${parameter}" is not recognized`);
+    if (!Object.hasOwn(joseHeader, parameter) || joseHeader[parameter] === void 0)
+      throw new Err(`Extension Header Parameter "${parameter}" is missing`);
+    if (recognized[parameter] && (!Object.hasOwn(protectedHeader, parameter) || protectedHeader[parameter] === void 0))
+      throw new Err(`Extension Header Parameter "${parameter}" MUST be integrity protected`);
+  }
+  return protectedHeader.crit;
+}
+function validateB64(protectedHeader, extensions) {
+  if (extensions.includes("b64")) {
+    const b64 = protectedHeader.b64;
+    if (typeof b64 != "boolean")
+      throw new JWSInvalid('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
+    return b64;
+  }
+  return true;
+}
+function serializeJoseHeader(Err, header) {
+  let serialized, parsed;
+  try {
+    serialized = JSON.stringify(header), parsed = JSON.parse(serialized);
+  } catch (cause) {
+    throw new Err("JOSE Header is not valid JSON", { cause });
+  }
+  if (!isObject2(parsed))
+    throw new Err("JOSE Header is not a JSON object");
+  return [parsed, serialized];
+}
+
+// node_modules/jose/dist/webapi/lib/key.js
+var tag = (key2) => key2[Symbol.toStringTag];
+var jwkMatchesOp = (entry, key2, usage) => {
+  const { alg } = entry;
+  if (key2.use !== void 0) {
+    const expected = usage === "sign" || usage === "verify" ? "sig" : "enc";
+    if (key2.use !== expected)
+      throw new TypeError(`Invalid key for this operation, its "use" must be "${expected}" when present`);
+  }
+  if (key2.alg !== void 0 && key2.alg !== alg)
+    throw new TypeError(`Invalid key for this operation, its "alg" must be "${alg}" when present`);
+  if (Array.isArray(key2.key_ops)) {
+    const expectedKeyOp = usage === "encrypt" || usage === "decrypt" ? entry.ops?.[usage === "encrypt" ? 0 : 1] : usage;
+    if (expectedKeyOp && !key2.key_ops.includes(expectedKeyOp))
+      throw new TypeError(`Invalid key for this operation, its "key_ops" must include "${expectedKeyOp}" when present`);
+  }
+};
+async function prepareKey(entry, key2, usage) {
+  const { alg, secret: secret2 } = entry, privateKey = usage === "decrypt" || usage === "sign";
+  if (secret2 && key2 instanceof Uint8Array)
+    return key2;
+  let normalized, keyObject;
+  if (isObject2(key2)) {
+    if (normalized = normalizeJwk(key2), typeof normalized.kty != "string")
+      throw invalidKeyType(alg, key2, secret2);
+    if (!(secret2 ? normalized.kty === "oct" && typeof normalized.k == "string" : normalized.kty !== "oct" && (privateKey ? normalized.kty === "AKP" && typeof normalized.priv == "string" || typeof normalized.d == "string" : normalized.d === void 0 && normalized.priv === void 0)))
+      throw new TypeError(secret2 ? 'JSON Web Key for symmetric algorithms must have JWK "kty" (Key Type) equal to "oct" and the JWK "k" (Key Value) present' : `JSON Web Key for this operation must be a ${privateKey ? "private" : "public"} JWK`);
+    if (jwkMatchesOp(entry, normalized, usage), normalized.kty === "oct")
+      return decode(normalized.k);
+    if (!Object.isFrozen(key2)) {
+      const { key_ops } = key2;
+      Array.isArray(key_ops) && Object.freeze(key_ops), Object.freeze(key2);
+    }
+  } else {
+    if (!isKeyLike(key2))
+      throw invalidKeyType(alg, key2, secret2);
+    const expectedType = secret2 ? "secret" : privateKey ? "private" : "public";
+    if (key2.type !== expectedType && (secret2 || ["secret", "public", "private"].includes(key2.type)))
+      throw new TypeError(`${tag(key2)} instances must be of type "${expectedType}" for the ${alg} algorithm`);
+    if (isCryptoKey(key2))
+      return key2;
+    if (keyObject = key2, keyObject.type === "secret")
+      return keyObject.export();
+  }
+  cache5 ||= /* @__PURE__ */ new WeakMap();
+  const cacheKey = key2;
+  let cached = cache5.get(cacheKey);
+  if (cached?.[alg])
+    return cached[alg];
+  if (cached || cache5.set(cacheKey, cached = {}), keyObject && typeof keyObject.toCryptoKey == "function") {
+    const isPublic = keyObject.type === "public", crv = nist[keyObject.asymmetricKeyDetails?.namedCurve], params = entry.resolve?.({ crv, asymmetricKeyType: keyObject.asymmetricKeyType }) ?? entry.subtle;
+    return cached[alg] = keyObject.toCryptoKey(params, isPublic, entry.usages[isPublic ? 0 : 1]);
+  }
+  return normalized ??= keyObject.export({ format: "jwk" }), normalized.alg = alg, cached[alg] = await jwkToKey(entry, normalized);
+}
+var cache5;
+var nist = {
+  __proto__: null,
+  prime256v1: "P-256",
+  secp384r1: "P-384",
+  secp521r1: "P-521"
+};
+var isCryptoKey = (key2) => {
+  if (key2?.[Symbol.toStringTag] === "CryptoKey")
+    return true;
+  try {
+    return key2 instanceof CryptoKey;
+  } catch {
+    return false;
+  }
+};
+var isKeyObject = (key2) => key2?.[Symbol.toStringTag] === "KeyObject";
+var isKeyLike = (key2) => isCryptoKey(key2) || isKeyObject(key2);
+function message(msg, actual, ...types2) {
+  if (types2.length > 2) {
+    const last = types2.pop();
+    msg += `one of type ${types2.join(", ")}, or ${last}.`;
+  } else types2.length === 2 ? msg += `one of type ${types2[0]} or ${types2[1]}.` : msg += `of type ${types2[0]}.`;
+  return actual == null ? msg += ` Received ${actual}` : typeof actual == "function" && actual.name ? msg += ` Received function ${actual.name}` : typeof actual == "object" && actual != null && actual.constructor?.name && (msg += ` Received an instance of ${actual.constructor.name}`), msg;
+}
+function invalidKeyType(alg, actual, secret2) {
+  const types2 = ["CryptoKey", "KeyObject", "JSON Web Key"];
+  return secret2 && types2.push("Uint8Array"), new TypeError(message(`Key for the ${alg} algorithm must be `, actual, ...types2));
+}
+var unusable = (name, prop = "algorithm.name") => new TypeError(`CryptoKey does not support this operation, its ${prop} must be ${name}`);
+function checkUsage(key2, usage) {
+  if (usage && !key2.usages.includes(usage))
+    throw new TypeError(`CryptoKey does not support this operation, its usages must include ${usage}.`);
+}
+function checkModulusLength(alg, key2) {
+  const { modulusLength } = key2.algorithm;
+  if (typeof modulusLength != "number" || modulusLength < 2048)
+    throw new TypeError(`${alg} requires key modulusLength to be 2048 bits or larger`);
+}
+function checkCryptoKey(key2, expected, usage) {
+  const algorithm = key2.algorithm;
+  if (algorithm.name !== expected.name)
+    throw unusable(expected.name);
+  if (expected.hash && algorithm.hash?.name !== expected.hash)
+    throw unusable(expected.hash, "algorithm.hash");
+  if (expected.namedCurve && algorithm.namedCurve !== expected.namedCurve)
+    throw unusable(expected.namedCurve, "algorithm.namedCurve");
+  if (expected.length !== void 0 && algorithm.length !== expected.length)
+    throw unusable(expected.length, "algorithm.length");
+  checkUsage(key2, usage);
+}
+function snapshotJwk(jwk) {
+  return { __proto__: null, ...jwk };
+}
+function normalizeJwk(jwk) {
+  const normalized = snapshotJwk(jwk);
+  if (normalized.ext !== void 0 && typeof normalized.ext != "boolean")
+    throw new TypeError('"ext" (Extractable) Parameter must be a boolean');
+  if (normalized.key_ops !== void 0) {
+    const value = normalized.key_ops, keyOps = Array.isArray(value) ? [...value] : void 0;
+    if (!keyOps || keyOps.some((operation2) => typeof operation2 != "string") || new Set(keyOps).size !== keyOps.length)
+      throw new TypeError('"key_ops" (Key Operations) Parameter must be an array of unique strings');
+    normalized.key_ops = keyOps;
+  }
+  return normalized;
+}
+async function jwkToKey(entry, jwk, extractable) {
+  if (!entry.kty.includes(jwk.kty))
+    throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
+  const algorithm = entry.resolve?.({ kty: jwk.kty, crv: jwk.crv }) ?? entry.subtle, isPrivate = !!(jwk.d || jwk.priv), keyData = { ...jwk, ext: extractable ?? jwk.ext };
+  return keyData.kty !== "AKP" && delete keyData.alg, delete keyData.use, crypto.subtle.importKey("jwk", keyData, algorithm, keyData.ext ?? !isPrivate, jwk.key_ops ?? entry.usages[isPrivate ? 1 : 0]);
+}
+async function rawKey(key2, expected, usage, extractable = false) {
+  return key2 instanceof Uint8Array && (key2 = await crypto.subtle.importKey("raw", key2, expected, extractable, [usage])), checkCryptoKey(key2, expected, usage), key2;
+}
+
+// node_modules/jose/dist/webapi/lib/key_descriptor.js
+function table(entries) {
+  const out = { __proto__: null };
+  for (const alg in entries)
+    out[alg] = { ...entries[alg], alg };
+  return out;
+}
+
+// node_modules/jose/dist/webapi/lib/jws_algorithms.js
+var sig = [["verify"], ["sign"]];
+function hmac2(bits) {
+  const subtle3 = { name: "HMAC", hash: `SHA-${bits}` };
+  return { kty: ["oct"], secret: true, subtle: subtle3, signing: subtle3, usages: sig };
+}
+function rsa(bits, saltLength) {
+  const subtle3 = { name: saltLength ? "RSA-PSS" : "RSASSA-PKCS1-v1_5", hash: `SHA-${bits}` };
+  return {
+    kty: ["RSA"],
+    subtle: subtle3,
+    signing: saltLength ? { ...subtle3, saltLength } : subtle3,
+    usages: sig,
+    minRsaBits: 2048
+  };
+}
+function ecdsa(crv, bits) {
+  return {
+    kty: ["EC"],
+    crv,
+    subtle: { name: "ECDSA", namedCurve: crv },
+    signing: { name: "ECDSA", hash: `SHA-${bits}` },
+    usages: sig
+  };
+}
+function eddsa() {
+  const subtle3 = { name: "Ed25519" };
+  return {
+    kty: ["OKP"],
+    crv: "Ed25519",
+    subtle: subtle3,
+    signing: subtle3,
+    usages: sig
+  };
+}
+function mldsa(bits) {
+  const subtle3 = { name: `ML-DSA-${bits}` };
+  return {
+    kty: ["AKP"],
+    subtle: subtle3,
+    signing: subtle3,
+    usages: sig
+  };
+}
+var JWS = table({
+  HS256: hmac2(256),
+  HS384: hmac2(384),
+  HS512: hmac2(512),
+  RS256: rsa(256),
+  RS384: rsa(384),
+  RS512: rsa(512),
+  PS256: rsa(256, 32),
+  PS384: rsa(384, 48),
+  PS512: rsa(512, 64),
+  ES256: ecdsa("P-256", 256),
+  ES384: ecdsa("P-384", 384),
+  ES512: ecdsa("P-521", 512),
+  EdDSA: eddsa(),
+  Ed25519: eddsa(),
+  "ML-DSA-44": mldsa(44),
+  "ML-DSA-65": mldsa(65),
+  "ML-DSA-87": mldsa(87)
+});
+function jwsAlgorithm(alg) {
+  const entry = typeof alg == "string" ? JWS[alg] : void 0;
+  if (!entry)
+    throw new JOSENotSupported(`alg ${alg} is not supported either by JOSE or your javascript runtime`);
+  return entry;
+}
+
+// node_modules/jose/dist/webapi/lib/jws_verify.js
+function prepareVerify(options) {
+  return [options && validateAlgorithms("algorithms", options.algorithms), options?.crit];
+}
+function parseProtectedHeader(encodedProtected) {
+  return encodedProtected === void 0 ? {} : parseJoseHeader(encodedProtected, JWSInvalid, "JWS Protected Header is invalid");
+}
+function encodeCompactUnencodedPayload(payload) {
+  try {
+    return encode(payload);
+  } catch {
+    throw new JWSInvalid("JWS Compact Serialization payload must use only ASCII characters");
+  }
+}
+async function verifySignature(jws, shared, key2, encodeUnencodedPayload, parsedProtected) {
+  const { protected: encodedProtected, header, payload: inputPayload } = jws, parsedProt = parsedProtected ?? parseProtectedHeader(encodedProtected);
+  if (!isDisjoint(parsedProt, header))
+    throw new JWSInvalid("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
+  const joseHeader = { ...parsedProt, ...header }, b64 = validateB64(parsedProt, validateCrit(JWSInvalid, JWS_RECOGNIZED, shared[1], parsedProt, joseHeader)), { alg } = joseHeader;
+  if (typeof alg != "string" || !alg)
+    throw new JWSInvalid('JWS "alg" (Algorithm) Header Parameter missing or invalid');
+  if (shared[0] && !shared[0].has(alg))
+    throw new JOSEAlgNotAllowed('"alg" (Algorithm) Header Parameter value not allowed');
+  if (b64) {
+    if (typeof inputPayload != "string")
+      throw new JWSInvalid("JWS Payload must be a string");
+  } else if (typeof inputPayload != "string" && !(inputPayload instanceof Uint8Array))
+    throw new JWSInvalid("JWS Payload must be a string or an Uint8Array instance");
+  const signingPayload = b64 || typeof inputPayload != "string" ? inputPayload : encodeUnencodedPayload(inputPayload);
+  let resolvedKey = false;
+  typeof key2 == "function" && (key2 = await key2(parsedProt, jws), resolvedKey = true);
+  const entry = jwsAlgorithm(alg), data = concat(encodedProtected !== void 0 ? encode(encodedProtected) : new Uint8Array(), encode("."), typeof signingPayload == "string" ? shared[2] ??= encodeBase64url(signingPayload, "payload", JWSInvalid) : signingPayload), signature = decodeBase64url(jws.signature, "signature", JWSInvalid), k5 = await prepareKey(entry, key2, "verify"), cryptoKey = await rawKey(k5, entry.subtle, "verify");
+  entry.minRsaBits && checkModulusLength(entry.alg, cryptoKey);
+  let verified = false;
+  try {
+    verified = await crypto.subtle.verify(entry.signing, cryptoKey, signature, data);
+  } catch {
+  }
+  if (!verified)
+    throw new JWSSignatureVerificationFailed();
+  const result = { payload: typeof signingPayload == "string" ? decodeBase64url(signingPayload, "payload", JWSInvalid) : signingPayload };
+  return encodedProtected !== void 0 && (result.protectedHeader = parsedProt), header !== void 0 && (result.unprotectedHeader = header), resolvedKey ? [{ ...result, key: k5 }, b64] : [result, b64];
+}
+async function verifyCompact(jws, shared, key2) {
+  if (jws instanceof Uint8Array && (jws = decoder.decode(jws)), typeof jws != "string")
+    throw new JWSInvalid("Compact JWS must be a string or Uint8Array");
+  const { 0: protectedHeader, 1: payload, 2: signature, length } = jws.split(".");
+  if (length !== 3)
+    throw new JWSInvalid("Invalid Compact JWS");
+  return verifySignature({ payload, protected: protectedHeader, signature }, shared, key2, encodeCompactUnencodedPayload);
+}
+
+// node_modules/jose/dist/webapi/lib/jwt_claims_set.js
+var epoch = (date2) => Math.floor(date2.getTime() / 1e3);
+var multipliers = {
+  s: 1,
+  m: 60,
+  h: 3600,
+  d: 86400,
+  w: 604800,
+  y: 31557600
+};
+var REGEX = /^(\+|\-)? ?(\d+|\d+\.\d+) ?(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)(?: (ago|from now))?$/i;
+var checkFailed = "check_failed";
+function invalidDuration() {
+  throw new TypeError("Invalid time period format");
+}
+function secs(str) {
+  typeof str != "string" && invalidDuration();
+  const matched = REGEX.exec(str);
+  (!matched || matched[4] && matched[1]) && invalidDuration();
+  const value = parseFloat(matched[2]), numericDate2 = Math.round(value * multipliers[matched[3][0].toLowerCase()]);
+  return Number.isFinite(numericDate2) || invalidDuration(), matched[1] === "-" || matched[4] === "ago" ? -numericDate2 : numericDate2;
+}
+function validateInput(label, input) {
+  if (!Number.isFinite(input))
+    throw new TypeError(`Invalid ${label} input`);
+  return input;
+}
+function validateStringClaim(claim, value) {
+  if (typeof value != "string")
+    throw new TypeError(`"${claim}" claim must be a string`);
+}
+function validateAudienceClaim(value) {
+  if (typeof value != "string" && (!Array.isArray(value) || Array.from(value).some((member2) => typeof member2 != "string")))
+    throw new TypeError('"aud" claim must be a string or an array of strings');
+}
+function numericDate(value, label) {
+  return typeof value == "number" ? validateInput(label, value) : value instanceof Date ? validateInput(label, epoch(value)) : epoch(/* @__PURE__ */ new Date()) + secs(value);
+}
+var normalizeTyp = (value) => {
+  const normalized = value.toLowerCase();
+  return value.includes("/") ? normalized : `application/${normalized}`;
+};
+var checkAudiencePresence = (audPayload, audOption) => typeof audPayload == "string" ? audOption.includes(audPayload) : Array.isArray(audPayload) ? audOption.some((aud) => audPayload.includes(aud)) : false;
+function validateNumericDate(payload, claim, required = false) {
+  const value = payload[claim];
+  if (!(value === void 0 && !required)) {
+    if (typeof value != "number")
+      throw new JWTClaimValidationFailed(`"${claim}" claim must be a number`, payload, claim, "invalid");
+    return value;
+  }
+}
+function unexpectedClaim(payload, claim) {
+  throw new JWTClaimValidationFailed(`unexpected "${claim}" claim value`, payload, claim, checkFailed);
+}
+function validateClaimsSet(protectedHeader, encodedPayload, options = {}) {
+  let payload;
+  try {
+    payload = JSON.parse(strictDecoder.decode(encodedPayload));
+  } catch {
+  }
+  if (!isObject2(payload))
+    throw new JWTInvalid("JWT Claims Set must be a top-level JSON object");
+  const { typ } = options;
+  if (typ !== void 0 && (typeof protectedHeader.typ != "string" || normalizeTyp(protectedHeader.typ) !== normalizeTyp(typ)))
+    throw new JWTClaimValidationFailed('unexpected "typ" JWT header value', payload, "typ", checkFailed);
+  const { requiredClaims = [], issuer, subject, audience, maxTokenAge } = options, presenceCheck = [...requiredClaims];
+  maxTokenAge !== void 0 && presenceCheck.push("iat"), audience !== void 0 && presenceCheck.push("aud"), subject !== void 0 && presenceCheck.push("sub"), issuer !== void 0 && presenceCheck.push("iss");
+  for (const claim of new Set(presenceCheck.reverse()))
+    if (!Object.hasOwn(payload, claim))
+      throw new JWTClaimValidationFailed(`missing required "${claim}" claim`, payload, claim, "missing");
+  issuer !== void 0 && !(Array.isArray(issuer) ? issuer : [issuer]).includes(payload.iss) && unexpectedClaim(payload, "iss"), subject !== void 0 && payload.sub !== subject && unexpectedClaim(payload, "sub"), audience !== void 0 && !checkAudiencePresence(payload.aud, typeof audience == "string" ? [audience] : audience) && unexpectedClaim(payload, "aud");
+  const { clockTolerance } = options;
+  let tolerance = 0;
+  if (typeof clockTolerance == "string")
+    tolerance = secs(clockTolerance);
+  else if (clockTolerance !== void 0) {
+    if (typeof clockTolerance != "number")
+      throw new TypeError("Invalid clockTolerance option type");
+    tolerance = clockTolerance;
+  }
+  validateInput("clockTolerance option", tolerance);
+  const { currentDate } = options, now = validateInput("currentDate option", epoch(currentDate === void 0 ? /* @__PURE__ */ new Date() : currentDate)), iat = validateNumericDate(payload, "iat", maxTokenAge !== void 0), nbf = validateNumericDate(payload, "nbf");
+  if (nbf !== void 0 && nbf > now + tolerance)
+    throw new JWTClaimValidationFailed('"nbf" claim timestamp check failed', payload, "nbf", checkFailed);
+  const exp = validateNumericDate(payload, "exp");
+  if (exp !== void 0 && exp <= now - tolerance)
+    throw new JWTExpired('"exp" claim timestamp check failed', payload, "exp", checkFailed);
+  if (maxTokenAge !== void 0) {
+    const age = now - iat, max = validateInput("maxTokenAge option", typeof maxTokenAge == "number" ? maxTokenAge : secs(maxTokenAge));
+    if (age - tolerance > max)
+      throw new JWTExpired('"iat" claim timestamp check failed (too far in the past)', payload, "iat", checkFailed);
+    if (age < -tolerance)
+      throw new JWTClaimValidationFailed('"iat" claim timestamp check failed (it should be in the past)', payload, "iat", checkFailed);
+  }
+  return payload;
+}
+var producerPayloads;
+function producerPayload(producer) {
+  return producerPayloads.get(producer);
+}
+function jwtData(producer) {
+  const payload = producerPayload(producer);
+  for (const claim of ["iat", "nbf", "exp"]) {
+    const value = payload[claim];
+    if (typeof value == "number" && !Number.isFinite(value))
+      throw new TypeError(`"${claim}" claim must be a finite number`);
+  }
+  return encoder2.encode(JSON.stringify(payload));
+}
+var JWTClaimsBuilder = class {
+  constructor(payload = {}) {
+    if (!isObject2(payload))
+      throw new TypeError("JWT Claims Set MUST be an object");
+    (producerPayloads ||= /* @__PURE__ */ new WeakMap()).set(this, structuredClone(payload));
+  }
+  setIssuer(value) {
+    return validateStringClaim("iss", value), producerPayload(this).iss = value, this;
+  }
+  setSubject(value) {
+    return validateStringClaim("sub", value), producerPayload(this).sub = value, this;
+  }
+  setAudience(value) {
+    return validateAudienceClaim(value), producerPayload(this).aud = value, this;
+  }
+  setJti(value) {
+    return validateStringClaim("jti", value), producerPayload(this).jti = value, this;
+  }
+  setNotBefore(value) {
+    return producerPayload(this).nbf = numericDate(value, "setNotBefore"), this;
+  }
+  setExpirationTime(value) {
+    return producerPayload(this).exp = numericDate(value, "setExpirationTime"), this;
+  }
+  setIssuedAt(value) {
+    const payload = producerPayload(this);
+    return value === void 0 ? payload.iat = epoch(/* @__PURE__ */ new Date()) : typeof value == "string" ? payload.iat = validateInput("setIssuedAt", epoch(/* @__PURE__ */ new Date()) + secs(value)) : payload.iat = numericDate(value, "setIssuedAt"), this;
+  }
+};
+
+// node_modules/jose/dist/webapi/jwt/verify.js
+async function jwtVerify(jwt, key2, options) {
+  const [verified, b64] = await verifyCompact(jwt, prepareVerify(options), key2);
+  if (!b64)
+    throw new JWTInvalid("JWTs MUST NOT use unencoded payload");
+  const payload = validateClaimsSet(verified.protectedHeader, verified.payload, options);
+  return { ...verified, payload };
+}
+
+// node_modules/jose/dist/webapi/lib/jws_sign.js
+async function createSignature(input, key2, rejectUnencoded) {
+  let [payload, protectedHeader, unprotectedHeader, crit] = input, protectedHeaderString = "";
+  if (protectedHeader !== void 0) {
+    const normalized = serializeJoseHeader(JWSInvalid, protectedHeader);
+    protectedHeader = normalized[0], protectedHeaderString = encode2(normalized[1]);
+  }
+  if (unprotectedHeader !== void 0 && (unprotectedHeader = serializeJoseHeader(JWSInvalid, unprotectedHeader)[0]), !protectedHeader && !unprotectedHeader)
+    throw new JWSInvalid("either setProtectedHeader or setUnprotectedHeader must be called before #sign()");
+  if (!isDisjoint(protectedHeader, unprotectedHeader))
+    throw new JWSInvalid("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
+  const joseHeader = { ...protectedHeader, ...unprotectedHeader };
+  validateCritDuplicates(JWSInvalid, protectedHeader);
+  const b64 = validateB64(protectedHeader, validateCrit(JWSInvalid, JWS_RECOGNIZED, crit, protectedHeader, joseHeader));
+  b64 || rejectUnencoded?.();
+  const { alg } = joseHeader;
+  if (typeof alg != "string" || !alg)
+    throw new JWSInvalid('JWS "alg" (Algorithm) Header Parameter missing or invalid');
+  const entry = jwsAlgorithm(alg);
+  let payloadS = "", payloadB = payload, data;
+  if (b64) {
+    const encoded = input[4];
+    encoded ? (payloadS = encoded[0] ??= encode2(payload), payloadB = encoded[1] ??= encode(payloadS)) : (payloadS = encode2(payload), data = encoder2.encode(`${protectedHeaderString}.${payloadS}`));
+  }
+  data ??= concat(encode(protectedHeaderString), encode("."), payloadB);
+  const k5 = await rawKey(await prepareKey(entry, key2, "sign"), entry.subtle, "sign");
+  entry.minRsaBits && checkModulusLength(entry.alg, k5);
+  const jws = {
+    signature: encode2(new Uint8Array(await crypto.subtle.sign(entry.signing, k5, data))),
+    payload: payloadS
+  };
+  return protectedHeader && (jws.protected = protectedHeaderString), unprotectedHeader && (jws.header = unprotectedHeader), [jws, b64];
+}
+async function createCompactSignature(payload, protectedHeader, crit, key2, rejectUnencoded) {
+  const [jws] = await createSignature([payload, protectedHeader, void 0, crit], key2, rejectUnencoded);
+  return `${jws.protected}.${jws.payload}.${jws.signature}`;
+}
+
+// node_modules/jose/dist/webapi/jwt/sign.js
+var SignJWT_base = JWTClaimsBuilder;
+var SignJWT = class extends SignJWT_base {
+  #protectedHeader;
+  setProtectedHeader(protectedHeader) {
+    return assertNotSet(this.#protectedHeader, "setProtectedHeader"), this.#protectedHeader = protectedHeader, this;
+  }
+  async sign(key2, options) {
+    return createCompactSignature(jwtData(this), this.#protectedHeader, options?.crit, key2, () => {
+      throw new JWTInvalid("JWTs MUST NOT use unencoded payload");
+    });
+  }
+};
+
+// helpers/getSetServerSession.tsx
+var encoder3 = new TextEncoder();
+var secret = process.env.JWT_SECRET;
+var SessionExpirationSeconds = 60 * 60 * 24 * 7;
+var CleanupProbability = 0.1;
+var CookieName = "cp_session";
+var NotAuthenticatedError = class extends Error {
+  constructor(message2) {
+    super(message2 ?? "Not authenticated");
+    this.name = "NotAuthenticatedError";
+  }
+};
+async function getServerSessionOrThrow(request) {
+  const cookieHeader = request.headers.get("cookie") || "";
+  const cookies = cookieHeader.split(";").reduce((cookies2, cookie) => {
+    const [name, value] = cookie.trim().split("=");
+    if (name && value) {
+      cookies2[name] = decodeURIComponent(value);
+    }
+    return cookies2;
+  }, {});
+  const sessionCookie = cookies[CookieName];
+  if (!sessionCookie) {
+    throw new NotAuthenticatedError();
+  }
+  try {
+    const { payload } = await jwtVerify(sessionCookie, encoder3.encode(secret));
+    return {
+      id: payload.id,
+      createdAt: payload.createdAt,
+      lastAccessed: payload.lastAccessed,
+      passwordChangeRequired: payload.passwordChangeRequired
+    };
+  } catch (error2) {
+    throw new NotAuthenticatedError();
+  }
+}
+async function setServerSession(response, session) {
+  const token = await new SignJWT({
+    id: session.id,
+    createdAt: session.createdAt,
+    lastAccessed: session.lastAccessed,
+    passwordChangeRequired: session.passwordChangeRequired
+  }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("1d").sign(encoder3.encode(secret));
+  const cookieValue = [
+    `${CookieName}=${token}`,
+    "HttpOnly",
+    "Secure",
+    "SameSite=Lax",
+    "Path=/",
+    `Max-Age=${SessionExpirationSeconds}`
+  ].join("; ");
+  response.headers.set("Set-Cookie", cookieValue);
+}
+function clearServerSession(response) {
+  const cookieValue = [
+    `${CookieName}=`,
+    "HttpOnly",
+    "Secure",
+    "SameSite=Lax",
+    "Path=/",
+    "Max-Age=0"
+    // Expire immediately
+  ].join("; ");
+  response.headers.set("Set-Cookie", cookieValue);
+}
+
+// helpers/getServerUserSession.tsx
+async function getServerUserSession(request) {
+  const session = await getServerSessionOrThrow(request);
+  if (Math.random() < CleanupProbability) {
+    const expirationDate = new Date(
+      Date.now() - SessionExpirationSeconds * 1e3
+    );
+    try {
+      await db.deleteFrom("sessions").where("lastAccessed", "<", expirationDate).execute();
+    } catch (cleanupError) {
+      console.error("Session cleanup error:", cleanupError);
+    }
+  }
+  const results = await db.selectFrom("sessions").innerJoin("users", "sessions.userId", "users.id").select([
+    "sessions.id as sessionId",
+    "sessions.createdAt as sessionCreatedAt",
+    "sessions.lastAccessed as sessionLastAccessed",
+    "users.id",
+    "users.email",
+    "users.displayName",
+    "users.role",
+    "users.avatarUrl"
+  ]).where("sessions.id", "=", session.id).limit(1).execute();
+  if (results.length === 0) {
+    throw new NotAuthenticatedError();
+  }
+  const result = results[0];
+  const user = {
+    id: result.id,
+    email: result.email,
+    displayName: result.displayName,
+    avatarUrl: result.avatarUrl,
+    role: result.role
+  };
+  const now = /* @__PURE__ */ new Date();
+  await db.updateTable("sessions").set({ lastAccessed: now }).where("id", "=", session.id).execute();
+  return {
+    user,
+    // make sure to update the session in cookie
+    session: {
+      ...session,
+      lastAccessed: now
+    }
+  };
+}
+
+// helpers/storage.ts
+var import_client_s3 = __toESM(require_dist_cjs16());
+var import_s3_request_presigner = __toESM(require_dist_cjs17());
+var clients = {};
+function activeTarget() {
+  return process.env.STORAGE_PROVIDER === "r2" ? "r2" : "legacy";
+}
+function bucketFor(target) {
+  const name = target === "r2" ? process.env.R2_BUCKET : process.env.STORAGE_BUCKET;
+  if (!name) throw new Error(`${target === "r2" ? "R2_BUCKET" : "STORAGE_BUCKET"} is not configured`);
+  return name;
+}
+function s3For(target) {
+  let client2 = clients[target];
+  if (!client2) {
+    const r22 = target === "r2";
+    client2 = new import_client_s3.S3Client({
+      region: r22 ? "auto" : process.env.AWS_REGION || "auto",
+      endpoint: r22 ? process.env.R2_ENDPOINT : process.env.AWS_ENDPOINT_URL_S3,
+      forcePathStyle: true,
+      // Avoid adding checksum headers that a browser PUT would not send.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
+      credentials: {
+        accessKeyId: (r22 ? process.env.R2_ACCESS_KEY_ID : process.env.AWS_ACCESS_KEY_ID) || "",
+        secretAccessKey: (r22 ? process.env.R2_SECRET_ACCESS_KEY : process.env.AWS_SECRET_ACCESS_KEY) || ""
+      }
+    });
+    clients[target] = client2;
+  }
+  return client2;
+}
+function bucket() {
+  return bucketFor(activeTarget());
+}
+function s3() {
+  return s3For(activeTarget());
+}
+async function upload(args) {
+  try {
+    const command5 = new import_client_s3.PutObjectCommand({
+      Bucket: bucket(),
+      Key: args.filename,
+      ContentType: args.contentType,
+      ContentLength: args.sizeBytes
+    });
+    const presignedUrl = await (0, import_s3_request_presigner.getSignedUrl)(s3(), command5, {
+      expiresIn: 15 * 60,
+      // Pin the exact byte length and type so a client cannot upload more
+      // than the quota check approved.
+      signableHeaders: /* @__PURE__ */ new Set(["content-type", "content-length"]),
+      unhoistableHeaders: /* @__PURE__ */ new Set(["content-type", "content-length"])
+    });
+    return { ok: true, presignedUrl };
+  } catch (error2) {
+    return {
+      ok: false,
+      error: { message: error2 instanceof Error ? error2.message : "Could not sign the upload" }
+    };
+  }
+}
+async function getUrl(args) {
+  try {
+    const url = await (0, import_s3_request_presigner.getSignedUrl)(
+      s3(),
+      new import_client_s3.GetObjectCommand({ Bucket: bucket(), Key: args.filename }),
+      { expiresIn: args.expiresInSeconds ?? 3600 }
+    );
+    return { ok: true, url };
+  } catch {
+    return { ok: false };
+  }
+}
+async function remove(args) {
+  try {
+    await s3().send(new import_client_s3.DeleteObjectCommand({ Bucket: bucket(), Key: args.filename }));
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+async function putObject(args) {
+  await s3().send(
+    new import_client_s3.PutObjectCommand({
+      Bucket: bucket(),
+      Key: args.filename,
+      Body: args.body,
+      ContentType: args.contentType,
+      ContentLength: args.body.byteLength
+    })
+  );
+}
 
 // node_modules/zod/v3/external.js
 var external_exports = {};
@@ -50107,8 +51771,8 @@ var ZodIssueCode = util.arrayToEnum([
   "not_finite"
 ]);
 var quotelessJson = (obj) => {
-  const json2 = JSON.stringify(obj, null, 2);
-  return json2.replace(/"([^"]+)":/g, "$1:");
+  const json4 = JSON.stringify(obj, null, 2);
+  return json4.replace(/"([^"]+)":/g, "$1:");
 };
 var ZodError = class _ZodError extends Error {
   get errors() {
@@ -52173,9 +53837,9 @@ var ZodArray = class _ZodArray extends ZodType {
     return this.min(1, message2);
   }
 };
-ZodArray.create = (schema20, params) => {
+ZodArray.create = (schema23, params) => {
   return new ZodArray({
-    type: schema20,
+    type: schema23,
     minLength: null,
     maxLength: null,
     exactLength: null,
@@ -52183,30 +53847,30 @@ ZodArray.create = (schema20, params) => {
     ...processCreateParams(params)
   });
 };
-function deepPartialify(schema20) {
-  if (schema20 instanceof ZodObject) {
+function deepPartialify(schema23) {
+  if (schema23 instanceof ZodObject) {
     const newShape = {};
-    for (const key2 in schema20.shape) {
-      const fieldSchema = schema20.shape[key2];
+    for (const key2 in schema23.shape) {
+      const fieldSchema = schema23.shape[key2];
       newShape[key2] = ZodOptional.create(deepPartialify(fieldSchema));
     }
     return new ZodObject({
-      ...schema20._def,
+      ...schema23._def,
       shape: () => newShape
     });
-  } else if (schema20 instanceof ZodArray) {
+  } else if (schema23 instanceof ZodArray) {
     return new ZodArray({
-      ...schema20._def,
-      type: deepPartialify(schema20.element)
+      ...schema23._def,
+      type: deepPartialify(schema23.element)
     });
-  } else if (schema20 instanceof ZodOptional) {
-    return ZodOptional.create(deepPartialify(schema20.unwrap()));
-  } else if (schema20 instanceof ZodNullable) {
-    return ZodNullable.create(deepPartialify(schema20.unwrap()));
-  } else if (schema20 instanceof ZodTuple) {
-    return ZodTuple.create(schema20.items.map((item) => deepPartialify(item)));
+  } else if (schema23 instanceof ZodOptional) {
+    return ZodOptional.create(deepPartialify(schema23.unwrap()));
+  } else if (schema23 instanceof ZodNullable) {
+    return ZodNullable.create(deepPartialify(schema23.unwrap()));
+  } else if (schema23 instanceof ZodTuple) {
+    return ZodTuple.create(schema23.items.map((item) => deepPartialify(item)));
   } else {
-    return schema20;
+    return schema23;
   }
 }
 var ZodObject = class _ZodObject extends ZodType {
@@ -52422,8 +54086,8 @@ var ZodObject = class _ZodObject extends ZodType {
   //   }) as any;
   //   return merged;
   // }
-  setKey(key2, schema20) {
-    return this.augment({ [key2]: schema20 });
+  setKey(key2, schema23) {
+    return this.augment({ [key2]: schema23 });
   }
   // merge<Incoming extends AnyZodObject>(
   //   merging: Incoming
@@ -52869,10 +54533,10 @@ var ZodTuple = class _ZodTuple extends ZodType {
       status.dirty();
     }
     const items = [...ctx.data].map((item, itemIndex) => {
-      const schema20 = this._def.items[itemIndex] || this._def.rest;
-      if (!schema20)
+      const schema23 = this._def.items[itemIndex] || this._def.rest;
+      if (!schema23)
         return null;
-      return schema20._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
+      return schema23._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
     }).filter((x) => !!x);
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
@@ -53386,9 +55050,9 @@ var ZodPromise = class extends ZodType {
     }));
   }
 };
-ZodPromise.create = (schema20, params) => {
+ZodPromise.create = (schema23, params) => {
   return new ZodPromise({
-    type: schema20,
+    type: schema23,
     typeName: ZodFirstPartyTypeKind.ZodPromise,
     ...processCreateParams(params)
   });
@@ -53516,17 +55180,17 @@ var ZodEffects = class extends ZodType {
     util.assertNever(effect);
   }
 };
-ZodEffects.create = (schema20, effect, params) => {
+ZodEffects.create = (schema23, effect, params) => {
   return new ZodEffects({
-    schema: schema20,
+    schema: schema23,
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     effect,
     ...processCreateParams(params)
   });
 };
-ZodEffects.createWithPreprocess = (preprocess, schema20, params) => {
+ZodEffects.createWithPreprocess = (preprocess, schema23, params) => {
   return new ZodEffects({
-    schema: schema20,
+    schema: schema23,
     effect: { type: "preprocess", transform: preprocess },
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     ...processCreateParams(params)
@@ -53882,1539 +55546,138 @@ var coerce = {
 };
 var NEVER = INVALID;
 
-// node_modules/superjson/dist/double-indexed-kv.js
-var DoubleIndexedKV = class {
-  constructor() {
-    this.keyToValue = /* @__PURE__ */ new Map();
-    this.valueToKey = /* @__PURE__ */ new Map();
-  }
-  set(key2, value) {
-    this.keyToValue.set(key2, value);
-    this.valueToKey.set(value, key2);
-  }
-  getByKey(key2) {
-    return this.keyToValue.get(key2);
-  }
-  getByValue(value) {
-    return this.valueToKey.get(value);
-  }
-  clear() {
-    this.keyToValue.clear();
-    this.valueToKey.clear();
-  }
-};
+// endpoints/admin/storage_copy_POST.schema.ts
+var schema = external_exports.object({
+  // true: only count what still needs copying, change nothing.
+  dryRun: external_exports.boolean().default(false)
+});
 
-// node_modules/superjson/dist/registry.js
-var Registry = class {
-  constructor(generateIdentifier) {
-    this.generateIdentifier = generateIdentifier;
-    this.kv = new DoubleIndexedKV();
-  }
-  register(value, identifier) {
-    if (this.kv.getByValue(value)) {
-      return;
-    }
-    if (!identifier) {
-      identifier = this.generateIdentifier(value);
-    }
-    this.kv.set(identifier, value);
-  }
-  clear() {
-    this.kv.clear();
-  }
-  getIdentifier(value) {
-    return this.kv.getByValue(value);
-  }
-  getValue(identifier) {
-    return this.kv.getByKey(identifier);
-  }
-};
-
-// node_modules/superjson/dist/class-registry.js
-var ClassRegistry = class extends Registry {
-  constructor() {
-    super((c5) => c5.name);
-    this.classToAllowedProps = /* @__PURE__ */ new Map();
-  }
-  register(value, options) {
-    if (typeof options === "object") {
-      if (options.allowProps) {
-        this.classToAllowedProps.set(value, options.allowProps);
-      }
-      super.register(value, options.identifier);
-    } else {
-      super.register(value, options);
-    }
-  }
-  getAllowedProps(value) {
-    return this.classToAllowedProps.get(value);
-  }
-};
-
-// node_modules/superjson/dist/util.js
-function valuesOfObj(record) {
-  if ("values" in Object) {
-    return Object.values(record);
-  }
-  const values2 = [];
-  for (const key2 in record) {
-    if (record.hasOwnProperty(key2)) {
-      values2.push(record[key2]);
-    }
-  }
-  return values2;
+// endpoints/admin/storage_copy_POST.ts
+var OWNER_EMAIL = "josiahbenmoshe@gmail.com";
+var TIME_BUDGET_MS = 4e4;
+var CONCURRENCY = 3;
+function isNotFound(error2) {
+  const e5 = error2;
+  return e5?.name === "NotFound" || e5?.name === "NoSuchKey" || e5?.$metadata?.httpStatusCode === 404;
 }
-function find(record, predicate) {
-  const values2 = valuesOfObj(record);
-  if ("find" in values2) {
-    return values2.find(predicate);
-  }
-  const valuesNotNever = values2;
-  for (let i5 = 0; i5 < valuesNotNever.length; i5++) {
-    const value = valuesNotNever[i5];
-    if (predicate(value)) {
-      return value;
-    }
-  }
-  return void 0;
-}
-function forEach(record, run) {
-  Object.entries(record).forEach(([key2, value]) => run(value, key2));
-}
-function includes(arr, value) {
-  return arr.indexOf(value) !== -1;
-}
-function findArr(record, predicate) {
-  for (let i5 = 0; i5 < record.length; i5++) {
-    const value = record[i5];
-    if (predicate(value)) {
-      return value;
-    }
-  }
-  return void 0;
-}
-
-// node_modules/superjson/dist/custom-transformer-registry.js
-var CustomTransformerRegistry = class {
-  constructor() {
-    this.transfomers = {};
-  }
-  register(transformer) {
-    this.transfomers[transformer.name] = transformer;
-  }
-  findApplicable(v) {
-    return find(this.transfomers, (transformer) => transformer.isApplicable(v));
-  }
-  findByName(name) {
-    return this.transfomers[name];
-  }
-};
-
-// node_modules/superjson/dist/is.js
-var getType = (payload) => Object.prototype.toString.call(payload).slice(8, -1);
-var isUndefined2 = (payload) => typeof payload === "undefined";
-var isNull2 = (payload) => payload === null;
-var isPlainObject2 = (payload) => {
-  if (typeof payload !== "object" || payload === null)
-    return false;
-  if (payload === Object.prototype)
-    return false;
-  if (Object.getPrototypeOf(payload) === null)
+async function existsInR2(key2) {
+  try {
+    await s3For("r2").send(new import_client_s32.HeadObjectCommand({ Bucket: bucketFor("r2"), Key: key2 }));
     return true;
-  return Object.getPrototypeOf(payload) === Object.prototype;
-};
-var isEmptyObject = (payload) => isPlainObject2(payload) && Object.keys(payload).length === 0;
-var isArray = (payload) => Array.isArray(payload);
-var isString2 = (payload) => typeof payload === "string";
-var isNumber2 = (payload) => typeof payload === "number" && !isNaN(payload);
-var isBoolean2 = (payload) => typeof payload === "boolean";
-var isRegExp = (payload) => payload instanceof RegExp;
-var isMap = (payload) => payload instanceof Map;
-var isSet = (payload) => payload instanceof Set;
-var isSymbol = (payload) => getType(payload) === "Symbol";
-var isDate2 = (payload) => payload instanceof Date && !isNaN(payload.valueOf());
-var isError = (payload) => payload instanceof Error;
-var isNaNValue = (payload) => typeof payload === "number" && isNaN(payload);
-var isPrimitive = (payload) => isBoolean2(payload) || isNull2(payload) || isUndefined2(payload) || isNumber2(payload) || isString2(payload) || isSymbol(payload);
-var isBigint = (payload) => typeof payload === "bigint";
-var isInfinite = (payload) => payload === Infinity || payload === -Infinity;
-var isTypedArray = (payload) => ArrayBuffer.isView(payload) && !(payload instanceof DataView);
-var isURL = (payload) => payload instanceof URL;
-
-// node_modules/superjson/dist/pathstringifier.js
-var escapeKey = (key2) => key2.replace(/\./g, "\\.");
-var stringifyPath = (path) => path.map(String).map(escapeKey).join(".");
-var parsePath = (string) => {
-  const result = [];
-  let segment = "";
-  for (let i5 = 0; i5 < string.length; i5++) {
-    let char = string.charAt(i5);
-    const isEscapedDot = char === "\\" && string.charAt(i5 + 1) === ".";
-    if (isEscapedDot) {
-      segment += ".";
-      i5++;
-      continue;
-    }
-    const isEndOfSegment = char === ".";
-    if (isEndOfSegment) {
-      result.push(segment);
-      segment = "";
-      continue;
-    }
-    segment += char;
-  }
-  const lastSegment = segment;
-  result.push(lastSegment);
-  return result;
-};
-
-// node_modules/superjson/dist/transformer.js
-function simpleTransformation(isApplicable, annotation, transform, untransform) {
-  return {
-    isApplicable,
-    annotation,
-    transform,
-    untransform
-  };
-}
-var simpleRules = [
-  simpleTransformation(isUndefined2, "undefined", () => null, () => void 0),
-  simpleTransformation(isBigint, "bigint", (v) => v.toString(), (v) => {
-    if (typeof BigInt !== "undefined") {
-      return BigInt(v);
-    }
-    console.error("Please add a BigInt polyfill.");
-    return v;
-  }),
-  simpleTransformation(isDate2, "Date", (v) => v.toISOString(), (v) => new Date(v)),
-  simpleTransformation(isError, "Error", (v, superJson) => {
-    const baseError = {
-      name: v.name,
-      message: v.message
-    };
-    superJson.allowedErrorProps.forEach((prop) => {
-      baseError[prop] = v[prop];
-    });
-    return baseError;
-  }, (v, superJson) => {
-    const e5 = new Error(v.message);
-    e5.name = v.name;
-    e5.stack = v.stack;
-    superJson.allowedErrorProps.forEach((prop) => {
-      e5[prop] = v[prop];
-    });
-    return e5;
-  }),
-  simpleTransformation(isRegExp, "regexp", (v) => "" + v, (regex) => {
-    const body = regex.slice(1, regex.lastIndexOf("/"));
-    const flags = regex.slice(regex.lastIndexOf("/") + 1);
-    return new RegExp(body, flags);
-  }),
-  simpleTransformation(
-    isSet,
-    "set",
-    // (sets only exist in es6+)
-    // eslint-disable-next-line es5/no-es6-methods
-    (v) => [...v.values()],
-    (v) => new Set(v)
-  ),
-  simpleTransformation(isMap, "map", (v) => [...v.entries()], (v) => new Map(v)),
-  simpleTransformation((v) => isNaNValue(v) || isInfinite(v), "number", (v) => {
-    if (isNaNValue(v)) {
-      return "NaN";
-    }
-    if (v > 0) {
-      return "Infinity";
-    } else {
-      return "-Infinity";
-    }
-  }, Number),
-  simpleTransformation((v) => v === 0 && 1 / v === -Infinity, "number", () => {
-    return "-0";
-  }, Number),
-  simpleTransformation(isURL, "URL", (v) => v.toString(), (v) => new URL(v))
-];
-function compositeTransformation(isApplicable, annotation, transform, untransform) {
-  return {
-    isApplicable,
-    annotation,
-    transform,
-    untransform
-  };
-}
-var symbolRule = compositeTransformation((s2, superJson) => {
-  if (isSymbol(s2)) {
-    const isRegistered = !!superJson.symbolRegistry.getIdentifier(s2);
-    return isRegistered;
-  }
-  return false;
-}, (s2, superJson) => {
-  const identifier = superJson.symbolRegistry.getIdentifier(s2);
-  return ["symbol", identifier];
-}, (v) => v.description, (_, a5, superJson) => {
-  const value = superJson.symbolRegistry.getValue(a5[1]);
-  if (!value) {
-    throw new Error("Trying to deserialize unknown symbol");
-  }
-  return value;
-});
-var constructorToName = [
-  Int8Array,
-  Uint8Array,
-  Int16Array,
-  Uint16Array,
-  Int32Array,
-  Uint32Array,
-  Float32Array,
-  Float64Array,
-  Uint8ClampedArray
-].reduce((obj, ctor) => {
-  obj[ctor.name] = ctor;
-  return obj;
-}, {});
-var typedArrayRule = compositeTransformation(isTypedArray, (v) => ["typed-array", v.constructor.name], (v) => [...v], (v, a5) => {
-  const ctor = constructorToName[a5[1]];
-  if (!ctor) {
-    throw new Error("Trying to deserialize unknown typed array");
-  }
-  return new ctor(v);
-});
-function isInstanceOfRegisteredClass(potentialClass, superJson) {
-  if (potentialClass?.constructor) {
-    const isRegistered = !!superJson.classRegistry.getIdentifier(potentialClass.constructor);
-    return isRegistered;
-  }
-  return false;
-}
-var classRule = compositeTransformation(isInstanceOfRegisteredClass, (clazz, superJson) => {
-  const identifier = superJson.classRegistry.getIdentifier(clazz.constructor);
-  return ["class", identifier];
-}, (clazz, superJson) => {
-  const allowedProps = superJson.classRegistry.getAllowedProps(clazz.constructor);
-  if (!allowedProps) {
-    return { ...clazz };
-  }
-  const result = {};
-  allowedProps.forEach((prop) => {
-    result[prop] = clazz[prop];
-  });
-  return result;
-}, (v, a5, superJson) => {
-  const clazz = superJson.classRegistry.getValue(a5[1]);
-  if (!clazz) {
-    throw new Error(`Trying to deserialize unknown class '${a5[1]}' - check https://github.com/blitz-js/superjson/issues/116#issuecomment-773996564`);
-  }
-  return Object.assign(Object.create(clazz.prototype), v);
-});
-var customRule = compositeTransformation((value, superJson) => {
-  return !!superJson.customTransformerRegistry.findApplicable(value);
-}, (value, superJson) => {
-  const transformer = superJson.customTransformerRegistry.findApplicable(value);
-  return ["custom", transformer.name];
-}, (value, superJson) => {
-  const transformer = superJson.customTransformerRegistry.findApplicable(value);
-  return transformer.serialize(value);
-}, (v, a5, superJson) => {
-  const transformer = superJson.customTransformerRegistry.findByName(a5[1]);
-  if (!transformer) {
-    throw new Error("Trying to deserialize unknown custom value");
-  }
-  return transformer.deserialize(v);
-});
-var compositeRules = [classRule, symbolRule, customRule, typedArrayRule];
-var transformValue = (value, superJson) => {
-  const applicableCompositeRule = findArr(compositeRules, (rule) => rule.isApplicable(value, superJson));
-  if (applicableCompositeRule) {
-    return {
-      value: applicableCompositeRule.transform(value, superJson),
-      type: applicableCompositeRule.annotation(value, superJson)
-    };
-  }
-  const applicableSimpleRule = findArr(simpleRules, (rule) => rule.isApplicable(value, superJson));
-  if (applicableSimpleRule) {
-    return {
-      value: applicableSimpleRule.transform(value, superJson),
-      type: applicableSimpleRule.annotation
-    };
-  }
-  return void 0;
-};
-var simpleRulesByAnnotation = {};
-simpleRules.forEach((rule) => {
-  simpleRulesByAnnotation[rule.annotation] = rule;
-});
-var untransformValue = (json2, type, superJson) => {
-  if (isArray(type)) {
-    switch (type[0]) {
-      case "symbol":
-        return symbolRule.untransform(json2, type, superJson);
-      case "class":
-        return classRule.untransform(json2, type, superJson);
-      case "custom":
-        return customRule.untransform(json2, type, superJson);
-      case "typed-array":
-        return typedArrayRule.untransform(json2, type, superJson);
-      default:
-        throw new Error("Unknown transformation: " + type);
-    }
-  } else {
-    const transformation = simpleRulesByAnnotation[type];
-    if (!transformation) {
-      throw new Error("Unknown transformation: " + type);
-    }
-    return transformation.untransform(json2, superJson);
-  }
-};
-
-// node_modules/superjson/dist/accessDeep.js
-var getNthKey = (value, n3) => {
-  if (n3 > value.size)
-    throw new Error("index out of bounds");
-  const keys = value.keys();
-  while (n3 > 0) {
-    keys.next();
-    n3--;
-  }
-  return keys.next().value;
-};
-function validatePath(path) {
-  if (includes(path, "__proto__")) {
-    throw new Error("__proto__ is not allowed as a property");
-  }
-  if (includes(path, "prototype")) {
-    throw new Error("prototype is not allowed as a property");
-  }
-  if (includes(path, "constructor")) {
-    throw new Error("constructor is not allowed as a property");
+  } catch (error2) {
+    if (isNotFound(error2)) return false;
+    throw error2;
   }
 }
-var getDeep = (object, path) => {
-  validatePath(path);
-  for (let i5 = 0; i5 < path.length; i5++) {
-    const key2 = path[i5];
-    if (isSet(object)) {
-      object = getNthKey(object, +key2);
-    } else if (isMap(object)) {
-      const row = +key2;
-      const type = +path[++i5] === 0 ? "key" : "value";
-      const keyOfRow = getNthKey(object, row);
-      switch (type) {
-        case "key":
-          object = keyOfRow;
-          break;
-        case "value":
-          object = object.get(keyOfRow);
-          break;
-      }
-    } else {
-      object = object[key2];
-    }
-  }
-  return object;
-};
-var setDeep = (object, path, mapper) => {
-  validatePath(path);
-  if (path.length === 0) {
-    return mapper(object);
-  }
-  let parent = object;
-  for (let i5 = 0; i5 < path.length - 1; i5++) {
-    const key2 = path[i5];
-    if (isArray(parent)) {
-      const index = +key2;
-      parent = parent[index];
-    } else if (isPlainObject2(parent)) {
-      parent = parent[key2];
-    } else if (isSet(parent)) {
-      const row = +key2;
-      parent = getNthKey(parent, row);
-    } else if (isMap(parent)) {
-      const isEnd = i5 === path.length - 2;
-      if (isEnd) {
-        break;
-      }
-      const row = +key2;
-      const type = +path[++i5] === 0 ? "key" : "value";
-      const keyOfRow = getNthKey(parent, row);
-      switch (type) {
-        case "key":
-          parent = keyOfRow;
-          break;
-        case "value":
-          parent = parent.get(keyOfRow);
-          break;
-      }
-    }
-  }
-  const lastKey = path[path.length - 1];
-  if (isArray(parent)) {
-    parent[+lastKey] = mapper(parent[+lastKey]);
-  } else if (isPlainObject2(parent)) {
-    parent[lastKey] = mapper(parent[lastKey]);
-  }
-  if (isSet(parent)) {
-    const oldValue = getNthKey(parent, +lastKey);
-    const newValue = mapper(oldValue);
-    if (oldValue !== newValue) {
-      parent.delete(oldValue);
-      parent.add(newValue);
-    }
-  }
-  if (isMap(parent)) {
-    const row = +path[path.length - 2];
-    const keyToRow = getNthKey(parent, row);
-    const type = +lastKey === 0 ? "key" : "value";
-    switch (type) {
-      case "key": {
-        const newKey = mapper(keyToRow);
-        parent.set(newKey, parent.get(keyToRow));
-        if (newKey !== keyToRow) {
-          parent.delete(keyToRow);
-        }
-        break;
-      }
-      case "value": {
-        parent.set(keyToRow, mapper(parent.get(keyToRow)));
-        break;
-      }
-    }
-  }
-  return object;
-};
-
-// node_modules/superjson/dist/plainer.js
-function traverse(tree, walker2, origin = []) {
-  if (!tree) {
-    return;
-  }
-  if (!isArray(tree)) {
-    forEach(tree, (subtree, key2) => traverse(subtree, walker2, [...origin, ...parsePath(key2)]));
-    return;
-  }
-  const [nodeValue, children] = tree;
-  if (children) {
-    forEach(children, (child, key2) => {
-      traverse(child, walker2, [...origin, ...parsePath(key2)]);
-    });
-  }
-  walker2(nodeValue, origin);
+async function copyOne(key2) {
+  const source = await s3For("legacy").send(
+    new import_client_s32.GetObjectCommand({ Bucket: bucketFor("legacy"), Key: key2 })
+  );
+  if (!source.Body) throw new Error("Empty file in the old storage");
+  const bytes = await source.Body.transformToByteArray();
+  await s3For("r2").send(
+    new import_client_s32.PutObjectCommand({
+      Bucket: bucketFor("r2"),
+      Key: key2,
+      Body: bytes,
+      ContentType: source.ContentType,
+      ContentLength: bytes.byteLength
+    })
+  );
 }
-function applyValueAnnotations(plain, annotations, superJson) {
-  traverse(annotations, (type, path) => {
-    plain = setDeep(plain, path, (v) => untransformValue(v, type, superJson));
-  });
-  return plain;
-}
-function applyReferentialEqualityAnnotations(plain, annotations) {
-  function apply(identicalPaths, path) {
-    const object = getDeep(plain, parsePath(path));
-    identicalPaths.map(parsePath).forEach((identicalObjectPath) => {
-      plain = setDeep(plain, identicalObjectPath, () => object);
-    });
-  }
-  if (isArray(annotations)) {
-    const [root5, other] = annotations;
-    root5.forEach((identicalPath) => {
-      plain = setDeep(plain, parsePath(identicalPath), () => plain);
-    });
-    if (other) {
-      forEach(other, apply);
-    }
-  } else {
-    forEach(annotations, apply);
-  }
-  return plain;
-}
-var isDeep = (object, superJson) => isPlainObject2(object) || isArray(object) || isMap(object) || isSet(object) || isInstanceOfRegisteredClass(object, superJson);
-function addIdentity(object, path, identities) {
-  const existingSet = identities.get(object);
-  if (existingSet) {
-    existingSet.push(path);
-  } else {
-    identities.set(object, [path]);
-  }
-}
-function generateReferentialEqualityAnnotations(identitites, dedupe) {
-  const result = {};
-  let rootEqualityPaths = void 0;
-  identitites.forEach((paths) => {
-    if (paths.length <= 1) {
-      return;
-    }
-    if (!dedupe) {
-      paths = paths.map((path) => path.map(String)).sort((a5, b6) => a5.length - b6.length);
-    }
-    const [representativePath, ...identicalPaths] = paths;
-    if (representativePath.length === 0) {
-      rootEqualityPaths = identicalPaths.map(stringifyPath);
-    } else {
-      result[stringifyPath(representativePath)] = identicalPaths.map(stringifyPath);
-    }
-  });
-  if (rootEqualityPaths) {
-    if (isEmptyObject(result)) {
-      return [rootEqualityPaths];
-    } else {
-      return [rootEqualityPaths, result];
-    }
-  } else {
-    return isEmptyObject(result) ? void 0 : result;
-  }
-}
-var walker = (object, identities, superJson, dedupe, path = [], objectsInThisPath = [], seenObjects = /* @__PURE__ */ new Map()) => {
-  const primitive = isPrimitive(object);
-  if (!primitive) {
-    addIdentity(object, path, identities);
-    const seen = seenObjects.get(object);
-    if (seen) {
-      return dedupe ? {
-        transformedValue: null
-      } : seen;
-    }
-  }
-  if (!isDeep(object, superJson)) {
-    const transformed2 = transformValue(object, superJson);
-    const result2 = transformed2 ? {
-      transformedValue: transformed2.value,
-      annotations: [transformed2.type]
-    } : {
-      transformedValue: object
-    };
-    if (!primitive) {
-      seenObjects.set(object, result2);
-    }
-    return result2;
-  }
-  if (includes(objectsInThisPath, object)) {
-    return {
-      transformedValue: null
-    };
-  }
-  const transformationResult = transformValue(object, superJson);
-  const transformed = transformationResult?.value ?? object;
-  const transformedValue = isArray(transformed) ? [] : {};
-  const innerAnnotations = {};
-  forEach(transformed, (value, index) => {
-    if (index === "__proto__" || index === "constructor" || index === "prototype") {
-      throw new Error(`Detected property ${index}. This is a prototype pollution risk, please remove it from your object.`);
-    }
-    const recursiveResult = walker(value, identities, superJson, dedupe, [...path, index], [...objectsInThisPath, object], seenObjects);
-    transformedValue[index] = recursiveResult.transformedValue;
-    if (isArray(recursiveResult.annotations)) {
-      innerAnnotations[index] = recursiveResult.annotations;
-    } else if (isPlainObject2(recursiveResult.annotations)) {
-      forEach(recursiveResult.annotations, (tree, key2) => {
-        innerAnnotations[escapeKey(index) + "." + key2] = tree;
+async function handle(request) {
+  try {
+    const { user } = await getServerUserSession(request);
+    if (user.role !== "admin" && user.email.toLowerCase() !== OWNER_EMAIL) {
+      return new Response(SuperJSON.stringify({ error: "Only the app owner can run this" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" }
       });
     }
-  });
-  const result = isEmptyObject(innerAnnotations) ? {
-    transformedValue,
-    annotations: !!transformationResult ? [transformationResult.type] : void 0
-  } : {
-    transformedValue,
-    annotations: !!transformationResult ? [transformationResult.type, innerAnnotations] : innerAnnotations
-  };
-  if (!primitive) {
-    seenObjects.set(object, result);
-  }
-  return result;
-};
-
-// node_modules/is-what/dist/index.js
-function getType2(payload) {
-  return Object.prototype.toString.call(payload).slice(8, -1);
-}
-function isArray2(payload) {
-  return getType2(payload) === "Array";
-}
-function isPlainObject3(payload) {
-  if (getType2(payload) !== "Object")
-    return false;
-  const prototype = Object.getPrototypeOf(payload);
-  return !!prototype && prototype.constructor === Object && prototype === Object.prototype;
-}
-function isNull3(payload) {
-  return getType2(payload) === "Null";
-}
-function isOneOf(a5, b6, c5, d5, e5) {
-  return (value) => a5(value) || b6(value) || !!c5 && c5(value) || !!d5 && d5(value) || !!e5 && e5(value);
-}
-function isUndefined3(payload) {
-  return getType2(payload) === "Undefined";
-}
-var isNullOrUndefined = isOneOf(isNull3, isUndefined3);
-
-// node_modules/copy-anything/dist/index.js
-function assignProp(carry, key2, newVal, originalObject, includeNonenumerable) {
-  const propType = {}.propertyIsEnumerable.call(originalObject, key2) ? "enumerable" : "nonenumerable";
-  if (propType === "enumerable")
-    carry[key2] = newVal;
-  if (includeNonenumerable && propType === "nonenumerable") {
-    Object.defineProperty(carry, key2, {
-      value: newVal,
-      enumerable: false,
-      writable: true,
-      configurable: true
-    });
-  }
-}
-function copy(target, options = {}) {
-  if (isArray2(target)) {
-    return target.map((item) => copy(item, options));
-  }
-  if (!isPlainObject3(target)) {
-    return target;
-  }
-  const props = Object.getOwnPropertyNames(target);
-  const symbols = Object.getOwnPropertySymbols(target);
-  return [...props, ...symbols].reduce((carry, key2) => {
-    if (isArray2(options.props) && !options.props.includes(key2)) {
-      return carry;
+    const input = schema.parse(SuperJSON.parse(await request.text()));
+    const [pOriginal, pAudio, sThumb, sAudio] = await Promise.all([
+      db.selectFrom("presentations").select("storagePath").where("storagePath", "is not", null).execute(),
+      db.selectFrom("presentations").select("audioPath").where("audioPath", "is not", null).execute(),
+      db.selectFrom("slides").select("thumbnailPath").where("thumbnailPath", "is not", null).execute(),
+      db.selectFrom("slides").select("audioPath").where("audioPath", "is not", null).execute()
+    ]);
+    const keys = Array.from(
+      /* @__PURE__ */ new Set([
+        ...pOriginal.map((r5) => r5.storagePath),
+        ...pAudio.map((r5) => r5.audioPath),
+        ...sThumb.map((r5) => r5.thumbnailPath),
+        ...sAudio.map((r5) => r5.audioPath)
+      ])
+    ).sort();
+    const started = Date.now();
+    let alreadyThere = 0;
+    let copied = 0;
+    let stillToCopy = 0;
+    const failed = [];
+    let processed = 0;
+    for (let i5 = 0; i5 < keys.length; i5 += CONCURRENCY) {
+      if (Date.now() - started > TIME_BUDGET_MS) break;
+      const batch = keys.slice(i5, i5 + CONCURRENCY);
+      await Promise.all(
+        batch.map(async (key2) => {
+          try {
+            if (await existsInR2(key2)) {
+              alreadyThere++;
+            } else if (input.dryRun) {
+              stillToCopy++;
+            } else {
+              await copyOne(key2);
+              copied++;
+            }
+          } catch (error2) {
+            failed.push({
+              path: key2,
+              reason: isNotFound(error2) ? "Not found in the old storage" : error2 instanceof Error ? error2.message.slice(0, 160) : "Unknown error"
+            });
+          }
+        })
+      );
+      processed += batch.length;
     }
-    const val = target[key2];
-    const newVal = copy(val, options);
-    assignProp(carry, key2, newVal, target, options.nonenumerable);
-    return carry;
-  }, {});
-}
-
-// node_modules/superjson/dist/index.js
-var SuperJSON = class {
-  /**
-   * @param dedupeReferentialEqualities  If true, SuperJSON will make sure only one instance of referentially equal objects are serialized and the rest are replaced with `null`.
-   */
-  constructor({ dedupe = false } = {}) {
-    this.classRegistry = new ClassRegistry();
-    this.symbolRegistry = new Registry((s2) => s2.description ?? "");
-    this.customTransformerRegistry = new CustomTransformerRegistry();
-    this.allowedErrorProps = [];
-    this.dedupe = dedupe;
-  }
-  serialize(object) {
-    const identities = /* @__PURE__ */ new Map();
-    const output = walker(object, identities, this, this.dedupe);
-    const res = {
-      json: output.transformedValue
+    const done = processed >= keys.length;
+    const result = {
+      total: keys.length,
+      alreadyThere,
+      copied,
+      stillToCopy: input.dryRun ? stillToCopy : keys.length - processed,
+      failed: failed.slice(0, 25),
+      done
     };
-    if (output.annotations) {
-      res.meta = {
-        ...res.meta,
-        values: output.annotations
-      };
-    }
-    const equalityAnnotations = generateReferentialEqualityAnnotations(identities, this.dedupe);
-    if (equalityAnnotations) {
-      res.meta = {
-        ...res.meta,
-        referentialEqualities: equalityAnnotations
-      };
-    }
-    return res;
-  }
-  deserialize(payload) {
-    const { json: json2, meta } = payload;
-    let result = copy(json2);
-    if (meta?.values) {
-      result = applyValueAnnotations(result, meta.values, this);
-    }
-    if (meta?.referentialEqualities) {
-      result = applyReferentialEqualityAnnotations(result, meta.referentialEqualities);
-    }
-    return result;
-  }
-  stringify(object) {
-    return JSON.stringify(this.serialize(object));
-  }
-  parse(string) {
-    return this.deserialize(JSON.parse(string));
-  }
-  registerClass(v, options) {
-    this.classRegistry.register(v, options);
-  }
-  registerSymbol(v, identifier) {
-    this.symbolRegistry.register(v, identifier);
-  }
-  registerCustom(transformer, name) {
-    this.customTransformerRegistry.register({
-      name,
-      ...transformer
+    return new Response(SuperJSON.stringify(result), {
+      headers: { "Content-Type": "application/json" }
     });
-  }
-  allowErrorProps(...props) {
-    this.allowedErrorProps.push(...props);
-  }
-};
-SuperJSON.defaultInstance = new SuperJSON();
-SuperJSON.serialize = SuperJSON.defaultInstance.serialize.bind(SuperJSON.defaultInstance);
-SuperJSON.deserialize = SuperJSON.defaultInstance.deserialize.bind(SuperJSON.defaultInstance);
-SuperJSON.stringify = SuperJSON.defaultInstance.stringify.bind(SuperJSON.defaultInstance);
-SuperJSON.parse = SuperJSON.defaultInstance.parse.bind(SuperJSON.defaultInstance);
-SuperJSON.registerClass = SuperJSON.defaultInstance.registerClass.bind(SuperJSON.defaultInstance);
-SuperJSON.registerSymbol = SuperJSON.defaultInstance.registerSymbol.bind(SuperJSON.defaultInstance);
-SuperJSON.registerCustom = SuperJSON.defaultInstance.registerCustom.bind(SuperJSON.defaultInstance);
-SuperJSON.allowErrorProps = SuperJSON.defaultInstance.allowErrorProps.bind(SuperJSON.defaultInstance);
-var serialize = SuperJSON.serialize;
-var deserialize = SuperJSON.deserialize;
-var stringify2 = SuperJSON.stringify;
-var parse2 = SuperJSON.parse;
-var registerClass = SuperJSON.registerClass;
-var registerCustom = SuperJSON.registerCustom;
-var registerSymbol = SuperJSON.registerSymbol;
-var allowErrorProps = SuperJSON.allowErrorProps;
-
-// endpoints/auth/establish_session_POST.schema.ts
-var schema = external_exports.object({
-  tempToken: external_exports.string().min(1, "Temporary token is required")
-});
-
-// node_modules/jose/dist/webapi/lib/buffer_utils.js
-var encoder = new TextEncoder();
-var decoder = new TextDecoder();
-var strictDecoder = new TextDecoder("utf-8", { fatal: true });
-var MAX_INT32 = 2 ** 32;
-function concat(...buffers) {
-  const size2 = buffers.reduce((acc, { length }) => acc + length, 0), buf = new Uint8Array(size2);
-  let i5 = 0;
-  for (const buffer2 of buffers)
-    buf.set(buffer2, i5), i5 += buffer2.length;
-  return buf;
-}
-var NON_ASCII = /[^\x00-\x7f]/;
-function encode(string) {
-  if (typeof string == "string" && string.length >= 128) {
-    if (NON_ASCII.test(string))
-      throw new TypeError("non-ASCII string encountered in encode()");
-    return encoder.encode(string);
-  }
-  const bytes = new Uint8Array(string.length);
-  for (let i5 = 0; i5 < string.length; i5++) {
-    const code = string.charCodeAt(i5);
-    if (code > 127)
-      throw new TypeError("non-ASCII string encountered in encode()");
-    bytes[i5] = code;
-  }
-  return bytes;
-}
-function encodeBase64(input, url = false) {
-  if (Uint8Array.prototype.toBase64)
-    return input.toBase64({ alphabet: url ? "base64url" : "base64", omitPadding: url });
-  const CHUNK_SIZE = 32768, arr = [];
-  for (let i5 = 0; i5 < input.length; i5 += CHUNK_SIZE)
-    arr.push(String.fromCharCode.apply(null, input.subarray(i5, i5 + CHUNK_SIZE)));
-  const encoded = btoa(arr.join(""));
-  return url ? encoded.replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_") : encoded;
-}
-function decodeBase64(encoded, url = false) {
-  if (Uint8Array.fromBase64)
-    return Uint8Array.fromBase64(encoded, { alphabet: url ? "base64url" : "base64" });
-  if (url) {
-    if (encoded.includes("+") || encoded.includes("/"))
-      throw new TypeError("Invalid base64url");
-    encoded = encoded.replace(/-/g, "+").replace(/_/g, "/");
-  }
-  const binary = atob(encoded), bytes = new Uint8Array(binary.length);
-  for (let i5 = 0; i5 < binary.length; i5++)
-    bytes[i5] = binary.charCodeAt(i5);
-  return bytes;
-}
-
-// node_modules/jose/dist/webapi/util/errors.js
-var JOSEError = class extends Error {
-  static code = "ERR_JOSE_GENERIC";
-  code = "ERR_JOSE_GENERIC";
-  constructor(message2, options) {
-    super(message2, options), this.name = this.constructor.name, Error.captureStackTrace?.(this, this.constructor);
-  }
-};
-var JWTClaimValidationFailed = class extends JOSEError {
-  static code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
-  code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
-  claim;
-  reason;
-  payload;
-  constructor(message2, payload, claim = "unspecified", reason = "unspecified") {
-    super(message2, { cause: { claim, reason, payload } }), this.claim = claim, this.reason = reason, this.payload = payload;
-  }
-};
-var JWTExpired = class extends JOSEError {
-  static code = "ERR_JWT_EXPIRED";
-  code = "ERR_JWT_EXPIRED";
-  claim;
-  reason;
-  payload;
-  constructor(message2, payload, claim = "unspecified", reason = "unspecified") {
-    super(message2, { cause: { claim, reason, payload } }), this.claim = claim, this.reason = reason, this.payload = payload;
-  }
-};
-var JOSEAlgNotAllowed = class extends JOSEError {
-  static code = "ERR_JOSE_ALG_NOT_ALLOWED";
-  code = "ERR_JOSE_ALG_NOT_ALLOWED";
-};
-var JOSENotSupported = class extends JOSEError {
-  static code = "ERR_JOSE_NOT_SUPPORTED";
-  code = "ERR_JOSE_NOT_SUPPORTED";
-};
-var JWSInvalid = class extends JOSEError {
-  static code = "ERR_JWS_INVALID";
-  code = "ERR_JWS_INVALID";
-};
-var JWTInvalid = class extends JOSEError {
-  static code = "ERR_JWT_INVALID";
-  code = "ERR_JWT_INVALID";
-};
-var JWSSignatureVerificationFailed = class extends JOSEError {
-  static code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
-  code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
-  constructor(message2 = "signature verification failed", options) {
-    super(message2, options);
-  }
-};
-
-// node_modules/jose/dist/webapi/util/base64url.js
-var invalid = "The input to be decoded is not correctly encoded.";
-function decode(input) {
-  try {
-    return decodeBase64(typeof input == "string" ? input : decoder.decode(input), true);
-  } catch (cause) {
-    throw new TypeError(invalid, { cause });
-  }
-}
-function encode2(input) {
-  return encodeBase64(typeof input == "string" ? encoder.encode(input) : input, true);
-}
-
-// node_modules/jose/dist/webapi/lib/validate.js
-function isObject2(input) {
-  if (typeof input != "object" || input === null || Object.prototype.toString.call(input) !== "[object Object]")
-    return false;
-  const prototype = Object.getPrototypeOf(input);
-  return prototype === null || Object.getPrototypeOf(prototype) === null;
-}
-function isDisjoint(...headers) {
-  const parameters = /* @__PURE__ */ new Set();
-  for (const header of headers)
-    if (header)
-      for (const parameter of Object.keys(header)) {
-        if (parameters.has(parameter))
-          return false;
-        parameters.add(parameter);
-      }
-  return true;
-}
-function assertNotSet(value, name) {
-  if (value !== void 0)
-    throw new TypeError(`${name} can only be called once`);
-}
-function decodeBase64url(value, label, ErrorClass) {
-  try {
-    return decode(value);
-  } catch {
-    throw new ErrorClass(`Failed to base64url decode the ${label}`);
-  }
-}
-function encodeBase64url(value, label, ErrorClass) {
-  try {
-    return encode(value);
-  } catch {
-    throw new ErrorClass(`The ${label} is not a valid base64url string`);
-  }
-}
-function parseJoseHeader(b64, ErrorClass, message2) {
-  let parsed;
-  try {
-    parsed = JSON.parse(strictDecoder.decode(decode(b64)));
-  } catch {
-    throw new ErrorClass(message2);
-  }
-  if (!isObject2(parsed))
-    throw new ErrorClass(message2);
-  return parsed;
-}
-var JWS_RECOGNIZED = { __proto__: null, b64: true };
-function validateAlgorithms(option, algorithms) {
-  if (algorithms !== void 0 && (!Array.isArray(algorithms) || algorithms.some((s2) => typeof s2 != "string")))
-    throw new TypeError(`"${option}" option must be an array of strings`);
-  return algorithms === void 0 ? void 0 : new Set(algorithms);
-}
-function validateCritDuplicates(Err, protectedHeader) {
-  const { crit } = protectedHeader ?? {};
-  if (Array.isArray(crit) && new Set(crit).size !== crit.length)
-    throw new Err('"crit" (Critical) Header Parameter MUST NOT contain duplicate values');
-}
-function validateCrit(Err, recognizedDefault, recognizedOption, protectedHeader, joseHeader) {
-  if (joseHeader.crit !== void 0 && protectedHeader?.crit === void 0)
-    throw new Err('"crit" (Critical) Header Parameter MUST be integrity protected');
-  if (!protectedHeader || protectedHeader.crit === void 0)
-    return [];
-  if (!Array.isArray(protectedHeader.crit) || protectedHeader.crit.length === 0 || protectedHeader.crit.some((input) => typeof input != "string" || input.length === 0))
-    throw new Err('"crit" (Critical) Header Parameter MUST be an array of non-empty strings when present');
-  const recognized = recognizedOption === void 0 ? recognizedDefault : { __proto__: null, ...recognizedOption, ...recognizedDefault };
-  for (const parameter of protectedHeader.crit) {
-    if (!(parameter in recognized))
-      throw new JOSENotSupported(`Extension Header Parameter "${parameter}" is not recognized`);
-    if (!Object.hasOwn(joseHeader, parameter) || joseHeader[parameter] === void 0)
-      throw new Err(`Extension Header Parameter "${parameter}" is missing`);
-    if (recognized[parameter] && (!Object.hasOwn(protectedHeader, parameter) || protectedHeader[parameter] === void 0))
-      throw new Err(`Extension Header Parameter "${parameter}" MUST be integrity protected`);
-  }
-  return protectedHeader.crit;
-}
-function validateB64(protectedHeader, extensions) {
-  if (extensions.includes("b64")) {
-    const b64 = protectedHeader.b64;
-    if (typeof b64 != "boolean")
-      throw new JWSInvalid('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
-    return b64;
-  }
-  return true;
-}
-function serializeJoseHeader(Err, header) {
-  let serialized, parsed;
-  try {
-    serialized = JSON.stringify(header), parsed = JSON.parse(serialized);
-  } catch (cause) {
-    throw new Err("JOSE Header is not valid JSON", { cause });
-  }
-  if (!isObject2(parsed))
-    throw new Err("JOSE Header is not a JSON object");
-  return [parsed, serialized];
-}
-
-// node_modules/jose/dist/webapi/lib/key.js
-var tag = (key2) => key2[Symbol.toStringTag];
-var jwkMatchesOp = (entry, key2, usage) => {
-  const { alg } = entry;
-  if (key2.use !== void 0) {
-    const expected = usage === "sign" || usage === "verify" ? "sig" : "enc";
-    if (key2.use !== expected)
-      throw new TypeError(`Invalid key for this operation, its "use" must be "${expected}" when present`);
-  }
-  if (key2.alg !== void 0 && key2.alg !== alg)
-    throw new TypeError(`Invalid key for this operation, its "alg" must be "${alg}" when present`);
-  if (Array.isArray(key2.key_ops)) {
-    const expectedKeyOp = usage === "encrypt" || usage === "decrypt" ? entry.ops?.[usage === "encrypt" ? 0 : 1] : usage;
-    if (expectedKeyOp && !key2.key_ops.includes(expectedKeyOp))
-      throw new TypeError(`Invalid key for this operation, its "key_ops" must include "${expectedKeyOp}" when present`);
-  }
-};
-async function prepareKey(entry, key2, usage) {
-  const { alg, secret: secret2 } = entry, privateKey = usage === "decrypt" || usage === "sign";
-  if (secret2 && key2 instanceof Uint8Array)
-    return key2;
-  let normalized, keyObject;
-  if (isObject2(key2)) {
-    if (normalized = normalizeJwk(key2), typeof normalized.kty != "string")
-      throw invalidKeyType(alg, key2, secret2);
-    if (!(secret2 ? normalized.kty === "oct" && typeof normalized.k == "string" : normalized.kty !== "oct" && (privateKey ? normalized.kty === "AKP" && typeof normalized.priv == "string" || typeof normalized.d == "string" : normalized.d === void 0 && normalized.priv === void 0)))
-      throw new TypeError(secret2 ? 'JSON Web Key for symmetric algorithms must have JWK "kty" (Key Type) equal to "oct" and the JWK "k" (Key Value) present' : `JSON Web Key for this operation must be a ${privateKey ? "private" : "public"} JWK`);
-    if (jwkMatchesOp(entry, normalized, usage), normalized.kty === "oct")
-      return decode(normalized.k);
-    if (!Object.isFrozen(key2)) {
-      const { key_ops } = key2;
-      Array.isArray(key_ops) && Object.freeze(key_ops), Object.freeze(key2);
-    }
-  } else {
-    if (!isKeyLike(key2))
-      throw invalidKeyType(alg, key2, secret2);
-    const expectedType = secret2 ? "secret" : privateKey ? "private" : "public";
-    if (key2.type !== expectedType && (secret2 || ["secret", "public", "private"].includes(key2.type)))
-      throw new TypeError(`${tag(key2)} instances must be of type "${expectedType}" for the ${alg} algorithm`);
-    if (isCryptoKey(key2))
-      return key2;
-    if (keyObject = key2, keyObject.type === "secret")
-      return keyObject.export();
-  }
-  cache ||= /* @__PURE__ */ new WeakMap();
-  const cacheKey = key2;
-  let cached = cache.get(cacheKey);
-  if (cached?.[alg])
-    return cached[alg];
-  if (cached || cache.set(cacheKey, cached = {}), keyObject && typeof keyObject.toCryptoKey == "function") {
-    const isPublic = keyObject.type === "public", crv = nist[keyObject.asymmetricKeyDetails?.namedCurve], params = entry.resolve?.({ crv, asymmetricKeyType: keyObject.asymmetricKeyType }) ?? entry.subtle;
-    return cached[alg] = keyObject.toCryptoKey(params, isPublic, entry.usages[isPublic ? 0 : 1]);
-  }
-  return normalized ??= keyObject.export({ format: "jwk" }), normalized.alg = alg, cached[alg] = await jwkToKey(entry, normalized);
-}
-var cache;
-var nist = {
-  __proto__: null,
-  prime256v1: "P-256",
-  secp384r1: "P-384",
-  secp521r1: "P-521"
-};
-var isCryptoKey = (key2) => {
-  if (key2?.[Symbol.toStringTag] === "CryptoKey")
-    return true;
-  try {
-    return key2 instanceof CryptoKey;
-  } catch {
-    return false;
-  }
-};
-var isKeyObject = (key2) => key2?.[Symbol.toStringTag] === "KeyObject";
-var isKeyLike = (key2) => isCryptoKey(key2) || isKeyObject(key2);
-function message(msg, actual, ...types2) {
-  if (types2.length > 2) {
-    const last = types2.pop();
-    msg += `one of type ${types2.join(", ")}, or ${last}.`;
-  } else types2.length === 2 ? msg += `one of type ${types2[0]} or ${types2[1]}.` : msg += `of type ${types2[0]}.`;
-  return actual == null ? msg += ` Received ${actual}` : typeof actual == "function" && actual.name ? msg += ` Received function ${actual.name}` : typeof actual == "object" && actual != null && actual.constructor?.name && (msg += ` Received an instance of ${actual.constructor.name}`), msg;
-}
-function invalidKeyType(alg, actual, secret2) {
-  const types2 = ["CryptoKey", "KeyObject", "JSON Web Key"];
-  return secret2 && types2.push("Uint8Array"), new TypeError(message(`Key for the ${alg} algorithm must be `, actual, ...types2));
-}
-var unusable = (name, prop = "algorithm.name") => new TypeError(`CryptoKey does not support this operation, its ${prop} must be ${name}`);
-function checkUsage(key2, usage) {
-  if (usage && !key2.usages.includes(usage))
-    throw new TypeError(`CryptoKey does not support this operation, its usages must include ${usage}.`);
-}
-function checkModulusLength(alg, key2) {
-  const { modulusLength } = key2.algorithm;
-  if (typeof modulusLength != "number" || modulusLength < 2048)
-    throw new TypeError(`${alg} requires key modulusLength to be 2048 bits or larger`);
-}
-function checkCryptoKey(key2, expected, usage) {
-  const algorithm = key2.algorithm;
-  if (algorithm.name !== expected.name)
-    throw unusable(expected.name);
-  if (expected.hash && algorithm.hash?.name !== expected.hash)
-    throw unusable(expected.hash, "algorithm.hash");
-  if (expected.namedCurve && algorithm.namedCurve !== expected.namedCurve)
-    throw unusable(expected.namedCurve, "algorithm.namedCurve");
-  if (expected.length !== void 0 && algorithm.length !== expected.length)
-    throw unusable(expected.length, "algorithm.length");
-  checkUsage(key2, usage);
-}
-function snapshotJwk(jwk) {
-  return { __proto__: null, ...jwk };
-}
-function normalizeJwk(jwk) {
-  const normalized = snapshotJwk(jwk);
-  if (normalized.ext !== void 0 && typeof normalized.ext != "boolean")
-    throw new TypeError('"ext" (Extractable) Parameter must be a boolean');
-  if (normalized.key_ops !== void 0) {
-    const value = normalized.key_ops, keyOps = Array.isArray(value) ? [...value] : void 0;
-    if (!keyOps || keyOps.some((operation2) => typeof operation2 != "string") || new Set(keyOps).size !== keyOps.length)
-      throw new TypeError('"key_ops" (Key Operations) Parameter must be an array of unique strings');
-    normalized.key_ops = keyOps;
-  }
-  return normalized;
-}
-async function jwkToKey(entry, jwk, extractable) {
-  if (!entry.kty.includes(jwk.kty))
-    throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
-  const algorithm = entry.resolve?.({ kty: jwk.kty, crv: jwk.crv }) ?? entry.subtle, isPrivate = !!(jwk.d || jwk.priv), keyData = { ...jwk, ext: extractable ?? jwk.ext };
-  return keyData.kty !== "AKP" && delete keyData.alg, delete keyData.use, crypto.subtle.importKey("jwk", keyData, algorithm, keyData.ext ?? !isPrivate, jwk.key_ops ?? entry.usages[isPrivate ? 1 : 0]);
-}
-async function rawKey(key2, expected, usage, extractable = false) {
-  return key2 instanceof Uint8Array && (key2 = await crypto.subtle.importKey("raw", key2, expected, extractable, [usage])), checkCryptoKey(key2, expected, usage), key2;
-}
-
-// node_modules/jose/dist/webapi/lib/key_descriptor.js
-function table(entries) {
-  const out = { __proto__: null };
-  for (const alg in entries)
-    out[alg] = { ...entries[alg], alg };
-  return out;
-}
-
-// node_modules/jose/dist/webapi/lib/jws_algorithms.js
-var sig = [["verify"], ["sign"]];
-function hmac2(bits) {
-  const subtle3 = { name: "HMAC", hash: `SHA-${bits}` };
-  return { kty: ["oct"], secret: true, subtle: subtle3, signing: subtle3, usages: sig };
-}
-function rsa(bits, saltLength) {
-  const subtle3 = { name: saltLength ? "RSA-PSS" : "RSASSA-PKCS1-v1_5", hash: `SHA-${bits}` };
-  return {
-    kty: ["RSA"],
-    subtle: subtle3,
-    signing: saltLength ? { ...subtle3, saltLength } : subtle3,
-    usages: sig,
-    minRsaBits: 2048
-  };
-}
-function ecdsa(crv, bits) {
-  return {
-    kty: ["EC"],
-    crv,
-    subtle: { name: "ECDSA", namedCurve: crv },
-    signing: { name: "ECDSA", hash: `SHA-${bits}` },
-    usages: sig
-  };
-}
-function eddsa() {
-  const subtle3 = { name: "Ed25519" };
-  return {
-    kty: ["OKP"],
-    crv: "Ed25519",
-    subtle: subtle3,
-    signing: subtle3,
-    usages: sig
-  };
-}
-function mldsa(bits) {
-  const subtle3 = { name: `ML-DSA-${bits}` };
-  return {
-    kty: ["AKP"],
-    subtle: subtle3,
-    signing: subtle3,
-    usages: sig
-  };
-}
-var JWS = table({
-  HS256: hmac2(256),
-  HS384: hmac2(384),
-  HS512: hmac2(512),
-  RS256: rsa(256),
-  RS384: rsa(384),
-  RS512: rsa(512),
-  PS256: rsa(256, 32),
-  PS384: rsa(384, 48),
-  PS512: rsa(512, 64),
-  ES256: ecdsa("P-256", 256),
-  ES384: ecdsa("P-384", 384),
-  ES512: ecdsa("P-521", 512),
-  EdDSA: eddsa(),
-  Ed25519: eddsa(),
-  "ML-DSA-44": mldsa(44),
-  "ML-DSA-65": mldsa(65),
-  "ML-DSA-87": mldsa(87)
-});
-function jwsAlgorithm(alg) {
-  const entry = typeof alg == "string" ? JWS[alg] : void 0;
-  if (!entry)
-    throw new JOSENotSupported(`alg ${alg} is not supported either by JOSE or your javascript runtime`);
-  return entry;
-}
-
-// node_modules/jose/dist/webapi/lib/jws_verify.js
-function prepareVerify(options) {
-  return [options && validateAlgorithms("algorithms", options.algorithms), options?.crit];
-}
-function parseProtectedHeader(encodedProtected) {
-  return encodedProtected === void 0 ? {} : parseJoseHeader(encodedProtected, JWSInvalid, "JWS Protected Header is invalid");
-}
-function encodeCompactUnencodedPayload(payload) {
-  try {
-    return encode(payload);
-  } catch {
-    throw new JWSInvalid("JWS Compact Serialization payload must use only ASCII characters");
-  }
-}
-async function verifySignature(jws, shared, key2, encodeUnencodedPayload, parsedProtected) {
-  const { protected: encodedProtected, header, payload: inputPayload } = jws, parsedProt = parsedProtected ?? parseProtectedHeader(encodedProtected);
-  if (!isDisjoint(parsedProt, header))
-    throw new JWSInvalid("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
-  const joseHeader = { ...parsedProt, ...header }, b64 = validateB64(parsedProt, validateCrit(JWSInvalid, JWS_RECOGNIZED, shared[1], parsedProt, joseHeader)), { alg } = joseHeader;
-  if (typeof alg != "string" || !alg)
-    throw new JWSInvalid('JWS "alg" (Algorithm) Header Parameter missing or invalid');
-  if (shared[0] && !shared[0].has(alg))
-    throw new JOSEAlgNotAllowed('"alg" (Algorithm) Header Parameter value not allowed');
-  if (b64) {
-    if (typeof inputPayload != "string")
-      throw new JWSInvalid("JWS Payload must be a string");
-  } else if (typeof inputPayload != "string" && !(inputPayload instanceof Uint8Array))
-    throw new JWSInvalid("JWS Payload must be a string or an Uint8Array instance");
-  const signingPayload = b64 || typeof inputPayload != "string" ? inputPayload : encodeUnencodedPayload(inputPayload);
-  let resolvedKey = false;
-  typeof key2 == "function" && (key2 = await key2(parsedProt, jws), resolvedKey = true);
-  const entry = jwsAlgorithm(alg), data = concat(encodedProtected !== void 0 ? encode(encodedProtected) : new Uint8Array(), encode("."), typeof signingPayload == "string" ? shared[2] ??= encodeBase64url(signingPayload, "payload", JWSInvalid) : signingPayload), signature = decodeBase64url(jws.signature, "signature", JWSInvalid), k5 = await prepareKey(entry, key2, "verify"), cryptoKey = await rawKey(k5, entry.subtle, "verify");
-  entry.minRsaBits && checkModulusLength(entry.alg, cryptoKey);
-  let verified = false;
-  try {
-    verified = await crypto.subtle.verify(entry.signing, cryptoKey, signature, data);
-  } catch {
-  }
-  if (!verified)
-    throw new JWSSignatureVerificationFailed();
-  const result = { payload: typeof signingPayload == "string" ? decodeBase64url(signingPayload, "payload", JWSInvalid) : signingPayload };
-  return encodedProtected !== void 0 && (result.protectedHeader = parsedProt), header !== void 0 && (result.unprotectedHeader = header), resolvedKey ? [{ ...result, key: k5 }, b64] : [result, b64];
-}
-async function verifyCompact(jws, shared, key2) {
-  if (jws instanceof Uint8Array && (jws = decoder.decode(jws)), typeof jws != "string")
-    throw new JWSInvalid("Compact JWS must be a string or Uint8Array");
-  const { 0: protectedHeader, 1: payload, 2: signature, length } = jws.split(".");
-  if (length !== 3)
-    throw new JWSInvalid("Invalid Compact JWS");
-  return verifySignature({ payload, protected: protectedHeader, signature }, shared, key2, encodeCompactUnencodedPayload);
-}
-
-// node_modules/jose/dist/webapi/lib/jwt_claims_set.js
-var epoch = (date2) => Math.floor(date2.getTime() / 1e3);
-var multipliers = {
-  s: 1,
-  m: 60,
-  h: 3600,
-  d: 86400,
-  w: 604800,
-  y: 31557600
-};
-var REGEX = /^(\+|\-)? ?(\d+|\d+\.\d+) ?(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)(?: (ago|from now))?$/i;
-var checkFailed = "check_failed";
-function invalidDuration() {
-  throw new TypeError("Invalid time period format");
-}
-function secs(str) {
-  typeof str != "string" && invalidDuration();
-  const matched = REGEX.exec(str);
-  (!matched || matched[4] && matched[1]) && invalidDuration();
-  const value = parseFloat(matched[2]), numericDate2 = Math.round(value * multipliers[matched[3][0].toLowerCase()]);
-  return Number.isFinite(numericDate2) || invalidDuration(), matched[1] === "-" || matched[4] === "ago" ? -numericDate2 : numericDate2;
-}
-function validateInput(label, input) {
-  if (!Number.isFinite(input))
-    throw new TypeError(`Invalid ${label} input`);
-  return input;
-}
-function validateStringClaim(claim, value) {
-  if (typeof value != "string")
-    throw new TypeError(`"${claim}" claim must be a string`);
-}
-function validateAudienceClaim(value) {
-  if (typeof value != "string" && (!Array.isArray(value) || Array.from(value).some((member2) => typeof member2 != "string")))
-    throw new TypeError('"aud" claim must be a string or an array of strings');
-}
-function numericDate(value, label) {
-  return typeof value == "number" ? validateInput(label, value) : value instanceof Date ? validateInput(label, epoch(value)) : epoch(/* @__PURE__ */ new Date()) + secs(value);
-}
-var normalizeTyp = (value) => {
-  const normalized = value.toLowerCase();
-  return value.includes("/") ? normalized : `application/${normalized}`;
-};
-var checkAudiencePresence = (audPayload, audOption) => typeof audPayload == "string" ? audOption.includes(audPayload) : Array.isArray(audPayload) ? audOption.some((aud) => audPayload.includes(aud)) : false;
-function validateNumericDate(payload, claim, required = false) {
-  const value = payload[claim];
-  if (!(value === void 0 && !required)) {
-    if (typeof value != "number")
-      throw new JWTClaimValidationFailed(`"${claim}" claim must be a number`, payload, claim, "invalid");
-    return value;
-  }
-}
-function unexpectedClaim(payload, claim) {
-  throw new JWTClaimValidationFailed(`unexpected "${claim}" claim value`, payload, claim, checkFailed);
-}
-function validateClaimsSet(protectedHeader, encodedPayload, options = {}) {
-  let payload;
-  try {
-    payload = JSON.parse(strictDecoder.decode(encodedPayload));
-  } catch {
-  }
-  if (!isObject2(payload))
-    throw new JWTInvalid("JWT Claims Set must be a top-level JSON object");
-  const { typ } = options;
-  if (typ !== void 0 && (typeof protectedHeader.typ != "string" || normalizeTyp(protectedHeader.typ) !== normalizeTyp(typ)))
-    throw new JWTClaimValidationFailed('unexpected "typ" JWT header value', payload, "typ", checkFailed);
-  const { requiredClaims = [], issuer, subject, audience, maxTokenAge } = options, presenceCheck = [...requiredClaims];
-  maxTokenAge !== void 0 && presenceCheck.push("iat"), audience !== void 0 && presenceCheck.push("aud"), subject !== void 0 && presenceCheck.push("sub"), issuer !== void 0 && presenceCheck.push("iss");
-  for (const claim of new Set(presenceCheck.reverse()))
-    if (!Object.hasOwn(payload, claim))
-      throw new JWTClaimValidationFailed(`missing required "${claim}" claim`, payload, claim, "missing");
-  issuer !== void 0 && !(Array.isArray(issuer) ? issuer : [issuer]).includes(payload.iss) && unexpectedClaim(payload, "iss"), subject !== void 0 && payload.sub !== subject && unexpectedClaim(payload, "sub"), audience !== void 0 && !checkAudiencePresence(payload.aud, typeof audience == "string" ? [audience] : audience) && unexpectedClaim(payload, "aud");
-  const { clockTolerance } = options;
-  let tolerance = 0;
-  if (typeof clockTolerance == "string")
-    tolerance = secs(clockTolerance);
-  else if (clockTolerance !== void 0) {
-    if (typeof clockTolerance != "number")
-      throw new TypeError("Invalid clockTolerance option type");
-    tolerance = clockTolerance;
-  }
-  validateInput("clockTolerance option", tolerance);
-  const { currentDate } = options, now = validateInput("currentDate option", epoch(currentDate === void 0 ? /* @__PURE__ */ new Date() : currentDate)), iat = validateNumericDate(payload, "iat", maxTokenAge !== void 0), nbf = validateNumericDate(payload, "nbf");
-  if (nbf !== void 0 && nbf > now + tolerance)
-    throw new JWTClaimValidationFailed('"nbf" claim timestamp check failed', payload, "nbf", checkFailed);
-  const exp = validateNumericDate(payload, "exp");
-  if (exp !== void 0 && exp <= now - tolerance)
-    throw new JWTExpired('"exp" claim timestamp check failed', payload, "exp", checkFailed);
-  if (maxTokenAge !== void 0) {
-    const age = now - iat, max = validateInput("maxTokenAge option", typeof maxTokenAge == "number" ? maxTokenAge : secs(maxTokenAge));
-    if (age - tolerance > max)
-      throw new JWTExpired('"iat" claim timestamp check failed (too far in the past)', payload, "iat", checkFailed);
-    if (age < -tolerance)
-      throw new JWTClaimValidationFailed('"iat" claim timestamp check failed (it should be in the past)', payload, "iat", checkFailed);
-  }
-  return payload;
-}
-var producerPayloads;
-function producerPayload(producer) {
-  return producerPayloads.get(producer);
-}
-function jwtData(producer) {
-  const payload = producerPayload(producer);
-  for (const claim of ["iat", "nbf", "exp"]) {
-    const value = payload[claim];
-    if (typeof value == "number" && !Number.isFinite(value))
-      throw new TypeError(`"${claim}" claim must be a finite number`);
-  }
-  return encoder.encode(JSON.stringify(payload));
-}
-var JWTClaimsBuilder = class {
-  constructor(payload = {}) {
-    if (!isObject2(payload))
-      throw new TypeError("JWT Claims Set MUST be an object");
-    (producerPayloads ||= /* @__PURE__ */ new WeakMap()).set(this, structuredClone(payload));
-  }
-  setIssuer(value) {
-    return validateStringClaim("iss", value), producerPayload(this).iss = value, this;
-  }
-  setSubject(value) {
-    return validateStringClaim("sub", value), producerPayload(this).sub = value, this;
-  }
-  setAudience(value) {
-    return validateAudienceClaim(value), producerPayload(this).aud = value, this;
-  }
-  setJti(value) {
-    return validateStringClaim("jti", value), producerPayload(this).jti = value, this;
-  }
-  setNotBefore(value) {
-    return producerPayload(this).nbf = numericDate(value, "setNotBefore"), this;
-  }
-  setExpirationTime(value) {
-    return producerPayload(this).exp = numericDate(value, "setExpirationTime"), this;
-  }
-  setIssuedAt(value) {
-    const payload = producerPayload(this);
-    return value === void 0 ? payload.iat = epoch(/* @__PURE__ */ new Date()) : typeof value == "string" ? payload.iat = validateInput("setIssuedAt", epoch(/* @__PURE__ */ new Date()) + secs(value)) : payload.iat = numericDate(value, "setIssuedAt"), this;
-  }
-};
-
-// node_modules/jose/dist/webapi/jwt/verify.js
-async function jwtVerify(jwt, key2, options) {
-  const [verified, b64] = await verifyCompact(jwt, prepareVerify(options), key2);
-  if (!b64)
-    throw new JWTInvalid("JWTs MUST NOT use unencoded payload");
-  const payload = validateClaimsSet(verified.protectedHeader, verified.payload, options);
-  return { ...verified, payload };
-}
-
-// node_modules/jose/dist/webapi/lib/jws_sign.js
-async function createSignature(input, key2, rejectUnencoded) {
-  let [payload, protectedHeader, unprotectedHeader, crit] = input, protectedHeaderString = "";
-  if (protectedHeader !== void 0) {
-    const normalized = serializeJoseHeader(JWSInvalid, protectedHeader);
-    protectedHeader = normalized[0], protectedHeaderString = encode2(normalized[1]);
-  }
-  if (unprotectedHeader !== void 0 && (unprotectedHeader = serializeJoseHeader(JWSInvalid, unprotectedHeader)[0]), !protectedHeader && !unprotectedHeader)
-    throw new JWSInvalid("either setProtectedHeader or setUnprotectedHeader must be called before #sign()");
-  if (!isDisjoint(protectedHeader, unprotectedHeader))
-    throw new JWSInvalid("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
-  const joseHeader = { ...protectedHeader, ...unprotectedHeader };
-  validateCritDuplicates(JWSInvalid, protectedHeader);
-  const b64 = validateB64(protectedHeader, validateCrit(JWSInvalid, JWS_RECOGNIZED, crit, protectedHeader, joseHeader));
-  b64 || rejectUnencoded?.();
-  const { alg } = joseHeader;
-  if (typeof alg != "string" || !alg)
-    throw new JWSInvalid('JWS "alg" (Algorithm) Header Parameter missing or invalid');
-  const entry = jwsAlgorithm(alg);
-  let payloadS = "", payloadB = payload, data;
-  if (b64) {
-    const encoded = input[4];
-    encoded ? (payloadS = encoded[0] ??= encode2(payload), payloadB = encoded[1] ??= encode(payloadS)) : (payloadS = encode2(payload), data = encoder.encode(`${protectedHeaderString}.${payloadS}`));
-  }
-  data ??= concat(encode(protectedHeaderString), encode("."), payloadB);
-  const k5 = await rawKey(await prepareKey(entry, key2, "sign"), entry.subtle, "sign");
-  entry.minRsaBits && checkModulusLength(entry.alg, k5);
-  const jws = {
-    signature: encode2(new Uint8Array(await crypto.subtle.sign(entry.signing, k5, data))),
-    payload: payloadS
-  };
-  return protectedHeader && (jws.protected = protectedHeaderString), unprotectedHeader && (jws.header = unprotectedHeader), [jws, b64];
-}
-async function createCompactSignature(payload, protectedHeader, crit, key2, rejectUnencoded) {
-  const [jws] = await createSignature([payload, protectedHeader, void 0, crit], key2, rejectUnencoded);
-  return `${jws.protected}.${jws.payload}.${jws.signature}`;
-}
-
-// node_modules/jose/dist/webapi/jwt/sign.js
-var SignJWT_base = JWTClaimsBuilder;
-var SignJWT = class extends SignJWT_base {
-  #protectedHeader;
-  setProtectedHeader(protectedHeader) {
-    return assertNotSet(this.#protectedHeader, "setProtectedHeader"), this.#protectedHeader = protectedHeader, this;
-  }
-  async sign(key2, options) {
-    return createCompactSignature(jwtData(this), this.#protectedHeader, options?.crit, key2, () => {
-      throw new JWTInvalid("JWTs MUST NOT use unencoded payload");
-    });
-  }
-};
-
-// helpers/getSetServerSession.tsx
-var encoder2 = new TextEncoder();
-var secret = process.env.JWT_SECRET;
-var SessionExpirationSeconds = 60 * 60 * 24 * 7;
-var CleanupProbability = 0.1;
-var CookieName = "cp_session";
-var NotAuthenticatedError = class extends Error {
-  constructor(message2) {
-    super(message2 ?? "Not authenticated");
-    this.name = "NotAuthenticatedError";
-  }
-};
-async function getServerSessionOrThrow(request) {
-  const cookieHeader = request.headers.get("cookie") || "";
-  const cookies = cookieHeader.split(";").reduce((cookies2, cookie) => {
-    const [name, value] = cookie.trim().split("=");
-    if (name && value) {
-      cookies2[name] = decodeURIComponent(value);
-    }
-    return cookies2;
-  }, {});
-  const sessionCookie = cookies[CookieName];
-  if (!sessionCookie) {
-    throw new NotAuthenticatedError();
-  }
-  try {
-    const { payload } = await jwtVerify(sessionCookie, encoder2.encode(secret));
-    return {
-      id: payload.id,
-      createdAt: payload.createdAt,
-      lastAccessed: payload.lastAccessed,
-      passwordChangeRequired: payload.passwordChangeRequired
-    };
   } catch (error2) {
-    throw new NotAuthenticatedError();
+    const message2 = error2 instanceof Error ? error2.message : "Copy failed";
+    const status = message2.toLowerCase().includes("not authenticated") ? 401 : 400;
+    return new Response(SuperJSON.stringify({ error: message2 }), {
+      status,
+      headers: { "Content-Type": "application/json" }
+    });
   }
-}
-async function setServerSession(response, session) {
-  const token = await new SignJWT({
-    id: session.id,
-    createdAt: session.createdAt,
-    lastAccessed: session.lastAccessed,
-    passwordChangeRequired: session.passwordChangeRequired
-  }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("1d").sign(encoder2.encode(secret));
-  const cookieValue = [
-    `${CookieName}=${token}`,
-    "HttpOnly",
-    "Secure",
-    "SameSite=Lax",
-    "Path=/",
-    `Max-Age=${SessionExpirationSeconds}`
-  ].join("; ");
-  response.headers.set("Set-Cookie", cookieValue);
-}
-function clearServerSession(response) {
-  const cookieValue = [
-    `${CookieName}=`,
-    "HttpOnly",
-    "Secure",
-    "SameSite=Lax",
-    "Path=/",
-    "Max-Age=0"
-    // Expire immediately
-  ].join("; ");
-  response.headers.set("Set-Cookie", cookieValue);
 }
 
 // endpoints/auth/establish_session_POST.ts
+var establish_session_POST_exports = {};
+__export(establish_session_POST_exports, {
+  handle: () => handle2
+});
+
+// endpoints/auth/establish_session_POST.schema.ts
+var schema2 = external_exports.object({
+  tempToken: external_exports.string().min(1, "Temporary token is required")
+});
+
+// endpoints/auth/establish_session_POST.ts
 import { randomBytes } from "crypto";
-async function handle(request) {
+async function handle2(request) {
   try {
-    const json2 = SuperJSON.parse(await request.text());
-    const { tempToken } = schema.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const { tempToken } = schema2.parse(json4);
     const tempSession = await db.selectFrom("sessions").selectAll().where("id", "=", tempToken).limit(1).executeTakeFirst();
     if (!tempSession) {
       return new Response(
@@ -55513,14 +55776,122 @@ async function handle(request) {
   }
 }
 
+// endpoints/auth/forgot_password_POST.ts
+var forgot_password_POST_exports = {};
+__export(forgot_password_POST_exports, {
+  handle: () => handle3
+});
+
+// helpers/sendEmail.ts
+var DEFAULT_FROM = "ClassPresenter <hello@sommyartimagery.online>";
+async function sendEmail(args) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM || DEFAULT_FROM,
+      to: [args.to],
+      subject: args.subject,
+      html: args.html,
+      text: args.text
+    })
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Resend refused the email (${response.status}): ${detail.slice(0, 300)}`);
+  }
+}
+
+// helpers/resetCode.ts
+import { createHmac as createHmac4, randomInt, timingSafeEqual } from "crypto";
+var RESET_CODE_MINUTES = 15;
+var RESET_MAX_ATTEMPTS = 5;
+function newResetCode() {
+  return String(randomInt(0, 1e6)).padStart(6, "0");
+}
+function hashResetCode(email, code) {
+  const secret2 = process.env.JWT_SECRET || process.env.RESEND_API_KEY || "";
+  return createHmac4("sha256", secret2).update(`${email.toLowerCase()}:${code}`).digest("hex");
+}
+function codesMatch(expectedHash, email, code) {
+  const a5 = Buffer.from(expectedHash, "hex");
+  const b6 = Buffer.from(hashResetCode(email, code), "hex");
+  return a5.length === b6.length && timingSafeEqual(a5, b6);
+}
+
+// endpoints/auth/forgot_password_POST.schema.ts
+var schema3 = external_exports.object({
+  email: external_exports.string().email("Enter a valid email address")
+});
+
+// endpoints/auth/forgot_password_POST.ts
+var MAX_CODES_PER_HOUR = 3;
+function json(body, status = 200) {
+  return new Response(SuperJSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
+}
+async function handle3(request) {
+  let email;
+  try {
+    ({ email } = schema3.parse(SuperJSON.parse(await request.text())));
+  } catch {
+    return json({ message: "Enter a valid email address" }, 400);
+  }
+  email = email.trim().toLowerCase();
+  const sameReply = () => json({ ok: true });
+  try {
+    const user = await db.selectFrom("users").select(["id", "email", "displayName"]).where("email", "=", email).executeTakeFirst();
+    if (!user) return sameReply();
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1e3);
+    const recent = await db.selectFrom("passwordResets").select(db.fn.countAll().as("n")).where("userId", "=", user.id).where("createdAt", ">=", hourAgo).executeTakeFirst();
+    if (Number(recent?.n ?? 0) >= MAX_CODES_PER_HOUR) return sameReply();
+    const code = newResetCode();
+    await db.deleteFrom("passwordResets").where("userId", "=", user.id).execute();
+    await db.insertInto("passwordResets").values({
+      userId: user.id,
+      codeHash: hashResetCode(email, code),
+      expiresAt: new Date(Date.now() + RESET_CODE_MINUTES * 60 * 1e3)
+    }).execute();
+    const name = user.displayName?.split(" ")[0] || "there";
+    await sendEmail({
+      to: user.email,
+      subject: `${code} is your ClassPresenter reset code`,
+      text: `Hi ${name},
+
+Your ClassPresenter password reset code is ${code}.
+It works for ${RESET_CODE_MINUTES} minutes.
+
+If you did not ask for this, you can ignore this email. Your password has not changed.`,
+      html: `<div style="font-family:Inter,Arial,sans-serif;max-width:440px;margin:0 auto;padding:24px;color:#14121F">
+  <h2 style="margin:0 0 12px;color:#6A47DB">ClassPresenter</h2>
+  <p>Hi ${name},</p>
+  <p>Use this code to reset your password:</p>
+  <p style="font-size:32px;letter-spacing:8px;font-weight:700;background:#F3EFFE;border-radius:12px;padding:16px;text-align:center;margin:16px 0">${code}</p>
+  <p style="color:#555">It works for ${RESET_CODE_MINUTES} minutes. If you did not ask for this, ignore this email. Your password has not changed.</p>
+</div>`
+    });
+    return sameReply();
+  } catch (error2) {
+    console.error("forgot_password failed:", error2);
+    return json({ message: "We could not send the email right now. Please try again in a few minutes." }, 500);
+  }
+}
+
 // endpoints/auth/login_with_password_POST.ts
 var login_with_password_POST_exports = {};
 __export(login_with_password_POST_exports, {
-  handle: () => handle2
+  handle: () => handle4
 });
 
 // endpoints/auth/login_with_password_POST.schema.ts
-var schema2 = external_exports.object({
+var schema4 = external_exports.object({
   email: external_exports.string().email("Email is required"),
   password: external_exports.string().min(1, "Password is required")
 });
@@ -57209,10 +57580,10 @@ function safeToDate(value) {
   }
   return new Date(value);
 }
-async function handle2(request) {
+async function handle4(request) {
   try {
-    const json2 = SuperJSON.parse(await request.text());
-    const { email, password } = schema2.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const { email, password } = schema4.parse(json4);
     const normalizedEmail = email.toLowerCase();
     const now = /* @__PURE__ */ new Date();
     const windowStart = new Date(
@@ -57369,9 +57740,9 @@ async function handle2(request) {
 // endpoints/auth/logout_POST.ts
 var logout_POST_exports = {};
 __export(logout_POST_exports, {
-  handle: () => handle3
+  handle: () => handle5
 });
-async function handle3(request) {
+async function handle5(request) {
   try {
     const session = await getServerSessionOrThrow(request);
     await db.deleteFrom("sessions").where("id", "=", session.id).execute();
@@ -57419,7 +57790,7 @@ async function handle3(request) {
 // endpoints/auth/oauth_authorize_GET.ts
 var oauth_authorize_GET_exports = {};
 __export(oauth_authorize_GET_exports, {
-  handle: () => handle4
+  handle: () => handle6
 });
 import crypto4 from "crypto";
 
@@ -57720,20 +58091,20 @@ function getOAuthProvider(providerName, redirectUri) {
 }
 
 // endpoints/auth/oauth_authorize_GET.schema.ts
-var schema3 = external_exports.object({
+var schema5 = external_exports.object({
   provider: external_exports.enum(oauthProviders, {
     errorMap: () => ({ message: "Invalid OAuth provider" })
   })
 });
 
 // endpoints/auth/oauth_authorize_GET.ts
-async function handle4(request) {
+async function handle6(request) {
   try {
     const url = new URL(request.url);
     const provider = url.searchParams.get("provider");
     let validatedProvider;
     try {
-      validatedProvider = schema3.parse({ provider }).provider;
+      validatedProvider = schema5.parse({ provider }).provider;
     } catch (validationError) {
       console.error("Provider validation error:", validationError);
       return Response.json(
@@ -57810,7 +58181,7 @@ async function handle4(request) {
 // endpoints/auth/oauth_callback_GET.ts
 var oauth_callback_GET_exports = {};
 __export(oauth_callback_GET_exports, {
-  handle: () => handle5
+  handle: () => handle7
 });
 
 // helpers/oauthPopupMessage.tsx
@@ -57911,7 +58282,7 @@ async function assertStorageAvailable(userId, incomingBytes, estimatedAssetBytes
 }
 
 // endpoints/auth/oauth_callback_GET.schema.ts
-var schema4 = external_exports.object({
+var schema6 = external_exports.object({
   code: external_exports.string().optional(),
   state: external_exports.string().min(1, "State parameter is required"),
   error: external_exports.string().optional(),
@@ -57920,13 +58291,13 @@ var schema4 = external_exports.object({
 
 // endpoints/auth/oauth_callback_GET.ts
 import crypto5 from "crypto";
-async function handle5(request) {
+async function handle7(request) {
   try {
     const url = new URL(request.url);
     const queryParams = Object.fromEntries(url.searchParams.entries());
     let result;
     try {
-      result = schema4.parse(queryParams);
+      result = schema6.parse(queryParams);
     } catch (validationError) {
       if (validationError instanceof ZodError) {
         const errorMessage = {
@@ -58301,11 +58672,11 @@ async function handle5(request) {
 // endpoints/auth/register_with_password_POST.ts
 var register_with_password_POST_exports = {};
 __export(register_with_password_POST_exports, {
-  handle: () => handle6
+  handle: () => handle8
 });
 
 // endpoints/auth/register_with_password_POST.schema.ts
-var schema5 = external_exports.object({
+var schema7 = external_exports.object({
   email: external_exports.string().email("Email is required"),
   password: external_exports.string().min(8, "Password must be at least 8 characters"),
   displayName: external_exports.string().min(1, "Name is required")
@@ -58322,10 +58693,10 @@ async function generatePasswordHash(password) {
 }
 
 // endpoints/auth/register_with_password_POST.ts
-async function handle6(request) {
+async function handle8(request) {
   try {
-    const json2 = SuperJSON.parse(await request.text());
-    const { email, password, displayName } = schema5.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const { email, password, displayName } = schema7.parse(json4);
     const existingUser = await db.selectFrom("users").select("id").where("email", "=", email).limit(1).execute();
     if (existingUser.length > 0) {
       return new Response(
@@ -58397,60 +58768,72 @@ async function handle6(request) {
   }
 }
 
-// endpoints/auth/session_GET.ts
-var session_GET_exports = {};
-__export(session_GET_exports, {
-  handle: () => handle7
+// endpoints/auth/reset_password_POST.ts
+var reset_password_POST_exports = {};
+__export(reset_password_POST_exports, {
+  handle: () => handle9
 });
 
-// helpers/getServerUserSession.tsx
-async function getServerUserSession(request) {
-  const session = await getServerSessionOrThrow(request);
-  if (Math.random() < CleanupProbability) {
-    const expirationDate = new Date(
-      Date.now() - SessionExpirationSeconds * 1e3
-    );
-    try {
-      await db.deleteFrom("sessions").where("lastAccessed", "<", expirationDate).execute();
-    } catch (cleanupError) {
-      console.error("Session cleanup error:", cleanupError);
-    }
+// endpoints/auth/reset_password_POST.schema.ts
+var schema8 = external_exports.object({
+  email: external_exports.string().email("Enter a valid email address"),
+  code: external_exports.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  newPassword: external_exports.string().min(8, "Password must be at least 8 characters")
+});
+
+// endpoints/auth/reset_password_POST.ts
+function json2(body, status = 200) {
+  return new Response(SuperJSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
+}
+var BAD_CODE = "That code is not right, or it has expired. Ask for a new one.";
+async function handle9(request) {
+  let input;
+  try {
+    input = schema8.parse(SuperJSON.parse(await request.text()));
+  } catch (error2) {
+    const message2 = error2 instanceof Error ? error2.message : "Check the details and try again";
+    return json2({ message: message2 }, 400);
   }
-  const results = await db.selectFrom("sessions").innerJoin("users", "sessions.userId", "users.id").select([
-    "sessions.id as sessionId",
-    "sessions.createdAt as sessionCreatedAt",
-    "sessions.lastAccessed as sessionLastAccessed",
-    "users.id",
-    "users.email",
-    "users.displayName",
-    "users.role",
-    "users.avatarUrl"
-  ]).where("sessions.id", "=", session.id).limit(1).execute();
-  if (results.length === 0) {
-    throw new NotAuthenticatedError();
-  }
-  const result = results[0];
-  const user = {
-    id: result.id,
-    email: result.email,
-    displayName: result.displayName,
-    avatarUrl: result.avatarUrl,
-    role: result.role
-  };
-  const now = /* @__PURE__ */ new Date();
-  await db.updateTable("sessions").set({ lastAccessed: now }).where("id", "=", session.id).execute();
-  return {
-    user,
-    // make sure to update the session in cookie
-    session: {
-      ...session,
-      lastAccessed: now
+  const email = input.email.trim().toLowerCase();
+  try {
+    const user = await db.selectFrom("users").select(["id"]).where("email", "=", email).executeTakeFirst();
+    if (!user) return json2({ message: BAD_CODE }, 400);
+    const reset2 = await db.selectFrom("passwordResets").select(["id", "codeHash", "expiresAt", "attempts"]).where("userId", "=", user.id).orderBy("createdAt", "desc").executeTakeFirst();
+    if (!reset2 || new Date(reset2.expiresAt).getTime() < Date.now() || reset2.attempts >= RESET_MAX_ATTEMPTS) {
+      return json2({ message: BAD_CODE }, 400);
     }
-  };
+    if (!codesMatch(reset2.codeHash, email, input.code)) {
+      await db.updateTable("passwordResets").set({ attempts: reset2.attempts + 1 }).where("id", "=", reset2.id).execute();
+      return json2({ message: BAD_CODE }, 400);
+    }
+    const passwordHash = await generatePasswordHash(input.newPassword);
+    await db.transaction().execute(async (trx) => {
+      const existing = await trx.selectFrom("userPasswords").select("id").where("userId", "=", user.id).executeTakeFirst();
+      if (existing) {
+        await trx.updateTable("userPasswords").set({ passwordHash }).where("userId", "=", user.id).execute();
+      } else {
+        await trx.insertInto("userPasswords").values({ userId: user.id, passwordHash }).execute();
+      }
+      await trx.deleteFrom("passwordResets").where("userId", "=", user.id).execute();
+      await trx.deleteFrom("sessions").where("userId", "=", user.id).execute();
+      await trx.deleteFrom("loginAttempts").where("email", "=", email).execute();
+    });
+    return json2({ ok: true });
+  } catch (error2) {
+    console.error("reset_password failed:", error2);
+    return json2({ message: "Could not reset the password. Please try again." }, 500);
+  }
 }
 
 // endpoints/auth/session_GET.ts
-async function handle7(request) {
+var session_GET_exports = {};
+__export(session_GET_exports, {
+  handle: () => handle10
+});
+async function handle10(request) {
   try {
     const { user, session } = await getServerUserSession(request);
     const response = new Response(
@@ -58503,7 +58886,7 @@ async function handle7(request) {
 // endpoints/canva/callback_GET.ts
 var callback_GET_exports = {};
 __export(callback_GET_exports, {
-  handle: () => handle8
+  handle: () => handle11
 });
 
 // helpers/canva.ts
@@ -58703,7 +59086,7 @@ function readCookie(request, name) {
   }
   return null;
 }
-async function handle8(request) {
+async function handle11(request) {
   try {
     const url = new URL(request.url);
     if (url.searchParams.get("error")) return redirect("/dashboard?canva=denied");
@@ -58734,98 +59117,17 @@ async function handle8(request) {
 // endpoints/canva/cleanup_POST.ts
 var cleanup_POST_exports = {};
 __export(cleanup_POST_exports, {
-  handle: () => handle9
+  handle: () => handle12
 });
 
-// helpers/storage.ts
-var import_client_s3 = __toESM(require_dist_cjs16());
-var import_s3_request_presigner = __toESM(require_dist_cjs17());
-var client2 = null;
-function bucket() {
-  const name = process.env.STORAGE_BUCKET;
-  if (!name) throw new Error("STORAGE_BUCKET is not configured");
-  return name;
-}
-function s3() {
-  if (!client2) {
-    client2 = new import_client_s3.S3Client({
-      region: process.env.AWS_REGION || "auto",
-      endpoint: process.env.AWS_ENDPOINT_URL_S3,
-      forcePathStyle: true,
-      // Avoid adding checksum headers that a browser PUT would not send.
-      requestChecksumCalculation: "WHEN_REQUIRED",
-      responseChecksumValidation: "WHEN_REQUIRED",
-      credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID || "",
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || ""
-      }
-    });
-  }
-  return client2;
-}
-async function upload(args) {
-  try {
-    const command5 = new import_client_s3.PutObjectCommand({
-      Bucket: bucket(),
-      Key: args.filename,
-      ContentType: args.contentType,
-      ContentLength: args.sizeBytes
-    });
-    const presignedUrl = await (0, import_s3_request_presigner.getSignedUrl)(s3(), command5, {
-      expiresIn: 15 * 60,
-      // Pin the exact byte length and type so a client cannot upload more
-      // than the quota check approved.
-      signableHeaders: /* @__PURE__ */ new Set(["content-type", "content-length"]),
-      unhoistableHeaders: /* @__PURE__ */ new Set(["content-type", "content-length"])
-    });
-    return { ok: true, presignedUrl };
-  } catch (error2) {
-    return {
-      ok: false,
-      error: { message: error2 instanceof Error ? error2.message : "Could not sign the upload" }
-    };
-  }
-}
-async function getUrl(args) {
-  try {
-    const url = await (0, import_s3_request_presigner.getSignedUrl)(
-      s3(),
-      new import_client_s3.GetObjectCommand({ Bucket: bucket(), Key: args.filename }),
-      { expiresIn: args.expiresInSeconds ?? 3600 }
-    );
-    return { ok: true, url };
-  } catch {
-    return { ok: false };
-  }
-}
-async function remove(args) {
-  try {
-    await s3().send(new import_client_s3.DeleteObjectCommand({ Bucket: bucket(), Key: args.filename }));
-    return { ok: true };
-  } catch {
-    return { ok: false };
-  }
-}
-async function putObject(args) {
-  await s3().send(
-    new import_client_s3.PutObjectCommand({
-      Bucket: bucket(),
-      Key: args.filename,
-      Body: args.body,
-      ContentType: args.contentType,
-      ContentLength: args.body.byteLength
-    })
-  );
-}
-
 // endpoints/canva/cleanup_POST.schema.ts
-var schema6 = external_exports.object({ tempPath: external_exports.string().min(1).max(500) });
+var schema9 = external_exports.object({ tempPath: external_exports.string().min(1).max(500) });
 
 // endpoints/canva/cleanup_POST.ts
-async function handle9(request) {
+async function handle12(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const input = schema6.parse(SuperJSON.parse(await request.text()));
+    const input = schema9.parse(SuperJSON.parse(await request.text()));
     const prefix = `imports/${user.id}/`;
     if (!input.tempPath.startsWith(prefix) || input.tempPath.includes("..")) {
       return new Response(SuperJSON.stringify({ error: "Invalid path" }), {
@@ -58850,7 +59152,7 @@ async function handle9(request) {
 // endpoints/canva/connect_GET.ts
 var connect_GET_exports = {};
 __export(connect_GET_exports, {
-  handle: () => handle10
+  handle: () => handle13
 });
 import crypto7 from "crypto";
 function redirect2(location, extraHeaders = {}) {
@@ -58859,7 +59161,7 @@ function redirect2(location, extraHeaders = {}) {
     headers: { Location: location, "Cache-Control": "no-store", ...extraHeaders }
   });
 }
-async function handle10(request) {
+async function handle13(request) {
   try {
     try {
       await getServerUserSession(request);
@@ -58904,9 +59206,9 @@ async function handle10(request) {
 // endpoints/canva/disconnect_POST.ts
 var disconnect_POST_exports = {};
 __export(disconnect_POST_exports, {
-  handle: () => handle11
+  handle: () => handle14
 });
-async function handle11(request) {
+async function handle14(request) {
   try {
     const { user } = await getServerUserSession(request);
     await deleteConnection(user.id);
@@ -58926,69 +59228,69 @@ async function handle11(request) {
 // endpoints/canva/import_POST.ts
 var import_POST_exports = {};
 __export(import_POST_exports, {
-  handle: () => handle12
+  handle: () => handle15
 });
 import crypto8 from "crypto";
 
 // endpoints/canva/import_POST.schema.ts
-var schema7 = external_exports.object({ url: external_exports.string().min(1).max(2e3) });
+var schema10 = external_exports.object({ url: external_exports.string().min(1).max(2e3) });
 
 // endpoints/canva/import_POST.ts
-var json = (body, status = 200) => new Response(SuperJSON.stringify(body), {
+var json3 = (body, status = 200) => new Response(SuperJSON.stringify(body), {
   status,
   headers: { "Content-Type": "application/json" }
 });
-async function handle12(request) {
+async function handle15(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const input = schema7.parse(SuperJSON.parse(await request.text()));
+    const input = schema10.parse(SuperJSON.parse(await request.text()));
     const designId = await resolveDesignId(input.url);
     if (!designId) {
-      return json({ error: "That doesn't look like a Canva design link. Paste the link from Canva's Share menu." }, 400);
+      return json3({ error: "That doesn't look like a Canva design link. Paste the link from Canva's Share menu." }, 400);
     }
     const token = await getAccessToken(user.id);
     if (!token) {
-      return json({ error: "Your Canva account isn't connected. Connect it and try again." }, 409);
+      return json3({ error: "Your Canva account isn't connected. Connect it and try again." }, 409);
     }
     const title = await getDesignTitle(token, designId) ?? "Canva design";
     const urls = await exportDesignAsPdf(token, designId);
     if (urls.length !== 1) {
-      return json(
+      return json3(
         { error: `Canva returned ${urls.length} files for this design instead of one PDF, which isn't supported yet.` },
         400
       );
     }
     const download = await fetch(urls[0]);
-    if (!download.ok) return json({ error: "Could not download the exported PDF from Canva." }, 502);
+    if (!download.ok) return json3({ error: "Could not download the exported PDF from Canva." }, 502);
     const bytes = new Uint8Array(await download.arrayBuffer());
     await assertStorageAvailable(user.id, bytes.byteLength);
     const tempPath = `imports/${user.id}/${crypto8.randomUUID()}.pdf`;
     await putObject({ filename: tempPath, body: bytes, contentType: "application/pdf" });
     const signed = await getUrl({ visibility: "private", filename: tempPath, expiresInSeconds: 900 });
-    if (!signed.ok) return json({ error: "Could not prepare the exported PDF." }, 500);
-    return json({ tempPath, title, sizeBytes: bytes.byteLength, downloadUrl: signed.url });
+    if (!signed.ok) return json3({ error: "Could not prepare the exported PDF." }, 500);
+    return json3({ tempPath, title, sizeBytes: bytes.byteLength, downloadUrl: signed.url });
   } catch (error2) {
-    if (error2 instanceof InsufficientStorageError) return json({ error: error2.message }, 413);
+    if (error2 instanceof InsufficientStorageError) return json3({ error: error2.message }, 413);
     if (error2 instanceof CanvaApiError) {
       if (error2.status === 401 || error2.status === 403) {
-        return json({ error: `Canva refused access (${error2.message}). Reconnect Canva and make sure you can open this design.` }, 403);
+        return json3({ error: `Canva refused access (${error2.message}). Reconnect Canva and make sure you can open this design.` }, 403);
       }
-      if (error2.status === 404) return json({ error: "Canva could not find that design. Check the link and your access." }, 404);
-      if (error2.status === 429) return json({ error: "Canva is rate limiting exports. Wait a minute and try again." }, 429);
-      return json({ error: `Canva error: ${error2.message}` }, 502);
+      if (error2.status === 404) return json3({ error: "Canva could not find that design. Check the link and your access." }, 404);
+      if (error2.status === 429) return json3({ error: "Canva is rate limiting exports. Wait a minute and try again." }, 429);
+      return json3({ error: `Canva error: ${error2.message}` }, 502);
     }
     const message2 = error2 instanceof Error ? error2.message : "Canva import failed";
     const status = message2.toLowerCase().includes("not authenticated") ? 401 : 400;
-    return json({ error: message2 }, status);
+    return json3({ error: message2 }, status);
   }
 }
 
 // endpoints/canva/status_GET.ts
 var status_GET_exports = {};
 __export(status_GET_exports, {
-  handle: () => handle13
+  handle: () => handle16
 });
-async function handle13(request) {
+async function handle16(request) {
   try {
     const { user } = await getServerUserSession(request);
     const configured = canvaConfigured();
@@ -59009,12 +59311,12 @@ async function handle13(request) {
 // endpoints/presentations/audio_presign_POST.ts
 var audio_presign_POST_exports = {};
 __export(audio_presign_POST_exports, {
-  handle: () => handle14
+  handle: () => handle17
 });
 
 // endpoints/presentations/audio_presign_POST.schema.ts
 var MAX_AUDIO_BYTES = 20 * 1024 * 1024;
-var schema8 = external_exports.object({
+var schema11 = external_exports.object({
   presentationId: external_exports.string().min(1),
   // null = one track for the whole presentation, rather than a single slide.
   slideIndex: external_exports.number().int().min(0).nullable(),
@@ -59026,11 +59328,11 @@ var schema8 = external_exports.object({
 });
 
 // endpoints/presentations/audio_presign_POST.ts
-async function handle14(request) {
+async function handle17(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json2 = SuperJSON.parse(await request.text());
-    const input = schema8.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const input = schema11.parse(json4);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59077,20 +59379,20 @@ async function handle14(request) {
 // endpoints/presentations/delete_POST.ts
 var delete_POST_exports = {};
 __export(delete_POST_exports, {
-  handle: () => handle15
+  handle: () => handle18
 });
 
 // endpoints/presentations/delete_POST.schema.ts
-var schema9 = external_exports.object({
+var schema12 = external_exports.object({
   presentationId: external_exports.string().min(1)
 });
 
 // endpoints/presentations/delete_POST.ts
-async function handle15(request) {
+async function handle18(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json2 = SuperJSON.parse(await request.text());
-    const input = schema9.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const input = schema12.parse(json4);
     const presentation = await db.selectFrom("presentations").select(["id", "userId", "storagePath", "audioPath"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59143,26 +59445,27 @@ async function handle15(request) {
 // endpoints/presentations/detail_GET.ts
 var detail_GET_exports = {};
 __export(detail_GET_exports, {
-  handle: () => handle16
+  handle: () => handle19
 });
 
 // endpoints/presentations/detail_GET.schema.ts
-var schema10 = external_exports.object({
+var schema13 = external_exports.object({
   presentationId: external_exports.string().min(1)
 });
 
 // endpoints/presentations/detail_GET.ts
+var SIGNED_URL_SECONDS = 6 * 60 * 60;
 function toNum2(value) {
   if (typeof value === "number") return value;
   if (typeof value === "bigint") return Number(value);
   if (typeof value === "string") return Number(value);
   return 0;
 }
-async function handle16(request) {
+async function handle19(request) {
   try {
     const { user } = await getServerUserSession(request);
     const url = new URL(request.url);
-    const input = schema10.parse({ presentationId: url.searchParams.get("presentationId") ?? "" });
+    const input = schema13.parse({ presentationId: url.searchParams.get("presentationId") ?? "" });
     const presentation = await db.selectFrom("presentations").select([
       "id",
       "userId",
@@ -59191,7 +59494,7 @@ async function handle16(request) {
           const signed = await getUrl({
             visibility: "private",
             filename: row.thumbnailPath,
-            expiresInSeconds: 3600
+            expiresInSeconds: SIGNED_URL_SECONDS
           });
           thumbnailUrl = signed.ok ? signed.url : null;
         }
@@ -59200,7 +59503,7 @@ async function handle16(request) {
           const signed = await getUrl({
             visibility: "private",
             filename: row.audioPath,
-            expiresInSeconds: 3600
+            expiresInSeconds: SIGNED_URL_SECONDS
           });
           audioUrl = signed.ok ? signed.url : null;
         }
@@ -59220,7 +59523,7 @@ async function handle16(request) {
       const signed = await getUrl({
         visibility: "private",
         filename: presentation.audioPath,
-        expiresInSeconds: 3600
+        expiresInSeconds: SIGNED_URL_SECONDS
       });
       presentationAudioUrl = signed.ok ? signed.url : null;
     }
@@ -59255,7 +59558,7 @@ async function handle16(request) {
 // endpoints/presentations/list_GET.ts
 var list_GET_exports = {};
 __export(list_GET_exports, {
-  handle: () => handle17
+  handle: () => handle20
 });
 function toNum3(value) {
   if (typeof value === "number") return value;
@@ -59263,7 +59566,7 @@ function toNum3(value) {
   if (typeof value === "string") return Number(value);
   return 0;
 }
-async function handle17(request) {
+async function handle20(request) {
   try {
     const { user } = await getServerUserSession(request);
     const rows = await db.selectFrom("presentations").select([
@@ -59339,20 +59642,20 @@ async function handle17(request) {
 // endpoints/presentations/mark_presented_POST.ts
 var mark_presented_POST_exports = {};
 __export(mark_presented_POST_exports, {
-  handle: () => handle18
+  handle: () => handle21
 });
 
 // endpoints/presentations/mark_presented_POST.schema.ts
-var schema11 = external_exports.object({
+var schema14 = external_exports.object({
   presentationId: external_exports.string().min(1)
 });
 
 // endpoints/presentations/mark_presented_POST.ts
-async function handle18(request) {
+async function handle21(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json2 = SuperJSON.parse(await request.text());
-    const input = schema11.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const input = schema14.parse(json4);
     const now = /* @__PURE__ */ new Date();
     const result = await db.updateTable("presentations").set({ lastPresentedAt: now }).where("id", "=", input.presentationId).where("userId", "=", user.id).executeTakeFirst();
     if (Number(result.numUpdatedRows ?? 0) === 0) {
@@ -59378,18 +59681,18 @@ async function handle18(request) {
 // endpoints/presentations/original_url_GET.ts
 var original_url_GET_exports = {};
 __export(original_url_GET_exports, {
-  handle: () => handle19
+  handle: () => handle22
 });
 
 // endpoints/presentations/original_url_GET.schema.ts
-var schema12 = external_exports.object({ presentationId: external_exports.string().min(1) });
+var schema15 = external_exports.object({ presentationId: external_exports.string().min(1) });
 
 // endpoints/presentations/original_url_GET.ts
-async function handle19(request) {
+async function handle22(request) {
   try {
     const { user } = await getServerUserSession(request);
     const url = new URL(request.url);
-    const input = schema12.parse({ presentationId: url.searchParams.get("presentationId") ?? "" });
+    const input = schema15.parse({ presentationId: url.searchParams.get("presentationId") ?? "" });
     const p3 = await db.selectFrom("presentations").select(["userId", "sourceType", "storagePath", "originalFileName", "slideCount"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!p3 || p3.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59431,20 +59734,20 @@ async function handle19(request) {
 // endpoints/presentations/rebuild_complete_POST.ts
 var rebuild_complete_POST_exports = {};
 __export(rebuild_complete_POST_exports, {
-  handle: () => handle20
+  handle: () => handle23
 });
 
 // endpoints/presentations/rebuild_complete_POST.schema.ts
-var schema13 = external_exports.object({
+var schema16 = external_exports.object({
   presentationId: external_exports.string().min(1),
   slides: external_exports.array(external_exports.object({ slideIndex: external_exports.number().int().min(0), thumbnailSizeBytes: external_exports.number().int().positive() })).min(1).max(500)
 });
 
 // endpoints/presentations/rebuild_complete_POST.ts
-async function handle20(request) {
+async function handle23(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const input = schema13.parse(SuperJSON.parse(await request.text()));
+    const input = schema16.parse(SuperJSON.parse(await request.text()));
     const p3 = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!p3 || p3.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59475,11 +59778,11 @@ async function handle20(request) {
 // endpoints/presentations/set_presentation_audio_POST.ts
 var set_presentation_audio_POST_exports = {};
 __export(set_presentation_audio_POST_exports, {
-  handle: () => handle21
+  handle: () => handle24
 });
 
 // endpoints/presentations/set_presentation_audio_POST.schema.ts
-var schema14 = external_exports.object({
+var schema17 = external_exports.object({
   presentationId: external_exports.string().min(1),
   // null clears the presentation-wide music.
   audioPath: external_exports.string().min(1).nullable(),
@@ -59488,11 +59791,11 @@ var schema14 = external_exports.object({
 });
 
 // endpoints/presentations/set_presentation_audio_POST.ts
-async function handle21(request) {
+async function handle24(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json2 = SuperJSON.parse(await request.text());
-    const input = schema14.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const input = schema17.parse(json4);
     const presentation = await db.selectFrom("presentations").select(["id", "userId", "audioPath"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59530,11 +59833,11 @@ async function handle21(request) {
 // endpoints/presentations/set_slide_audio_POST.ts
 var set_slide_audio_POST_exports = {};
 __export(set_slide_audio_POST_exports, {
-  handle: () => handle22
+  handle: () => handle25
 });
 
 // endpoints/presentations/set_slide_audio_POST.schema.ts
-var schema15 = external_exports.object({
+var schema18 = external_exports.object({
   presentationId: external_exports.string().min(1),
   slideIndex: external_exports.number().int().min(0),
   // null clears the slide's music.
@@ -59544,11 +59847,11 @@ var schema15 = external_exports.object({
 });
 
 // endpoints/presentations/set_slide_audio_POST.ts
-async function handle22(request) {
+async function handle25(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json2 = SuperJSON.parse(await request.text());
-    const input = schema15.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const input = schema18.parse(json4);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59593,11 +59896,11 @@ async function handle22(request) {
 // endpoints/presentations/thumbnails_presign_POST.ts
 var thumbnails_presign_POST_exports = {};
 __export(thumbnails_presign_POST_exports, {
-  handle: () => handle23
+  handle: () => handle26
 });
 
 // endpoints/presentations/thumbnails_presign_POST.schema.ts
-var schema16 = external_exports.object({
+var schema19 = external_exports.object({
   presentationId: external_exports.string().min(1),
   slides: external_exports.array(
     external_exports.object({
@@ -59613,11 +59916,11 @@ var schema16 = external_exports.object({
 });
 
 // endpoints/presentations/thumbnails_presign_POST.ts
-async function handle23(request) {
+async function handle26(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json2 = SuperJSON.parse(await request.text());
-    const input = schema16.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const input = schema19.parse(json4);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59685,13 +59988,13 @@ async function handle23(request) {
 // endpoints/presentations/update_timers_POST.ts
 var update_timers_POST_exports = {};
 __export(update_timers_POST_exports, {
-  handle: () => handle24
+  handle: () => handle27
 });
 
 // endpoints/presentations/update_timers_POST.schema.ts
 var GLOBAL_TIMER_MODES = ["elapsed", "countdown", "off"];
 var MAX_GLOBAL_COUNTDOWN_SECONDS = 24 * 60 * 60;
-var schema17 = external_exports.object({
+var schema20 = external_exports.object({
   presentationId: external_exports.string().min(1),
   autoAdvance: external_exports.boolean().optional(),
   // "elapsed" counts up from zero; "countdown" counts down from a set time; "off" hides the
@@ -59711,11 +60014,11 @@ var schema17 = external_exports.object({
 });
 
 // endpoints/presentations/update_timers_POST.ts
-async function handle24(request) {
+async function handle27(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json2 = SuperJSON.parse(await request.text());
-    const input = schema17.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const input = schema20.parse(json4);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59765,11 +60068,11 @@ async function handle24(request) {
 // endpoints/presentations/upload_complete_POST.ts
 var upload_complete_POST_exports = {};
 __export(upload_complete_POST_exports, {
-  handle: () => handle25
+  handle: () => handle28
 });
 
 // endpoints/presentations/upload_complete_POST.schema.ts
-var schema18 = external_exports.object({
+var schema21 = external_exports.object({
   presentationId: external_exports.string().min(1),
   fileSizeBytes: external_exports.number().int().nonnegative(),
   slides: external_exports.array(
@@ -59782,11 +60085,11 @@ var schema18 = external_exports.object({
 });
 
 // endpoints/presentations/upload_complete_POST.ts
-async function handle25(request) {
+async function handle28(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json2 = SuperJSON.parse(await request.text());
-    const input = schema18.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const input = schema21.parse(json4);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59834,12 +60137,12 @@ async function handle25(request) {
 // endpoints/presentations/upload_init_POST.ts
 var upload_init_POST_exports = {};
 __export(upload_init_POST_exports, {
-  handle: () => handle26
+  handle: () => handle29
 });
 
 // endpoints/presentations/upload_init_POST.schema.ts
 var uploadSourceTypes = ["pptx", "pdf"];
-var schema19 = external_exports.object({
+var schema22 = external_exports.object({
   title: external_exports.string().min(1).max(300),
   originalFileName: external_exports.string().min(1).max(300),
   sourceType: external_exports.enum(uploadSourceTypes),
@@ -59849,11 +60152,11 @@ var schema19 = external_exports.object({
 
 // endpoints/presentations/upload_init_POST.ts
 var ESTIMATED_THUMBNAIL_BYTES_PER_FILE = 2 * 1024 * 1024;
-async function handle26(request) {
+async function handle29(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json2 = SuperJSON.parse(await request.text());
-    const input = schema19.parse(json2);
+    const json4 = SuperJSON.parse(await request.text());
+    const input = schema22.parse(json4);
     await assertStorageAvailable(
       user.id,
       input.fileSizeBytes,
@@ -59911,9 +60214,9 @@ async function handle26(request) {
 // endpoints/storage/usage_GET.ts
 var usage_GET_exports = {};
 __export(usage_GET_exports, {
-  handle: () => handle27
+  handle: () => handle30
 });
-async function handle27(request) {
+async function handle30(request) {
   try {
     const { user } = await getServerUserSession(request);
     const usage = await reconcileUserStorage(user.id);
@@ -59932,12 +60235,15 @@ async function handle27(request) {
 
 // server/_routes.ts
 var routes = {
+  "POST /admin/storage_copy": storage_copy_POST_exports,
   "POST /auth/establish_session": establish_session_POST_exports,
+  "POST /auth/forgot_password": forgot_password_POST_exports,
   "POST /auth/login_with_password": login_with_password_POST_exports,
   "POST /auth/logout": logout_POST_exports,
   "GET /auth/oauth_authorize": oauth_authorize_GET_exports,
   "GET /auth/oauth_callback": oauth_callback_GET_exports,
   "POST /auth/register_with_password": register_with_password_POST_exports,
+  "POST /auth/reset_password": reset_password_POST_exports,
   "GET /auth/session": session_GET_exports,
   "GET /canva/callback": callback_GET_exports,
   "POST /canva/cleanup": cleanup_POST_exports,

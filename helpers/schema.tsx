@@ -54,6 +54,15 @@ export interface OauthStates {
   state: string;
 }
 
+export interface PasswordResets {
+  attempts: Generated<number>;
+  codeHash: string;
+  createdAt: Generated<Timestamp>;
+  expiresAt: Timestamp;
+  id: Generated<number>;
+  userId: number;
+}
+
 export interface Presentations {
   audioName: string | null;
   audioPath: string | null;
@@ -127,6 +136,7 @@ export interface DB {
   loginAttempts: LoginAttempts;
   oauthAccounts: OauthAccounts;
   oauthStates: OauthStates;
+  passwordResets: PasswordResets;
   presentations: Presentations;
   sessions: Sessions;
   slides: Slides;
