@@ -1,0 +1,86 @@
+.page {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+  padding: var(--spacing-8) var(--spacing-4);
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  width: 100%;
+  max-width: 46rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-family: var(--font-family-display);
+  font-weight: 700;
+  color: var(--foreground);
+  text-decoration: none;
+  margin-bottom: var(--spacing-6);
+}
+
+.brandIcon {
+  width: 30px;
+  height: 30px;
+}
+
+.brandName {
+  color: var(--foreground);
+}
+
+.brandAccent {
+  color: var(--primary);
+}
+
+.title {
+  font-family: var(--font-family-display);
+  font-size: 2rem;
+  margin: 0 0 var(--spacing-1);
+}
+
+.updated {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  margin: 0 0 var(--spacing-6);
+}
+
+.body h2 {
+  font-family: var(--font-family-display);
+  font-size: 1.15rem;
+  margin: var(--spacing-6) 0 var(--spacing-2);
+}
+
+.body p,
+.body li {
+  line-height: 1.65;
+  font-size: 0.95rem;
+}
+
+.body ul {
+  padding-left: 1.2rem;
+  margin: var(--spacing-2) 0;
+}
+
+.body a {
+  color: var(--primary);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-8);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.links a {
+  color: var(--primary);
+  text-decoration: none;
+}

@@ -369,6 +369,9 @@ export default function LandingPage() {
             <span>ClassPresenter</span>
           </div>
           <p>© {new Date().getFullYear()} ClassPresenter. Present with confidence.</p>
+          <p>
+            <Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms of Use</Link>
+          </p>
           <FeedbackButton variant="outline" label="Send feedback" />
         </div>
       </footer>
