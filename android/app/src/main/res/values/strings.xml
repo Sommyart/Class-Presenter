@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ClassPresenter</string>
+    <string name="title_activity_main">ClassPresenter</string>
+    <string name="package_name">online.sommyartimagery.classpresenter</string>
+    <string name="custom_url_scheme">online.sommyartimagery.classpresenter</string>
+</resources>

@@ -6,6 +6,7 @@ import { TooltipProvider } from "./Tooltip";
 import { SonnerToaster } from "./SonnerToaster";
 import { ScrollToHashElement } from "./ScrollToHashElement";
 import { IntroSplash } from "./IntroSplash";
+import { NativeBackHandler } from "./NativeBackHandler";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,6 +28,7 @@ export const GlobalContextProviders = ({
           <ScrollToHashElement />
           <TooltipProvider>
             <IntroSplash />
+            <NativeBackHandler />
             {children}
             <SonnerToaster />
           </TooltipProvider>

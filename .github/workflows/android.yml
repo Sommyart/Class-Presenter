@@ -1,0 +1,62 @@
+name: Build Android app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "capacitor.config.ts"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build web files (Capacitor needs the dist folder)
+        run: npm run build
+
+      - name: Sync Capacitor into the Android project
+        run: npx cap sync android
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ClassPresenter.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClassPresenter-apk
+          path: ClassPresenter.apk
+
+      - name: Publish to the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest ClassPresenter.apk \
+            --title "ClassPresenter for Android" \
+            --notes "Latest Android app. Download ClassPresenter.apk on your phone and open it to install. Web updates reach the app automatically, so you only need a new APK when this file changes." \
+            --latest=false

@@ -14,6 +14,7 @@ import {
   Volume2,
   VolumeX,
   Sparkles,
+  PanelRightOpen,
 } from "lucide-react";
 import { Button } from "../components/Button";
 import { Spinner } from "../components/Spinner";
@@ -24,6 +25,8 @@ import {
 import { usePresentationTimer } from "../helpers/usePresentationTimer";
 import { getCountdownAlertState } from "../helpers/countdownAlerts";
 import { playFinalAlarm, playWarningBell, unlockAlertAudio } from "../helpers/alertSounds";
+import { enterPresentMode, leavePresentMode } from "../helpers/nativeApp";
+import { useTouchMode } from "../helpers/useTouchMode";
 import { AlarmClockWarning } from "../components/AlarmClockWarning";
 import { SessionSummary, type SessionSummaryData } from "../components/SessionSummary";
 import styles from "./present.$presentationId.module.css";
@@ -88,6 +91,17 @@ type SlideAnimation = {
 };
 
 const CONTROLS_HIDE_DELAY_MS = 3000;
+// On a phone the bar stays a little longer, since fingers are slower than a mouse.
+const TOUCH_CONTROLS_HIDE_DELAY_MS = 5000;
+// Touch gestures: a swipe must travel this far, mostly sideways. A tap barely moves.
+const SWIPE_MIN_PX = 50;
+const TAP_MAX_MOVE_PX = 12;
+const TAP_MAX_MS = 450;
+// Taps in the outer thirds change slides; the middle toggles the controls.
+const EDGE_TAP_RATIO = 0.3;
+// Browsers send a fake mouse event after a touch. Ignore those for this long.
+const GHOST_MOUSE_MS = 700;
+const GESTURE_HINT_KEY = "classpresenter:gesture-hint-seen";
 // Ignore tiny cursor jitter so the controls don't flash back in.
 const MOUSE_MOVE_THRESHOLD_PX = 12;
 // Slide timer turns amber under a minute remaining.
@@ -122,7 +136,14 @@ export default function PresentPage() {
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
   const startedRef = useRef(false);
+  const touch = useTouchMode();
   const [controlsVisible, setControlsVisible] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const panelOpenRef = useRef(false);
+  panelOpenRef.current = panelOpen;
+  const touchStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const lastTouchAtRef = useRef(0);
+  const [showHint, setShowHint] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   // Which way the last move went, so the slide animates in from that side.
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
@@ -295,11 +316,41 @@ export default function PresentPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.id]);
 
+  // On a phone: rotate to landscape, hide the status bar and keep the screen on
+  // while presenting, and put everything back when leaving.
+  useEffect(() => {
+    if (!data?.id) return;
+    void enterPresentMode(rootRef.current);
+    return () => {
+      void leavePresentMode();
+    };
+  }, [data?.id]);
+
+  // One-time tip on how touch navigation works.
+  useEffect(() => {
+    if (!touch || !data?.id) return;
+    try {
+      if (window.localStorage.getItem(GESTURE_HINT_KEY)) return;
+      window.localStorage.setItem(GESTURE_HINT_KEY, "1");
+    } catch {
+      // Storage unavailable: just show it this time.
+    }
+    setShowHint(true);
+    const hide = setTimeout(() => setShowHint(false), 5000);
+    return () => clearTimeout(hide);
+  }, [touch, data?.id]);
+
   const wakeControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
-    hideTimeoutRef.current = setTimeout(() => setControlsVisible(false), CONTROLS_HIDE_DELAY_MS);
-  }, []);
+    hideTimeoutRef.current = setTimeout(
+      () => {
+        // The side panel stays open until it is closed.
+        if (!panelOpenRef.current) setControlsVisible(false);
+      },
+      touch ? TOUCH_CONTROLS_HIDE_DELAY_MS : CONTROLS_HIDE_DELAY_MS,
+    );
+  }, [touch]);
 
   useEffect(() => {
     wakeControls();
@@ -572,8 +623,85 @@ export default function PresentPage() {
     return () => document.removeEventListener("keydown", onKeydown);
   }, [goNext, goPrev, handleExit, handleLeave, summary, pause, resume, state.isPaused, toggleFullscreen, wakeControls]);
 
+  // The Android back button: close the panel, then end the session, then leave.
+  useEffect(() => {
+    const onBack = (e: Event) => {
+      e.preventDefault();
+      if (summary) void handleLeave();
+      else if (panelOpen) setPanelOpen(false);
+      else handleExit();
+    };
+    window.addEventListener("cp:back", onBack);
+    return () => window.removeEventListener("cp:back", onBack);
+  }, [summary, panelOpen, handleLeave, handleExit]);
+
+  // Stop the browser's own pull-to-refresh and edge swipes from fighting ours.
+  useEffect(() => {
+    const previous = document.body.style.overscrollBehavior;
+    document.body.style.overscrollBehavior = "none";
+    return () => {
+      document.body.style.overscrollBehavior = previous;
+    };
+  }, []);
+
+  const toggleControls = useCallback(() => {
+    if (controlsVisible) {
+      if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
+      setControlsVisible(false);
+    } else {
+      wakeControls();
+    }
+  }, [controlsVisible, wakeControls]);
+
+  // Touch: swipe left for the next slide, right for the previous one. A tap on
+  // the right or left side does the same; a tap in the middle shows or hides the controls.
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    const ignore = (e.target as HTMLElement).closest("[data-no-gesture]");
+    if (e.touches.length !== 1 || ignore) {
+      touchStartRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      lastTouchAtRef.current = Date.now();
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start || summary) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (absX >= SWIPE_MIN_PX && absX > absY * 1.4) {
+        if (dx < 0) goNext();
+        else goPrev();
+        setShowHint(false);
+        return;
+      }
+      if (absX < TAP_MAX_MOVE_PX && absY < TAP_MAX_MOVE_PX && Date.now() - start.t < TAP_MAX_MS) {
+        const ratio = t.clientX / Math.max(1, window.innerWidth);
+        setShowHint(false);
+        if (ratio >= 1 - EDGE_TAP_RATIO) goNext();
+        else if (ratio <= EDGE_TAP_RATIO) goPrev();
+        else toggleControls();
+      }
+    },
+    [summary, goNext, goPrev, toggleControls],
+  );
+
+  const handleRootClick = useCallback(() => {
+    if (Date.now() - lastTouchAtRef.current < GHOST_MOUSE_MS) return;
+    wakeControls();
+  }, [wakeControls]);
+
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
+      if (Date.now() - lastTouchAtRef.current < GHOST_MOUSE_MS) return;
       const last = lastPointerRef.current;
       const moved =
         !last ||
@@ -617,10 +745,12 @@ export default function PresentPage() {
   return (
     <div
       ref={rootRef}
-      className={styles.root}
+      className={`${styles.root} ${touch ? styles.rootTouch : ""}`}
       onMouseMove={handleMouseMove}
-      onClick={wakeControls}
+      onClick={handleRootClick}
       onWheel={handleWheel}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       <audio ref={audioRef} preload="auto" />
       <audio ref={deckAudioRef} preload="auto" />
@@ -709,11 +839,11 @@ export default function PresentPage() {
         )}
       </div>
 
-      <div className={`${styles.controlsLayer} ${controlsVisible ? "" : styles.controlsHidden}`}>
+      <div data-no-gesture className={`${styles.controlsLayer} ${controlsVisible ? "" : styles.controlsHidden}`}>
         <div className={styles.controlBar}>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size={touch ? "icon-md" : "icon-sm"}
             onClick={goPrev}
             aria-label="Previous slide"
             className={styles.controlBtn}
@@ -725,7 +855,7 @@ export default function PresentPage() {
           </span>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size={touch ? "icon-md" : "icon-sm"}
             onClick={goNext}
             aria-label="Next slide"
             className={styles.controlBtn}
@@ -737,7 +867,7 @@ export default function PresentPage() {
 
           <Button
             variant="ghost"
-            size="icon-sm"
+            size={touch ? "icon-md" : "icon-sm"}
             onClick={() => (state.isPaused ? resume() : pause())}
             aria-label={state.isPaused ? "Resume" : "Pause"}
             className={styles.controlBtn}
@@ -748,9 +878,11 @@ export default function PresentPage() {
               <Pause className={styles.controlIcon} />
             )}
           </Button>
+          {!touch && (
+            <>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size={touch ? "icon-md" : "icon-sm"}
             onClick={handleReset}
             aria-label="Reset timers"
             className={styles.controlBtn}
@@ -782,7 +914,7 @@ export default function PresentPage() {
             >
               <Button
                 variant="ghost"
-                size="icon-sm"
+                size={touch ? "icon-md" : "icon-sm"}
                 onClick={toggleMusic}
                 aria-label={musicPlaying ? "Pause music" : "Play music"}
                 className={styles.controlBtn}
@@ -810,7 +942,7 @@ export default function PresentPage() {
 
           <Button
             variant="ghost"
-            size="icon-sm"
+            size={touch ? "icon-md" : "icon-sm"}
             onClick={toggleFullscreen}
             aria-label="Toggle full screen"
             className={styles.controlBtn}
@@ -822,11 +954,27 @@ export default function PresentPage() {
             )}
           </Button>
 
+            </>
+          )}
+          {touch && (
+            <Button
+              variant="ghost"
+              size={touch ? "icon-md" : "icon-sm"}
+              onClick={() => {
+                setPanelOpen(true);
+                wakeControls();
+              }}
+              aria-label="Open menu"
+              className={styles.controlBtn}
+            >
+              <PanelRightOpen className={styles.controlIcon} />
+            </Button>
+          )}
           <div className={styles.divider} />
 
           <Button
             variant="ghost"
-            size="icon-sm"
+            size={touch ? "icon-md" : "icon-sm"}
             onClick={handleExit}
             aria-label="Exit presentation"
             className={styles.controlBtnExit}
@@ -835,6 +983,116 @@ export default function PresentPage() {
           </Button>
         </div>
       </div>
+
+      {showHint && touch && !summary && (
+        <div data-no-gesture className={styles.gestureHint}>
+          Swipe or tap the sides to change slides. Tap the middle for controls.
+        </div>
+      )}
+
+      {panelOpen && !summary && (
+        <div data-no-gesture className={styles.panelBackdrop} onClick={() => setPanelOpen(false)}>
+          <aside className={styles.panel} onClick={(e) => e.stopPropagation()} aria-label="Presentation menu">
+            <div className={styles.panelHeader}>
+              <span>Menu</span>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setPanelOpen(false)}
+                aria-label="Close menu"
+                className={styles.controlBtn}
+              >
+                <X className={styles.controlIcon} />
+              </Button>
+            </div>
+
+            <div className={styles.panelSection}>
+              <h4 className={styles.panelTitle}>Timers</h4>
+              <div className={styles.panelRow}>
+                <button type="button" className={styles.panelBtn} onClick={() => (state.isPaused ? resume() : pause())}>
+                  {state.isPaused ? <Play className={styles.panelBtnIcon} /> : <Pause className={styles.panelBtnIcon} />}
+                  {state.isPaused ? "Resume" : "Pause"}
+                </button>
+                <button type="button" className={styles.panelBtn} onClick={handleReset}>
+                  <Clock3 className={styles.panelBtnIcon} />
+                  Reset timers
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.panelSection}>
+              <h4 className={styles.panelTitle}>Go to slide</h4>
+              <div className={styles.slideGrid}>
+                {data.slides.map((slide, i) => (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    className={`${styles.slideDot} ${i === state.currentSlideIndex ? styles.slideDotActive : ""}`}
+                    onClick={() => {
+                      setDirection(i > state.currentSlideIndex ? "forward" : "backward");
+                      goToSlide(i);
+                      setPanelOpen(false);
+                    }}
+                    aria-label={`Go to slide ${i + 1}`}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.panelSection}>
+              <h4 className={styles.panelTitle}>Transition</h4>
+              <div className={styles.panelRow}>
+                {TRANSITION_CHOICES.map((choice) => (
+                  <button
+                    key={choice}
+                    type="button"
+                    className={`${styles.chip} ${choice === transitionChoice ? styles.chipActive : ""}`}
+                    onClick={() => {
+                      setTransitionChoice(choice);
+                      try {
+                        window.localStorage.setItem(TRANSITION_STORAGE_KEY, choice);
+                      } catch {
+                        // Not saved, still applies for this session.
+                      }
+                    }}
+                  >
+                    {TRANSITION_LABELS[choice]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {currentAudioUrl && (
+              <div className={styles.panelSection}>
+                <h4 className={styles.panelTitle}>Music</h4>
+                <div className={styles.panelRow}>
+                  <button type="button" className={styles.panelBtn} onClick={toggleMusic}>
+                    {musicPlaying ? <Volume2 className={styles.panelBtnIcon} /> : <VolumeX className={styles.panelBtnIcon} />}
+                    {musicPlaying ? "Pause music" : "Play music"}
+                  </button>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={volume}
+                  onChange={(e) => setVolume(Number(e.target.value))}
+                  className={styles.panelVolume}
+                  aria-label="Music volume"
+                />
+              </div>
+            )}
+
+            <button type="button" className={`${styles.panelBtn} ${styles.panelExit}`} onClick={handleExit}>
+              <X className={styles.panelBtnIcon} />
+              End presentation
+            </button>
+          </aside>
+        </div>
+      )}
 
       {summary && (
         <SessionSummary data={summary} onBack={() => void handleLeave()} onPresentAgain={handlePresentAgain} />
