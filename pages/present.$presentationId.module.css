@@ -243,12 +243,20 @@
   align-items: center;
   justify-content: center;
   z-index: 10;
+  pointer-events: none;
   transition: opacity var(--animation-duration-normal) ease, transform var(--animation-duration-normal) ease;
+}
+
+.controlsLayer .controlBar {
+  pointer-events: auto;
 }
 
 .controlsHidden {
   opacity: 0;
   transform: translateY(10px);
+}
+
+.controlsHidden .controlBar {
   pointer-events: none;
 }
 
@@ -495,4 +503,36 @@
 .panelVolume {
   width: 100%;
   accent-color: #7C5CE7;
+}
+
+/* ---------- smaller timers on phones and short screens ---------- */
+@media (max-height: 560px), (pointer: coarse) {
+  .timerCluster {
+    top: var(--spacing-2);
+    right: max(var(--spacing-2), env(safe-area-inset-right));
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .timerBadge {
+    padding: 3px 8px;
+    border-radius: 10px;
+    gap: 0;
+    background: rgba(15, 13, 9, 0.6);
+    box-shadow: none;
+  }
+
+  .timerLabel {
+    font-size: 0.5rem;
+    gap: 3px;
+  }
+
+  .timerIcon {
+    width: 8px;
+    height: 8px;
+  }
+
+  .timerValue {
+    font-size: 0.95rem;
+  }
 }

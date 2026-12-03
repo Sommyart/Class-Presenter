@@ -137,7 +137,8 @@ export default function PresentPage() {
   const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
   const startedRef = useRef(false);
   const touch = useTouchMode();
-  const [controlsVisible, setControlsVisible] = useState(true);
+  const [controlsVisible, setControlsVisible] = useState(false);
+  const barHoverRef = useRef(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const panelOpenRef = useRef(false);
   panelOpenRef.current = panelOpen;
@@ -345,19 +346,24 @@ export default function PresentPage() {
     if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
     hideTimeoutRef.current = setTimeout(
       () => {
-        // The side panel stays open until it is closed.
-        if (!panelOpenRef.current) setControlsVisible(false);
+        // The side panel stays open until it is closed, and the bar stays while the pointer is on it.
+        if (!panelOpenRef.current && !barHoverRef.current) setControlsVisible(false);
       },
       touch ? TOUCH_CONTROLS_HIDE_DELAY_MS : CONTROLS_HIDE_DELAY_MS,
     );
   }, [touch]);
 
+  // While slides are being presented the controls stay out of the way.
+  const hideControls = useCallback(() => {
+    if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
+    if (!panelOpenRef.current) setControlsVisible(false);
+  }, []);
+
   useEffect(() => {
-    wakeControls();
     return () => {
       if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
     };
-  }, [wakeControls]);
+  }, []);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(!!document.fullscreenElement);
@@ -397,9 +403,9 @@ export default function PresentPage() {
       }, 420);
       if (delta > 0) goNext();
       else goPrev();
-      wakeControls();
+      hideControls();
     },
-    [goNext, goPrev, wakeControls, summary],
+    [goNext, goPrev, hideControls, summary],
   );
 
   // Auto Advance: only when the presentation has it switched on, and only
@@ -604,24 +610,23 @@ export default function PresentPage() {
       if (["ArrowRight", "ArrowDown", " "].includes(e.key)) {
         e.preventDefault();
         goNext();
-        wakeControls();
+        hideControls();
       } else if (["ArrowLeft", "ArrowUp"].includes(e.key)) {
         e.preventDefault();
         goPrev();
-        wakeControls();
+        hideControls();
       } else if (e.key === "Escape") {
         if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
         else handleExit();
       } else if (e.key === "p" || e.key === "P") {
         state.isPaused ? resume() : pause();
-        wakeControls();
       } else if (e.key === "f" || e.key === "F") {
         toggleFullscreen();
       }
     };
     document.addEventListener("keydown", onKeydown);
     return () => document.removeEventListener("keydown", onKeydown);
-  }, [goNext, goPrev, handleExit, handleLeave, summary, pause, resume, state.isPaused, toggleFullscreen, wakeControls]);
+  }, [goNext, goPrev, handleExit, handleLeave, summary, pause, resume, state.isPaused, toggleFullscreen, hideControls]);
 
   // The Android back button: close the panel, then end the session, then leave.
   useEffect(() => {
@@ -681,23 +686,39 @@ export default function PresentPage() {
         if (dx < 0) goNext();
         else goPrev();
         setShowHint(false);
+        hideControls();
         return;
       }
       if (absX < TAP_MAX_MOVE_PX && absY < TAP_MAX_MOVE_PX && Date.now() - start.t < TAP_MAX_MS) {
         const ratio = t.clientX / Math.max(1, window.innerWidth);
         setShowHint(false);
-        if (ratio >= 1 - EDGE_TAP_RATIO) goNext();
-        else if (ratio <= EDGE_TAP_RATIO) goPrev();
-        else toggleControls();
+        if (ratio >= 1 - EDGE_TAP_RATIO) {
+          goNext();
+          hideControls();
+        } else if (ratio <= EDGE_TAP_RATIO) {
+          goPrev();
+          hideControls();
+        } else toggleControls();
       }
     },
-    [summary, goNext, goPrev, toggleControls],
+    [summary, goNext, goPrev, toggleControls, hideControls],
   );
 
-  const handleRootClick = useCallback(() => {
-    if (Date.now() - lastTouchAtRef.current < GHOST_MOUSE_MS) return;
-    wakeControls();
-  }, [wakeControls]);
+  // Desktop: the controls appear only when the pointer is in the middle of the screen.
+  const inCenterZone = (x: number, y: number) => {
+    const rx = x / Math.max(1, window.innerWidth);
+    const ry = y / Math.max(1, window.innerHeight);
+    return rx >= 0.3 && rx <= 0.7 && ry >= 0.25 && ry <= 0.75;
+  };
+
+  const handleRootClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (Date.now() - lastTouchAtRef.current < GHOST_MOUSE_MS) return;
+      if ((e.target as HTMLElement).closest("[data-no-gesture]")) return;
+      if (inCenterZone(e.clientX, e.clientY)) wakeControls();
+    },
+    [wakeControls],
+  );
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
@@ -708,7 +729,7 @@ export default function PresentPage() {
         Math.abs(e.clientX - last.x) > MOUSE_MOVE_THRESHOLD_PX ||
         Math.abs(e.clientY - last.y) > MOUSE_MOVE_THRESHOLD_PX;
       lastPointerRef.current = { x: e.clientX, y: e.clientY };
-      if (moved) wakeControls();
+      if (moved && inCenterZone(e.clientX, e.clientY)) wakeControls();
     },
     [wakeControls],
   );
@@ -840,7 +861,18 @@ export default function PresentPage() {
       </div>
 
       <div data-no-gesture className={`${styles.controlsLayer} ${controlsVisible ? "" : styles.controlsHidden}`}>
-        <div className={styles.controlBar}>
+        <div
+          className={styles.controlBar}
+          onMouseEnter={() => {
+            barHoverRef.current = true;
+            if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
+          }}
+          onMouseLeave={() => {
+            barHoverRef.current = false;
+            wakeControls();
+          }}
+          onClick={() => wakeControls()}
+        >
           <Button
             variant="ghost"
             size={touch ? "icon-md" : "icon-sm"}
