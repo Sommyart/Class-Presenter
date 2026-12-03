@@ -27,6 +27,17 @@ export interface CanvaConnections {
   userId: number;
 }
 
+export interface Feedback {
+  contactEmail: string | null;
+  createdAt: Generated<Timestamp>;
+  id: Generated<number>;
+  kind: string;
+  message: string;
+  page: string | null;
+  userAgent: string | null;
+  userId: number | null;
+}
+
 export interface LoginAttempts {
   attemptedAt: Generated<Timestamp | null>;
   email: string;
@@ -133,6 +144,7 @@ export interface UserStorage {
 
 export interface DB {
   canvaConnections: CanvaConnections;
+  feedback: Feedback;
   loginAttempts: LoginAttempts;
   oauthAccounts: OauthAccounts;
   oauthStates: OauthStates;

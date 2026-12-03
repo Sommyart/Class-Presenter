@@ -101,7 +101,7 @@ export const PresentationCard = ({ presentation, className }: PresentationCardPr
             `Deleted "${presentation.title}", but ${result.assetsFailed} file(s) couldn't be removed from storage.`,
           );
         } else {
-          toast.success(`Deleted "${presentation.title}" — ${formatBytes(presentation.fileSizeBytes)} freed.`);
+          toast.success(`Deleted "${presentation.title}", ${formatBytes(presentation.fileSizeBytes)} freed.`);
         }
       },
       onError: (error) => {
@@ -189,21 +189,22 @@ export const PresentationCard = ({ presentation, className }: PresentationCardPr
               <Button
                 variant="outline"
                 size="icon-sm"
+                className={styles.downloadButton}
                 aria-label="Download slides"
                 title="Download slides"
                 disabled={downloading !== null}
               >
-                {downloading ? <Spinner size="sm" /> : <Download className={styles.menuIcon} />}
+                {downloading ? <Spinner size="sm" /> : <Download className={styles.downloadIcon} />}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => void runDownload("pdf")}>
-                <FileDown className={styles.menuIcon} />
+                <FileDown className={`${styles.menuIcon} ${styles.pdfIcon}`} />
                 Download as PDF
               </DropdownMenuItem>
               {hasOriginal && (
                 <DropdownMenuItem onSelect={() => void runDownload("original")}>
-                  <Download className={styles.menuIcon} />
+                  <Download className={`${styles.menuIcon} ${styles.downloadIcon}`} />
                   Download original ({adapter.label})
                 </DropdownMenuItem>
               )}

@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Clock3 } from "lucide-react";
 import { PasswordRegisterForm } from "../components/PasswordRegisterForm";
 import { OAuthButtonGroup } from "../components/OAuthButtonGroup";
 import styles from "./login.module.css";
@@ -10,7 +9,7 @@ export default function RegisterPage() {
     <div className={styles.page}>
       <div className={styles.card}>
         <Link to="/" className={styles.brand}>
-          <Clock3 className={styles.brandIcon} />
+          <img src="/icons/icon-192.png" alt="" className={styles.brandIcon} />
           <span>
             <span className={styles.brandName}>Class</span>
             <span className={styles.brandAccent}>Presenter</span>

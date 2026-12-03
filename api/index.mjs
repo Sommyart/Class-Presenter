@@ -1264,8 +1264,8 @@ var init_Schema = __esm({
       namespace;
       traits;
       static assign(instance2, values2) {
-        const schema23 = Object.assign(instance2, values2);
-        return schema23;
+        const schema24 = Object.assign(instance2, values2);
+        return schema24;
       }
       static [Symbol.hasInstance](lhs) {
         const isPrototype = this.prototype.isPrototypeOf(lhs);
@@ -1457,12 +1457,12 @@ var init_NormalizedSchema = __esm({
         this.memberName = memberName;
         const traitStack = [];
         let _ref = ref;
-        let schema23 = ref;
+        let schema24 = ref;
         this._isMemberSchema = false;
         while (isMemberSchema(_ref)) {
           traitStack.push(_ref[1]);
           _ref = _ref[0];
-          schema23 = deref(_ref);
+          schema24 = deref(_ref);
           this._isMemberSchema = true;
         }
         if (traitStack.length > 0) {
@@ -1474,20 +1474,20 @@ var init_NormalizedSchema = __esm({
         } else {
           this.memberTraits = 0;
         }
-        if (schema23 instanceof _NormalizedSchema) {
+        if (schema24 instanceof _NormalizedSchema) {
           const computedMemberTraits = this.memberTraits;
-          Object.assign(this, schema23);
-          this.memberTraits = Object.assign({}, computedMemberTraits, schema23.getMemberTraits(), this.getMemberTraits());
+          Object.assign(this, schema24);
+          this.memberTraits = Object.assign({}, computedMemberTraits, schema24.getMemberTraits(), this.getMemberTraits());
           this.normalizedTraits = void 0;
-          this.memberName = memberName ?? schema23.memberName;
+          this.memberName = memberName ?? schema24.memberName;
           return;
         }
-        this.schema = deref(schema23);
+        this.schema = deref(schema24);
         if (isStaticSchema(this.schema)) {
           this.name = `${this.schema[1]}#${this.schema[2]}`;
           this.traits = this.schema[3];
         } else {
-          this.name = this.memberName ?? String(schema23);
+          this.name = this.memberName ?? String(schema24);
           this.traits = 0;
         }
         if (this._isMemberSchema && !memberName) {
@@ -1635,8 +1635,8 @@ var init_NormalizedSchema = __esm({
         if (!isDoc && !isMap2) {
           throw new Error(`@smithy/core/schema - cannot get key for non-map: ${this.getName(true)}`);
         }
-        const schema23 = this.getSchema();
-        const memberSchema = isDoc ? 15 : schema23[4] ?? 0;
+        const schema24 = this.getSchema();
+        const memberSchema = isDoc ? 15 : schema24[4] ?? 0;
         return member([memberSchema, 0], "key");
       }
       getValueSchema() {
@@ -1789,11 +1789,11 @@ var init_TypeRegistry = __esm({
           }
         }
       }
-      register(shapeId, schema23) {
+      register(shapeId, schema24) {
         const qualifiedName = this.normalizeShapeId(shapeId);
         for (const r5 of [this, _TypeRegistry.for(qualifiedName.split("#")[0])]) {
           if (!r5.schemas.has(qualifiedName)) {
-            r5.schemas.set(qualifiedName, schema23);
+            r5.schemas.set(qualifiedName, schema24);
           }
         }
       }
@@ -1803,9 +1803,9 @@ var init_TypeRegistry = __esm({
           if (!shapeId.includes("#")) {
             const suffix = "#" + shapeId;
             const candidates = [];
-            for (const [shapeId2, schema23] of this.schemas.entries()) {
+            for (const [shapeId2, schema24] of this.schemas.entries()) {
               if (shapeId2.endsWith(suffix)) {
-                candidates.push(schema23);
+                candidates.push(schema24);
               }
             }
             if (candidates.length === 1) {
@@ -1851,9 +1851,9 @@ var init_TypeRegistry = __esm({
         return void 0;
       }
       find(predicate) {
-        for (const schema23 of this.schemas.values()) {
-          if (predicate(schema23)) {
-            return schema23;
+        for (const schema24 of this.schemas.values()) {
+          if (predicate(schema24)) {
+            return schema24;
           }
         }
         return void 0;
@@ -1923,11 +1923,11 @@ var init_schema = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/client/smithy-client/schemaLogFilter.js
-function schemaLogFilter(schema23, data) {
+function schemaLogFilter(schema24, data) {
   if (data == null) {
     return data;
   }
-  const ns = NormalizedSchema.of(schema23);
+  const ns = NormalizedSchema.of(schema24);
   if (ns.getMergedTraits().sensitive) {
     return SENSITIVE_STRING;
   }
@@ -2004,14 +2004,14 @@ var init_command = __esm({
           delete requestOptions.metricsRecorder;
         }
         let isEventStream;
-        const schema23 = this.schema;
-        const marker = schema23?.[operationEventStreamMarker];
+        const schema24 = this.schema;
+        const marker = schema24?.[operationEventStreamMarker];
         if (marker !== void 0) {
           isEventStream = marker;
-        } else if (schema23) {
-          if (Array.isArray(schema23) && schema23[0] === 9) {
-            const [, , , , input$, output$] = schema23;
-            isEventStream = schema23[operationEventStreamMarker] = Boolean(NormalizedSchema.of(input$).getEventStreamMember() || NormalizedSchema.of(output$).getEventStreamMember());
+        } else if (schema24) {
+          if (Array.isArray(schema24) && schema24[0] === 9) {
+            const [, , , , input$, output$] = schema24;
+            isEventStream = schema24[operationEventStreamMarker] = Boolean(NormalizedSchema.of(input$).getEventStreamMember() || NormalizedSchema.of(output$).getEventStreamMember());
           }
         }
         if (isEventStream) {
@@ -9081,24 +9081,24 @@ var init_HttpProtocol = __esm({
       }
       resolveError(name, namespaces, registries) {
         const defaultErrorSchema = [-3, "", "Error", 0, [], [], 0];
-        let schema23;
+        let schema24;
         for (const registry of registries) {
           for (const ns of namespaces) {
             try {
               if (ns === "*") {
-                schema23 = registry.getSchema(name);
+                schema24 = registry.getSchema(name);
               } else {
-                schema23 = registry.getSchema(ns + "#" + name);
+                schema24 = registry.getSchema(ns + "#" + name);
               }
-              const errorCtor = registry.getErrorCtor(schema23);
+              const errorCtor = registry.getErrorCtor(schema24);
               if (errorCtor) {
-                return [schema23, errorCtor, "modeled"];
+                return [schema24, errorCtor, "modeled"];
               } else {
                 const syntheticErrorSchema = registry.getBaseException();
                 if (syntheticErrorSchema) {
                   const syntheticErrorCtor = registry.getErrorCtor(syntheticErrorSchema);
                   if (syntheticErrorCtor) {
-                    return [schema23, syntheticErrorCtor, "synthetic"];
+                    return [schema24, syntheticErrorCtor, "synthetic"];
                   }
                 }
               }
@@ -9148,8 +9148,8 @@ var init_HttpProtocol = __esm({
       getDefaultContentType() {
         throw new Error(`@smithy/core/protocols - ${this.constructor.name} getDefaultContentType() implementation missing.`);
       }
-      async deserializeHttpMessage(schema23, context, response, arg4, arg5) {
-        void schema23;
+      async deserializeHttpMessage(schema24, context, response, arg4, arg5) {
+        void schema24;
         void context;
         void response;
         void arg4;
@@ -9379,7 +9379,7 @@ var init_HttpBindingProtocol = __esm({
         dataObject.$metadata = this.deserializeMetadata(response);
         return dataObject;
       }
-      async deserializeHttpMessage(schema23, context, response, arg4, arg5) {
+      async deserializeHttpMessage(schema24, context, response, arg4, arg5) {
         let dataObject;
         if (arg4 instanceof Set) {
           dataObject = arg5;
@@ -9388,7 +9388,7 @@ var init_HttpBindingProtocol = __esm({
         }
         let discardResponseBody = true;
         const deserializer = this.deserializer;
-        const ns = NormalizedSchema.of(schema23);
+        const ns = NormalizedSchema.of(schema24);
         const nonHttpBindingMembers = [];
         for (const [memberName, memberSchema] of ns.structIterator()) {
           const memberTraits = memberSchema.getMemberTraits();
@@ -9474,7 +9474,7 @@ var init_RpcProtocol = __esm({
         const headers = {};
         const endpoint = await context.endpoint();
         const ns = NormalizedSchema.of(operationSchema?.input);
-        const schema23 = ns.getSchema();
+        const schema24 = ns.getSchema();
         let payload;
         const input = _input && typeof _input === "object" ? _input : {};
         const request = new HttpRequest({
@@ -9508,7 +9508,7 @@ var init_RpcProtocol = __esm({
               });
             }
           } else {
-            serializer.write(schema23, input);
+            serializer.write(schema24, input);
             payload = serializer.flush();
           }
         }
@@ -9761,8 +9761,8 @@ var init_HttpInterceptingShapeDeserializer = __esm({
         this.codecDeserializer.setSerdeContext(serdeContext);
         this.serdeContext = serdeContext;
       }
-      read(schema23, data) {
-        const ns = NormalizedSchema.of(schema23);
+      read(schema24, data) {
+        const ns = NormalizedSchema.of(schema24);
         const traits = ns.getMergedTraits();
         const toString = this.serdeContext?.utf8Encoder ?? toUtf8;
         if (traits.httpHeader || traits.httpResponseCode) {
@@ -9803,8 +9803,8 @@ var init_ToStringShapeSerializer = __esm({
         super();
         this.settings = settings;
       }
-      write(schema23, value) {
-        const ns = NormalizedSchema.of(schema23);
+      write(schema24, value) {
+        const ns = NormalizedSchema.of(schema24);
         switch (typeof value) {
           case "object":
             if (value === null) {
@@ -9902,8 +9902,8 @@ var init_HttpInterceptingShapeSerializer = __esm({
         this.codecSerializer.setSerdeContext(serdeContext);
         this.stringSerializer.setSerdeContext(serdeContext);
       }
-      write(schema23, value) {
-        const ns = NormalizedSchema.of(schema23);
+      write(schema24, value) {
+        const ns = NormalizedSchema.of(schema24);
         const traits = ns.getMergedTraits();
         if (traits.httpHeader || traits.httpLabel || traits.httpQuery) {
           this.stringSerializer.write(ns, value);
@@ -10292,8 +10292,8 @@ var init_jsonReviver = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/protocols/json/needsReviver.js
-function needsReviver(schema23) {
-  const ns = NormalizedSchema.of(schema23);
+function needsReviver(schema24) {
+  const ns = NormalizedSchema.of(schema24);
   const raw = ns.getSchema();
   if (Array.isArray(raw) && ns.isStructSchema()) {
     if (REVIVER_SYMBOL in raw) {
@@ -10348,7 +10348,7 @@ var init_common = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/protocols/json/parseJsonBody.js
-async function parseJsonBody(streamBody, context, schema23) {
+async function parseJsonBody(streamBody, context, schema24) {
   let parsingInput;
   if (detectBufferParsing() && typeof streamBody?.[Symbol.asyncIterator] === "function") {
     const buffer2 = await collectBody(streamBody, context);
@@ -10366,7 +10366,7 @@ async function parseJsonBody(streamBody, context, schema23) {
   if (parsingInput.length === 0) {
     return {};
   }
-  const reviver = schema23 && needsReviver(schema23) ? jsonReviver : void 0;
+  const reviver = schema24 && needsReviver(schema24) ? jsonReviver : void 0;
   try {
     return JSON.parse(parsingInput, reviver);
   } catch (e5) {
@@ -10486,8 +10486,8 @@ var init_JsonShapeDeserializer2 = __esm({
         super();
         this.settings = settings;
       }
-      async read(schema23, data) {
-        const reviver = needsReviver(schema23) ? jsonReviver : void 0;
+      async read(schema24, data) {
+        const reviver = needsReviver(schema24) ? jsonReviver : void 0;
         let parsed;
         if (typeof data === "string") {
           if (data.length === 0) {
@@ -10501,16 +10501,16 @@ var init_JsonShapeDeserializer2 = __esm({
           const buf = Buffer.isBuffer(data) ? data : Buffer.from(data.buffer, data.byteOffset, data.byteLength);
           parsed = JSON.parse(buf, reviver);
         } else {
-          parsed = await parseJsonBody(data, this.serdeContext, schema23);
+          parsed = await parseJsonBody(data, this.serdeContext, schema24);
         }
-        return this._read(schema23, parsed);
+        return this._read(schema24, parsed);
       }
-      readObject(schema23, data) {
-        return this._read(schema23, data);
+      readObject(schema24, data) {
+        return this._read(schema24, data);
       }
-      _read(schema23, value) {
+      _read(schema24, value) {
         const isObject3 = value !== null && typeof value === "object";
-        const ns = NormalizedSchema.of(schema23);
+        const ns = NormalizedSchema.of(schema24);
         if (isObject3) {
           if (ns.isStructSchema()) {
             return this._readStruct(ns, value);
@@ -10835,18 +10835,18 @@ var init_JsonShapeSerializer2 = __esm({
         this.settings = settings;
         this.json = alloc(INITIAL_BUFFER_SIZE);
       }
-      write(schema23, value) {
+      write(schema24, value) {
         this.i = 0;
         this.rawValue = value;
-        this.rootSchema = NormalizedSchema.of(schema23);
+        this.rootSchema = NormalizedSchema.of(schema24);
         this.passthrough = this.rootSchema.isBlobSchema() || this.rootSchema.isStringSchema();
         if (!this.passthrough) {
           this.writeValue(this.rootSchema, value, void 0);
         }
       }
-      writeDiscriminatedDocument(schema23, value) {
+      writeDiscriminatedDocument(schema24, value) {
         this.i = 0;
-        this.rootSchema = NormalizedSchema.of(schema23);
+        this.rootSchema = NormalizedSchema.of(schema24);
         const ns = this.rootSchema;
         if (ns.isStructSchema() && value != null && typeof value === "object") {
           this.writeValue(ns, value, void 0);
@@ -10874,9 +10874,9 @@ var init_JsonShapeSerializer2 = __esm({
         return result;
       }
       ensure(byteCount) {
-        const { i: i5, json: json4 } = this;
-        if (i5 + byteCount > json4.length) {
-          let newSize = json4.length * 2;
+        const { i: i5, json: json5 } = this;
+        if (i5 + byteCount > json5.length) {
+          let newSize = json5.length * 2;
           while (newSize < i5 + byteCount) {
             newSize *= 2;
           }
@@ -10888,9 +10888,9 @@ var init_JsonShapeSerializer2 = __esm({
       writeAscii(s2) {
         const z = s2.length;
         this.ensure(z);
-        let { i: i5, json: json4 } = this;
+        let { i: i5, json: json5 } = this;
         for (let j5 = 0; j5 < z; ++j5) {
-          json4[i5] = s2.charCodeAt(j5);
+          json5[i5] = s2.charCodeAt(j5);
           i5 += 1;
         }
         this.i = i5;
@@ -10898,12 +10898,12 @@ var init_JsonShapeSerializer2 = __esm({
       writeAsciiQuoted(s2) {
         const z = s2.length;
         this.ensure(z + 4);
-        let { json: json4, i: i5 } = this;
-        json4[i5++] = QUOTE;
+        let { json: json5, i: i5 } = this;
+        json5[i5++] = QUOTE;
         for (let j5 = 0; j5 < z; ++j5) {
-          json4[i5++] = s2.charCodeAt(j5);
+          json5[i5++] = s2.charCodeAt(j5);
         }
-        json4[i5++] = QUOTE;
+        json5[i5++] = QUOTE;
         this.i = i5;
       }
       writeJsonString(s2) {
@@ -10915,12 +10915,12 @@ var init_JsonShapeSerializer2 = __esm({
           if (c5 > 34 && c5 < 92) {
             this.json[this.i++] = c5;
           } else if (c5 < 128) {
-            const esc = ESCAPE_TABLE[c5];
-            if (esc !== null) {
-              this.ensure(esc.length + 1 + (z - j5 - 1) * 3 + 1);
+            const esc2 = ESCAPE_TABLE[c5];
+            if (esc2 !== null) {
+              this.ensure(esc2.length + 1 + (z - j5 - 1) * 3 + 1);
               this.json[this.i++] = BACKSLASH;
-              for (let k5 = 0; k5 < esc.length; k5++) {
-                this.json[this.i++] = esc.charCodeAt(k5);
+              for (let k5 = 0; k5 < esc2.length; k5++) {
+                this.json[this.i++] = esc2.charCodeAt(k5);
               }
             } else {
               this.json[this.i++] = c5;
@@ -10940,14 +10940,14 @@ var init_JsonShapeSerializer2 = __esm({
             this.ensure(6 + (z - j5 - 1) * 3 + 1);
             this.writeUnicodeEscape(c5);
           } else {
-            let { i: i5, json: json4 } = this;
+            let { i: i5, json: json5 } = this;
             if (c5 < 2048) {
-              json4[i5++] = 192 | c5 >> 6;
-              json4[i5++] = 128 | c5 & 63;
+              json5[i5++] = 192 | c5 >> 6;
+              json5[i5++] = 128 | c5 & 63;
             } else {
-              json4[i5++] = 224 | c5 >> 12;
-              json4[i5++] = 128 | c5 >> 6 & 63;
-              json4[i5++] = 128 | c5 & 63;
+              json5[i5++] = 224 | c5 >> 12;
+              json5[i5++] = 128 | c5 >> 6 & 63;
+              json5[i5++] = 128 | c5 & 63;
             }
             this.i = i5;
           }
@@ -10955,12 +10955,12 @@ var init_JsonShapeSerializer2 = __esm({
         this.json[this.i++] = QUOTE;
       }
       writeUnicodeEscape(code) {
-        let { json: json4, i: i5 } = this;
-        json4[i5++] = BACKSLASH;
-        json4[i5++] = 117;
+        let { json: json5, i: i5 } = this;
+        json5[i5++] = BACKSLASH;
+        json5[i5++] = 117;
         const hex = code.toString(16).padStart(4, "0");
         for (let j5 = 0; j5 < 4; ++j5) {
-          json4[i5++] = hex.charCodeAt(j5);
+          json5[i5++] = hex.charCodeAt(j5);
         }
         this.i = i5;
       }
@@ -10975,10 +10975,10 @@ var init_JsonShapeSerializer2 = __esm({
       writeBase64(data) {
         const b64Len = Math.ceil(data.length / 3) * 4;
         this.ensure(b64Len + 2);
-        const json4 = this.json;
+        const json5 = this.json;
         const B64 = _JsonShapeSerializer2.B64;
         let i5 = this.i;
-        json4[i5++] = QUOTE;
+        json5[i5++] = QUOTE;
         const len = data.length;
         const remainder = len % 3;
         const mainLen = len - remainder;
@@ -10986,33 +10986,33 @@ var init_JsonShapeSerializer2 = __esm({
           const a5 = data[j5];
           const b6 = data[j5 + 1];
           const c5 = data[j5 + 2];
-          json4[i5++] = B64[a5 >> 2];
-          json4[i5++] = B64[(a5 & 3) << 4 | b6 >> 4];
-          json4[i5++] = B64[(b6 & 15) << 2 | c5 >> 6];
-          json4[i5++] = B64[c5 & 63];
+          json5[i5++] = B64[a5 >> 2];
+          json5[i5++] = B64[(a5 & 3) << 4 | b6 >> 4];
+          json5[i5++] = B64[(b6 & 15) << 2 | c5 >> 6];
+          json5[i5++] = B64[c5 & 63];
         }
         if (remainder === 2) {
           const a5 = data[mainLen];
           const b6 = data[mainLen + 1];
-          json4[i5++] = B64[a5 >> 2];
-          json4[i5++] = B64[(a5 & 3) << 4 | b6 >> 4];
-          json4[i5++] = B64[(b6 & 15) << 2];
-          json4[i5++] = 61;
+          json5[i5++] = B64[a5 >> 2];
+          json5[i5++] = B64[(a5 & 3) << 4 | b6 >> 4];
+          json5[i5++] = B64[(b6 & 15) << 2];
+          json5[i5++] = 61;
         } else if (remainder === 1) {
           const a5 = data[mainLen];
-          json4[i5++] = B64[a5 >> 2];
-          json4[i5++] = B64[(a5 & 3) << 4];
-          json4[i5++] = 61;
-          json4[i5++] = 61;
+          json5[i5++] = B64[a5 >> 2];
+          json5[i5++] = B64[(a5 & 3) << 4];
+          json5[i5++] = 61;
+          json5[i5++] = 61;
         }
-        json4[i5++] = QUOTE;
+        json5[i5++] = QUOTE;
         this.i = i5;
       }
-      writeValue(schema23, value, container) {
+      writeValue(schema24, value, container) {
         if (value == null) {
           if (container?.isStructSchema()) {
             if (value === void 0) {
-              const ns2 = NormalizedSchema.of(schema23);
+              const ns2 = NormalizedSchema.of(schema24);
               if (ns2.isIdempotencyToken()) {
                 this.writeAsciiQuoted(generateIdempotencyToken());
                 return;
@@ -11025,7 +11025,7 @@ var init_JsonShapeSerializer2 = __esm({
           this.i += 4;
           return;
         }
-        const ns = NormalizedSchema.of(schema23);
+        const ns = NormalizedSchema.of(schema24);
         const isObject3 = typeof value === "object";
         if (ns.isStringSchema()) {
           const mediaType = ns.getMergedTraits().mediaType;
@@ -11075,8 +11075,8 @@ var init_JsonShapeSerializer2 = __esm({
             }
             return;
           }
-          const json4 = JSON.stringify(value);
-          this.writeAscii(json4);
+          const json5 = JSON.stringify(value);
+          this.writeAscii(json5);
           return;
         }
         if (typeof value === "string") {
@@ -11099,12 +11099,12 @@ var init_JsonShapeSerializer2 = __esm({
         }
         if (typeof value === "boolean") {
           this.ensure(5);
-          let { i: i5, json: json4 } = this;
+          let { i: i5, json: json5 } = this;
           if (value) {
-            json4.set(TRUE, i5);
+            json5.set(TRUE, i5);
             i5 += 4;
           } else {
-            json4.set(FALSE, i5);
+            json5.set(FALSE, i5);
             i5 += 5;
           }
           this.i = i5;
@@ -11187,9 +11187,9 @@ var init_JsonShapeSerializer2 = __esm({
                 break;
               }
             }
-            let json4;
+            let json5;
             if (!hasSpecials) {
-              json4 = JSON.stringify(value);
+              json5 = JSON.stringify(value);
             } else {
               const out = [];
               for (let i5 = 0; i5 < value.length; ++i5) {
@@ -11202,10 +11202,10 @@ var init_JsonShapeSerializer2 = __esm({
                   out.push(v);
                 }
               }
-              json4 = JSON.stringify(out);
+              json5 = JSON.stringify(out);
             }
-            this.ensure(json4.length * 3);
-            this.i += encoder.encodeInto(json4, this.json.subarray(this.i)).written;
+            this.ensure(json5.length * 3);
+            this.i += encoder.encodeInto(json5, this.json.subarray(this.i)).written;
             return;
           }
         }
@@ -11245,12 +11245,12 @@ var init_JsonShapeSerializer2 = __esm({
                 value[k5] = void 0;
               }
             }
-            const json4 = JSON.stringify(value);
+            const json5 = JSON.stringify(value);
             if (modifications) {
               Object.assign(value, modifications);
             }
-            this.ensure(json4.length * 3);
-            this.i += encoder.encodeInto(json4, this.json.subarray(this.i)).written;
+            this.ensure(json5.length * 3);
+            this.i += encoder.encodeInto(json5, this.json.subarray(this.i)).written;
             return;
           }
         }
@@ -11459,16 +11459,16 @@ var init_JsonShapeDeserializer = __esm({
         super();
         this.settings = settings;
       }
-      async read(schema23, data) {
-        const reviver = needsReviver(schema23) ? jsonReviver : void 0;
-        return this._read(schema23, typeof data === "string" ? JSON.parse(data, reviver) : await parseJsonBody(data, this.serdeContext, schema23));
+      async read(schema24, data) {
+        const reviver = needsReviver(schema24) ? jsonReviver : void 0;
+        return this._read(schema24, typeof data === "string" ? JSON.parse(data, reviver) : await parseJsonBody(data, this.serdeContext, schema24));
       }
-      readObject(schema23, data) {
-        return this._read(schema23, data);
+      readObject(schema24, data) {
+        return this._read(schema24, data);
       }
-      _read(schema23, value) {
+      _read(schema24, value) {
         const isObject3 = value !== null && typeof value === "object";
-        const ns = NormalizedSchema.of(schema23);
+        const ns = NormalizedSchema.of(schema24);
         if (isObject3) {
           if (ns.isStructSchema()) {
             const record = value;
@@ -11642,7 +11642,7 @@ var init_jsonReplacer = __esm({
           return value;
         };
       }
-      replaceInJson(json4) {
+      replaceInJson(json5) {
         if (this.stage === 0) {
           throw new Error("@aws-sdk/core/protocols - JsonReplacer not created yet.");
         }
@@ -11651,12 +11651,12 @@ var init_jsonReplacer = __esm({
         }
         this.stage = 2;
         if (this.counter === 0) {
-          return json4;
+          return json5;
         }
         for (const [key2, value] of this.values) {
-          json4 = json4.replace(key2, value);
+          json5 = json5.replace(key2, value);
         }
-        return json4;
+        return json5;
       }
     };
   }
@@ -11682,8 +11682,8 @@ var init_JsonShapeSerializer = __esm({
         super();
         this.settings = settings;
       }
-      write(schema23, value) {
-        this.rootSchema = NormalizedSchema.of(schema23);
+      write(schema24, value) {
+        this.rootSchema = NormalizedSchema.of(schema24);
         this.buffer = this._write(this.rootSchema, value);
       }
       flush() {
@@ -11699,15 +11699,15 @@ var init_JsonShapeSerializer = __esm({
         }
         return this.buffer;
       }
-      writeDiscriminatedDocument(schema23, value) {
-        this.write(schema23, value);
+      writeDiscriminatedDocument(schema24, value) {
+        this.write(schema24, value);
         if (typeof this.buffer === "object") {
-          this.buffer.__type = NormalizedSchema.of(schema23).getName(true);
+          this.buffer.__type = NormalizedSchema.of(schema24).getName(true);
         }
       }
-      _write(schema23, value, container) {
+      _write(schema24, value, container) {
         const isObject3 = value !== null && typeof value === "object";
-        const ns = NormalizedSchema.of(schema23);
+        const ns = NormalizedSchema.of(schema24);
         if (isObject3) {
           if (ns.isStructSchema()) {
             const record = value;
@@ -17757,7 +17757,7 @@ var init_ProtocolLib = __esm({
         try {
           return registry.getSchema(errorName);
         } catch (e5) {
-          return registry.find((schema23) => NormalizedSchema.of(schema23).getMergedTraits().awsQueryError?.[0] === errorName);
+          return registry.find((schema24) => NormalizedSchema.of(schema24).getMergedTraits().awsQueryError?.[0] === errorName);
         }
       }
     };
@@ -18294,8 +18294,8 @@ var init_XmlShapeDeserializer = __esm({
         this.serdeContext = serdeContext;
         this.stringDeserializer.setSerdeContext(serdeContext);
       }
-      read(schema23, bytes, key2) {
-        const ns = NormalizedSchema.of(schema23);
+      read(schema24, bytes, key2) {
+        const ns = NormalizedSchema.of(schema24);
         const memberSchemas = ns.getMemberSchemas();
         const isEventPayload = ns.isStructSchema() && ns.isMemberSchema() && !!Object.values(memberSchemas).find((memberNs) => {
           return !!memberNs.getMemberTraits().eventPayload;
@@ -18313,7 +18313,7 @@ var init_XmlShapeDeserializer = __esm({
         }
         const xmlString = (this.serdeContext?.utf8Encoder ?? toUtf8)(bytes);
         const parsedObject = this.parseXml(xmlString);
-        return this.readSchema(schema23, key2 ? parsedObject[key2] : parsedObject);
+        return this.readSchema(schema24, key2 ? parsedObject[key2] : parsedObject);
       }
       readSchema(_schema, value) {
         const ns = NormalizedSchema.of(_schema);
@@ -18443,11 +18443,11 @@ var init_QueryShapeSerializer = __esm({
         super();
         this.settings = settings;
       }
-      write(schema23, value, prefix = "") {
+      write(schema24, value, prefix = "") {
         if (this.buffer === void 0) {
           this.buffer = "";
         }
-        const ns = NormalizedSchema.of(schema23);
+        const ns = NormalizedSchema.of(schema24);
         if (prefix && !prefix.endsWith(".")) {
           prefix += ".";
         }
@@ -18784,8 +18784,8 @@ var init_XmlShapeSerializer = __esm({
         super();
         this.settings = settings;
       }
-      write(schema23, value) {
-        const ns = NormalizedSchema.of(schema23);
+      write(schema24, value) {
+        const ns = NormalizedSchema.of(schema24);
         if (ns.isStringSchema() && typeof value === "string") {
           this.stringBuffer = value;
         } else if (ns.isBlobSchema()) {
@@ -37231,17 +37231,17 @@ var simpleRulesByAnnotation = {};
 simpleRules.forEach((rule) => {
   simpleRulesByAnnotation[rule.annotation] = rule;
 });
-var untransformValue = (json4, type, superJson) => {
+var untransformValue = (json5, type, superJson) => {
   if (isArray(type)) {
     switch (type[0]) {
       case "symbol":
-        return symbolRule.untransform(json4, type, superJson);
+        return symbolRule.untransform(json5, type, superJson);
       case "class":
-        return classRule.untransform(json4, type, superJson);
+        return classRule.untransform(json5, type, superJson);
       case "custom":
-        return customRule.untransform(json4, type, superJson);
+        return customRule.untransform(json5, type, superJson);
       case "typed-array":
-        return typedArrayRule.untransform(json4, type, superJson);
+        return typedArrayRule.untransform(json5, type, superJson);
       default:
         throw new Error("Unknown transformation: " + type);
     }
@@ -37250,7 +37250,7 @@ var untransformValue = (json4, type, superJson) => {
     if (!transformation) {
       throw new Error("Unknown transformation: " + type);
     }
-    return transformation.untransform(json4, superJson);
+    return transformation.untransform(json5, superJson);
   }
 };
 
@@ -37601,8 +37601,8 @@ var SuperJSON = class {
     return res;
   }
   deserialize(payload) {
-    const { json: json4, meta } = payload;
-    let result = copy(json4);
+    const { json: json5, meta } = payload;
+    let result = copy(json5);
     if (meta?.values) {
       result = applyValueAnnotations(result, meta.values, this);
     }
@@ -37769,10 +37769,10 @@ var CreateSchemaNode = freeze({
   is(node) {
     return node.kind === "CreateSchemaNode";
   },
-  create(schema23, params) {
+  create(schema24, params) {
     return freeze({
       kind: "CreateSchemaNode",
-      schema: IdentifierNode.create(schema23),
+      schema: IdentifierNode.create(schema24),
       ...params
     });
   },
@@ -37840,10 +37840,10 @@ var SchemableIdentifierNode = freeze({
       identifier: IdentifierNode.create(identifier)
     });
   },
-  createWithSchema(schema23, identifier) {
+  createWithSchema(schema24, identifier) {
     return freeze({
       kind: "SchemableIdentifierNode",
-      schema: IdentifierNode.create(schema23),
+      schema: IdentifierNode.create(schema24),
       identifier: IdentifierNode.create(identifier)
     });
   }
@@ -37874,10 +37874,10 @@ var DropSchemaNode = freeze({
   is(node) {
     return node.kind === "DropSchemaNode";
   },
-  create(schema23, params) {
+  create(schema24, params) {
     return freeze({
       kind: "DropSchemaNode",
-      schema: IdentifierNode.create(schema23),
+      schema: IdentifierNode.create(schema24),
       ...params
     });
   },
@@ -37934,10 +37934,10 @@ var TableNode = freeze({
       table: SchemableIdentifierNode.create(table2)
     });
   },
-  createWithSchema(schema23, table2) {
+  createWithSchema(schema24, table2) {
     return freeze({
       kind: "TableNode",
-      table: SchemableIdentifierNode.createWithSchema(schema23, table2)
+      table: SchemableIdentifierNode.createWithSchema(schema24, table2)
     });
   }
 });
@@ -38440,8 +38440,8 @@ function parseOrderedColumnName(column) {
   }
 }
 function parseStringReferenceWithTableAndSchema(parts) {
-  const [schema23, table2, column] = parts;
-  return ReferenceNode.create(ColumnNode.create(column), TableNode.createWithSchema(schema23, table2));
+  const [schema24, table2, column] = parts;
+  return ReferenceNode.create(ColumnNode.create(column), TableNode.createWithSchema(schema24, table2));
 }
 function parseStringReferenceWithTable(parts) {
   const [table2, column] = parts;
@@ -41876,9 +41876,9 @@ var WithSchemaTransformer = class extends OperationNodeTransformer {
   #schema;
   #schemableIds = /* @__PURE__ */ new Set();
   #ctes = /* @__PURE__ */ new Set();
-  constructor(schema23) {
+  constructor(schema24) {
     super();
-    this.#schema = schema23;
+    this.#schema = schema24;
   }
   transformNodeImpl(node) {
     if (!this.#isRootOperationNode(node)) {
@@ -41979,8 +41979,8 @@ var WithSchemaTransformer = class extends OperationNodeTransformer {
 // node_modules/kysely/dist/esm/plugin/with-schema/with-schema-plugin.js
 var WithSchemaPlugin = class {
   #transformer;
-  constructor(schema23) {
-    this.#transformer = new WithSchemaTransformer(schema23);
+  constructor(schema24) {
+    this.#transformer = new WithSchemaTransformer(schema24);
   }
   transformQuery(args) {
     return this.#transformer.transformNode(args.node);
@@ -42249,10 +42249,10 @@ var QueryCreator = class _QueryCreator {
    * select "p"."name" from "mammals"."pet" as "p"
    * ```
    */
-  withSchema(schema23) {
+  withSchema(schema24) {
     return new _QueryCreator({
       ...this.#props,
-      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema23))
+      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema24))
     });
   }
 };
@@ -43630,8 +43630,8 @@ function createExpressionBuilder(executor = NOOP_QUERY_EXECUTOR) {
         return new ExpressionWrapper(ParensNode.create(node));
       }
     },
-    withSchema(schema23) {
-      return createExpressionBuilder(executor.withPluginAtFront(new WithSchemaPlugin(schema23)));
+    withSchema(schema24) {
+      return createExpressionBuilder(executor.withPluginAtFront(new WithSchemaPlugin(schema24)));
     }
   });
   eb.fn = createFunctionModule();
@@ -43690,8 +43690,8 @@ function parseAliasedTable(from) {
 function parseTable(from) {
   const SCHEMA_SEPARATOR = ".";
   if (from.includes(SCHEMA_SEPARATOR)) {
-    const [schema23, table2] = from.split(SCHEMA_SEPARATOR).map(trim2);
-    return TableNode.createWithSchema(schema23, table2);
+    const [schema24, table2] = from.split(SCHEMA_SEPARATOR).map(trim2);
+    return TableNode.createWithSchema(schema24, table2);
   } else {
     return TableNode.create(from);
   }
@@ -45730,11 +45730,11 @@ var SchemaModule = class _SchemaModule {
    *   .execute()
    * ```
    */
-  createSchema(schema23) {
+  createSchema(schema24) {
     return new CreateSchemaBuilder({
       queryId: createQueryId(),
       executor: this.#executor,
-      node: CreateSchemaNode.create(schema23)
+      node: CreateSchemaNode.create(schema24)
     });
   }
   /**
@@ -45748,11 +45748,11 @@ var SchemaModule = class _SchemaModule {
    *   .execute()
    * ```
    */
-  dropSchema(schema23) {
+  dropSchema(schema24) {
     return new DropSchemaBuilder({
       queryId: createQueryId(),
       executor: this.#executor,
-      node: DropSchemaNode.create(schema23)
+      node: DropSchemaNode.create(schema24)
     });
   }
   /**
@@ -45870,8 +45870,8 @@ var SchemaModule = class _SchemaModule {
   /**
    * See {@link QueryCreator.withSchema}
    */
-  withSchema(schema23) {
-    return new _SchemaModule(this.#executor.withPluginAtFront(new WithSchemaPlugin(schema23)));
+  withSchema(schema24) {
+    return new _SchemaModule(this.#executor.withPluginAtFront(new WithSchemaPlugin(schema24)));
   }
 };
 
@@ -46406,10 +46406,10 @@ var Kysely = class _Kysely extends QueryCreator {
   /**
    * @override
    */
-  withSchema(schema23) {
+  withSchema(schema24) {
     return new _Kysely({
       ...this.#props,
-      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema23))
+      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema24))
     });
   }
   /**
@@ -46515,10 +46515,10 @@ var Transaction = class _Transaction extends Kysely {
   /**
    * @override
    */
-  withSchema(schema23) {
+  withSchema(schema24) {
     return new _Transaction({
       ...this.#props,
-      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema23))
+      executor: this.#props.executor.withPluginAtFront(new WithSchemaPlugin(schema24))
     });
   }
   withTables() {
@@ -49290,7 +49290,7 @@ function Connection(options, queues = {}, { onopen = noop2, onend = noop2, onclo
         break;
       }
       try {
-        handle31(incoming.subarray(0, length + 1));
+        handle32(incoming.subarray(0, length + 1));
       } catch (e5) {
         query && (query.cursorFn || query.describeFirst) && write(Sync);
         errored(e5);
@@ -49397,7 +49397,7 @@ function Connection(options, queues = {}, { onopen = noop2, onend = noop2, onclo
     delay = (typeof backoff2 === "function" ? backoff2(options.shared.retries) : backoff2) * 1e3;
     onclose(connection2, Errors.connection("CONNECTION_CLOSED", options, socket));
   }
-  function handle31(xs, x = xs[0]) {
+  function handle32(xs, x = xs[0]) {
     (x === 68 ? DataRow : (
       // D
       x === 100 ? CopyData : (
@@ -49983,13 +49983,13 @@ function Subscribe(postgres2, options) {
     }
     function data(x2) {
       if (x2[0] === 119) {
-        parse3(x2.subarray(25), state3, sql3.options.parsers, handle31, options.transform);
+        parse3(x2.subarray(25), state3, sql3.options.parsers, handle32, options.transform);
       } else if (x2[0] === 107 && x2[17]) {
         state3.lsn = x2.subarray(1, 9);
         pong();
       }
     }
-    function handle31(a5, b6) {
+    function handle32(a5, b6) {
       const path = b6.relation.schema + "." + b6.relation.table;
       call("*", a5, b6);
       call("*:" + path, a5, b6);
@@ -50013,7 +50013,7 @@ function Subscribe(postgres2, options) {
 function Time(x) {
   return new Date(Date.UTC(2e3, 0, 1) + Number(x / BigInt(1e3)));
 }
-function parse3(x, state2, parsers2, handle31, transform) {
+function parse3(x, state2, parsers2, handle32, transform) {
   const char = (acc, [k5, v]) => (acc[k5.charCodeAt(0)] = v, acc);
   Object.entries({
     R: (x2) => {
@@ -50052,7 +50052,7 @@ function parse3(x, state2, parsers2, handle31, transform) {
       let i5 = 1;
       const relation = state2[x2.readUInt32BE(i5)];
       const { row } = tuples(x2, relation.columns, i5 += 7, transform);
-      handle31(row, {
+      handle32(row, {
         command: "insert",
         relation
       });
@@ -50062,7 +50062,7 @@ function parse3(x, state2, parsers2, handle31, transform) {
       const relation = state2[x2.readUInt32BE(i5)];
       i5 += 4;
       const key2 = x2[i5] === 75;
-      handle31(
+      handle32(
         key2 || x2[i5] === 79 ? tuples(x2, relation.columns, i5 += 3, transform).row : null,
         {
           command: "delete",
@@ -50079,7 +50079,7 @@ function parse3(x, state2, parsers2, handle31, transform) {
       const xs = key2 || x2[i5] === 79 ? tuples(x2, relation.columns, i5 += 3, transform) : null;
       xs && (i5 = xs.i);
       const { row } = tuples(x2, relation.columns, i5 + 3, transform);
-      handle31(row, {
+      handle32(row, {
         command: "update",
         relation,
         key: key2,
@@ -50235,7 +50235,7 @@ function Postgres(a5, b6) {
       unsafe,
       notify,
       array,
-      json: json4,
+      json: json5,
       file
     });
     return sql3;
@@ -50392,7 +50392,7 @@ function Postgres(a5, b6) {
     queue === open ? c5.idleTimer.start() : c5.idleTimer.cancel();
     return c5;
   }
-  function json4(x) {
+  function json5(x) {
     return new Parameter(x, 3802);
   }
   function array(x, type) {
@@ -51771,8 +51771,8 @@ var ZodIssueCode = util.arrayToEnum([
   "not_finite"
 ]);
 var quotelessJson = (obj) => {
-  const json4 = JSON.stringify(obj, null, 2);
-  return json4.replace(/"([^"]+)":/g, "$1:");
+  const json5 = JSON.stringify(obj, null, 2);
+  return json5.replace(/"([^"]+)":/g, "$1:");
 };
 var ZodError = class _ZodError extends Error {
   get errors() {
@@ -53837,9 +53837,9 @@ var ZodArray = class _ZodArray extends ZodType {
     return this.min(1, message2);
   }
 };
-ZodArray.create = (schema23, params) => {
+ZodArray.create = (schema24, params) => {
   return new ZodArray({
-    type: schema23,
+    type: schema24,
     minLength: null,
     maxLength: null,
     exactLength: null,
@@ -53847,30 +53847,30 @@ ZodArray.create = (schema23, params) => {
     ...processCreateParams(params)
   });
 };
-function deepPartialify(schema23) {
-  if (schema23 instanceof ZodObject) {
+function deepPartialify(schema24) {
+  if (schema24 instanceof ZodObject) {
     const newShape = {};
-    for (const key2 in schema23.shape) {
-      const fieldSchema = schema23.shape[key2];
+    for (const key2 in schema24.shape) {
+      const fieldSchema = schema24.shape[key2];
       newShape[key2] = ZodOptional.create(deepPartialify(fieldSchema));
     }
     return new ZodObject({
-      ...schema23._def,
+      ...schema24._def,
       shape: () => newShape
     });
-  } else if (schema23 instanceof ZodArray) {
+  } else if (schema24 instanceof ZodArray) {
     return new ZodArray({
-      ...schema23._def,
-      type: deepPartialify(schema23.element)
+      ...schema24._def,
+      type: deepPartialify(schema24.element)
     });
-  } else if (schema23 instanceof ZodOptional) {
-    return ZodOptional.create(deepPartialify(schema23.unwrap()));
-  } else if (schema23 instanceof ZodNullable) {
-    return ZodNullable.create(deepPartialify(schema23.unwrap()));
-  } else if (schema23 instanceof ZodTuple) {
-    return ZodTuple.create(schema23.items.map((item) => deepPartialify(item)));
+  } else if (schema24 instanceof ZodOptional) {
+    return ZodOptional.create(deepPartialify(schema24.unwrap()));
+  } else if (schema24 instanceof ZodNullable) {
+    return ZodNullable.create(deepPartialify(schema24.unwrap()));
+  } else if (schema24 instanceof ZodTuple) {
+    return ZodTuple.create(schema24.items.map((item) => deepPartialify(item)));
   } else {
-    return schema23;
+    return schema24;
   }
 }
 var ZodObject = class _ZodObject extends ZodType {
@@ -54086,8 +54086,8 @@ var ZodObject = class _ZodObject extends ZodType {
   //   }) as any;
   //   return merged;
   // }
-  setKey(key2, schema23) {
-    return this.augment({ [key2]: schema23 });
+  setKey(key2, schema24) {
+    return this.augment({ [key2]: schema24 });
   }
   // merge<Incoming extends AnyZodObject>(
   //   merging: Incoming
@@ -54533,10 +54533,10 @@ var ZodTuple = class _ZodTuple extends ZodType {
       status.dirty();
     }
     const items = [...ctx.data].map((item, itemIndex) => {
-      const schema23 = this._def.items[itemIndex] || this._def.rest;
-      if (!schema23)
+      const schema24 = this._def.items[itemIndex] || this._def.rest;
+      if (!schema24)
         return null;
-      return schema23._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
+      return schema24._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
     }).filter((x) => !!x);
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
@@ -55050,9 +55050,9 @@ var ZodPromise = class extends ZodType {
     }));
   }
 };
-ZodPromise.create = (schema23, params) => {
+ZodPromise.create = (schema24, params) => {
   return new ZodPromise({
-    type: schema23,
+    type: schema24,
     typeName: ZodFirstPartyTypeKind.ZodPromise,
     ...processCreateParams(params)
   });
@@ -55180,17 +55180,17 @@ var ZodEffects = class extends ZodType {
     util.assertNever(effect);
   }
 };
-ZodEffects.create = (schema23, effect, params) => {
+ZodEffects.create = (schema24, effect, params) => {
   return new ZodEffects({
-    schema: schema23,
+    schema: schema24,
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     effect,
     ...processCreateParams(params)
   });
 };
-ZodEffects.createWithPreprocess = (preprocess, schema23, params) => {
+ZodEffects.createWithPreprocess = (preprocess, schema24, params) => {
   return new ZodEffects({
-    schema: schema23,
+    schema: schema24,
     effect: { type: "preprocess", transform: preprocess },
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     ...processCreateParams(params)
@@ -55676,8 +55676,8 @@ var schema2 = external_exports.object({
 import { randomBytes } from "crypto";
 async function handle2(request) {
   try {
-    const json4 = SuperJSON.parse(await request.text());
-    const { tempToken } = schema2.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const { tempToken } = schema2.parse(json5);
     const tempSession = await db.selectFrom("sessions").selectAll().where("id", "=", tempToken).limit(1).executeTakeFirst();
     if (!tempSession) {
       return new Response(
@@ -57582,8 +57582,8 @@ function safeToDate(value) {
 }
 async function handle4(request) {
   try {
-    const json4 = SuperJSON.parse(await request.text());
-    const { email, password } = schema4.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const { email, password } = schema4.parse(json5);
     const normalizedEmail = email.toLowerCase();
     const now = /* @__PURE__ */ new Date();
     const windowStart = new Date(
@@ -58695,8 +58695,8 @@ async function generatePasswordHash(password) {
 // endpoints/auth/register_with_password_POST.ts
 async function handle8(request) {
   try {
-    const json4 = SuperJSON.parse(await request.text());
-    const { email, password, displayName } = schema7.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const { email, password, displayName } = schema7.parse(json5);
     const existingUser = await db.selectFrom("users").select("id").where("email", "=", email).limit(1).execute();
     if (existingUser.length > 0) {
       return new Response(
@@ -59308,15 +59308,113 @@ async function handle16(request) {
   }
 }
 
+// endpoints/feedback/send_POST.ts
+var send_POST_exports = {};
+__export(send_POST_exports, {
+  handle: () => handle17
+});
+
+// endpoints/feedback/send_POST.schema.ts
+var FEEDBACK_KINDS = ["bug", "idea", "other"];
+var schema11 = external_exports.object({
+  kind: external_exports.enum(FEEDBACK_KINDS),
+  message: external_exports.string().trim().min(5, "Please write a few words about it").max(4e3, "That is too long, please keep it under 4000 characters"),
+  // Only needed when the sender is not logged in.
+  contactEmail: external_exports.string().trim().email("Enter a valid email address").optional().or(external_exports.literal("")),
+  page: external_exports.string().max(300).optional()
+});
+
+// endpoints/feedback/send_POST.ts
+var MAX_PER_HOUR_PER_USER = 10;
+var MAX_PER_HOUR_ANONYMOUS = 30;
+var LABELS = { bug: "Something is broken", idea: "Idea", other: "Other" };
+function json4(body, status = 200) {
+  return new Response(SuperJSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
+}
+function esc(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+async function handle17(request) {
+  let input;
+  try {
+    input = schema11.parse(SuperJSON.parse(await request.text()));
+  } catch (error2) {
+    const message2 = error2 instanceof Error ? error2.message : "";
+    return json4({ message: message2 && message2.length <= 160 ? message2 : "Please check what you wrote and try again" }, 400);
+  }
+  let user = null;
+  try {
+    const session = await getServerUserSession(request);
+    user = session.user;
+  } catch {
+    user = null;
+  }
+  const contactEmail = user?.email ?? (input.contactEmail || null);
+  if (!user && !contactEmail) {
+    return json4({ message: "Add your email so we can reply to you" }, 400);
+  }
+  try {
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1e3);
+    let query = db.selectFrom("feedback").select("id").where("createdAt", ">=", hourAgo);
+    query = user ? query.where("userId", "=", user.id) : query.where("userId", "is", null);
+    const recent = await query.execute();
+    if (recent.length >= (user ? MAX_PER_HOUR_PER_USER : MAX_PER_HOUR_ANONYMOUS)) {
+      return json4({ message: "You have sent a lot of feedback in the last hour. Please try again later." }, 429);
+    }
+    const userAgent = (request.headers.get("user-agent") || "").slice(0, 300);
+    await db.insertInto("feedback").values({
+      userId: user?.id ?? null,
+      kind: input.kind,
+      message: input.message,
+      contactEmail,
+      page: input.page ?? null,
+      userAgent
+    }).execute();
+    const to = process.env.FEEDBACK_TO;
+    if (to) {
+      try {
+        const who = user ? `${user.displayName} (${user.email})` : `Not signed in (${contactEmail})`;
+        const label = LABELS[input.kind] ?? input.kind;
+        await sendEmail({
+          to,
+          subject: `ClassPresenter feedback: ${label}`,
+          text: `${label}
+From: ${who}
+Page: ${input.page ?? "unknown"}
+Device: ${userAgent}
+
+${input.message}`,
+          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;color:#14121F">
+  <h3 style="margin:0 0 8px;color:#6A47DB">${esc(label)}</h3>
+  <p style="margin:0 0 4px"><b>From:</b> ${esc(who)}</p>
+  <p style="margin:0 0 4px"><b>Page:</b> ${esc(input.page ?? "unknown")}</p>
+  <p style="margin:0 0 12px;color:#666"><b>Device:</b> ${esc(userAgent)}</p>
+  <p style="white-space:pre-wrap;background:#F3EFFE;border-radius:10px;padding:12px">${esc(input.message)}</p>
+</div>`
+        });
+      } catch (mailError) {
+        console.error("feedback email failed:", mailError);
+      }
+    }
+    return json4({ ok: true });
+  } catch (error2) {
+    console.error("feedback failed:", error2);
+    return json4({ message: "Could not send your feedback. Please try again." }, 500);
+  }
+}
+
 // endpoints/presentations/audio_presign_POST.ts
 var audio_presign_POST_exports = {};
 __export(audio_presign_POST_exports, {
-  handle: () => handle17
+  handle: () => handle18
 });
 
 // endpoints/presentations/audio_presign_POST.schema.ts
 var MAX_AUDIO_BYTES = 20 * 1024 * 1024;
-var schema11 = external_exports.object({
+var schema12 = external_exports.object({
   presentationId: external_exports.string().min(1),
   // null = one track for the whole presentation, rather than a single slide.
   slideIndex: external_exports.number().int().min(0).nullable(),
@@ -59328,11 +59426,11 @@ var schema11 = external_exports.object({
 });
 
 // endpoints/presentations/audio_presign_POST.ts
-async function handle17(request) {
+async function handle18(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json4 = SuperJSON.parse(await request.text());
-    const input = schema11.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const input = schema12.parse(json5);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59379,20 +59477,20 @@ async function handle17(request) {
 // endpoints/presentations/delete_POST.ts
 var delete_POST_exports = {};
 __export(delete_POST_exports, {
-  handle: () => handle18
+  handle: () => handle19
 });
 
 // endpoints/presentations/delete_POST.schema.ts
-var schema12 = external_exports.object({
+var schema13 = external_exports.object({
   presentationId: external_exports.string().min(1)
 });
 
 // endpoints/presentations/delete_POST.ts
-async function handle18(request) {
+async function handle19(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json4 = SuperJSON.parse(await request.text());
-    const input = schema12.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const input = schema13.parse(json5);
     const presentation = await db.selectFrom("presentations").select(["id", "userId", "storagePath", "audioPath"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59445,11 +59543,11 @@ async function handle18(request) {
 // endpoints/presentations/detail_GET.ts
 var detail_GET_exports = {};
 __export(detail_GET_exports, {
-  handle: () => handle19
+  handle: () => handle20
 });
 
 // endpoints/presentations/detail_GET.schema.ts
-var schema13 = external_exports.object({
+var schema14 = external_exports.object({
   presentationId: external_exports.string().min(1)
 });
 
@@ -59461,11 +59559,11 @@ function toNum2(value) {
   if (typeof value === "string") return Number(value);
   return 0;
 }
-async function handle19(request) {
+async function handle20(request) {
   try {
     const { user } = await getServerUserSession(request);
     const url = new URL(request.url);
-    const input = schema13.parse({ presentationId: url.searchParams.get("presentationId") ?? "" });
+    const input = schema14.parse({ presentationId: url.searchParams.get("presentationId") ?? "" });
     const presentation = await db.selectFrom("presentations").select([
       "id",
       "userId",
@@ -59558,7 +59656,7 @@ async function handle19(request) {
 // endpoints/presentations/list_GET.ts
 var list_GET_exports = {};
 __export(list_GET_exports, {
-  handle: () => handle20
+  handle: () => handle21
 });
 function toNum3(value) {
   if (typeof value === "number") return value;
@@ -59566,7 +59664,7 @@ function toNum3(value) {
   if (typeof value === "string") return Number(value);
   return 0;
 }
-async function handle20(request) {
+async function handle21(request) {
   try {
     const { user } = await getServerUserSession(request);
     const rows = await db.selectFrom("presentations").select([
@@ -59642,20 +59740,20 @@ async function handle20(request) {
 // endpoints/presentations/mark_presented_POST.ts
 var mark_presented_POST_exports = {};
 __export(mark_presented_POST_exports, {
-  handle: () => handle21
+  handle: () => handle22
 });
 
 // endpoints/presentations/mark_presented_POST.schema.ts
-var schema14 = external_exports.object({
+var schema15 = external_exports.object({
   presentationId: external_exports.string().min(1)
 });
 
 // endpoints/presentations/mark_presented_POST.ts
-async function handle21(request) {
+async function handle22(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json4 = SuperJSON.parse(await request.text());
-    const input = schema14.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const input = schema15.parse(json5);
     const now = /* @__PURE__ */ new Date();
     const result = await db.updateTable("presentations").set({ lastPresentedAt: now }).where("id", "=", input.presentationId).where("userId", "=", user.id).executeTakeFirst();
     if (Number(result.numUpdatedRows ?? 0) === 0) {
@@ -59681,18 +59779,18 @@ async function handle21(request) {
 // endpoints/presentations/original_url_GET.ts
 var original_url_GET_exports = {};
 __export(original_url_GET_exports, {
-  handle: () => handle22
+  handle: () => handle23
 });
 
 // endpoints/presentations/original_url_GET.schema.ts
-var schema15 = external_exports.object({ presentationId: external_exports.string().min(1) });
+var schema16 = external_exports.object({ presentationId: external_exports.string().min(1) });
 
 // endpoints/presentations/original_url_GET.ts
-async function handle22(request) {
+async function handle23(request) {
   try {
     const { user } = await getServerUserSession(request);
     const url = new URL(request.url);
-    const input = schema15.parse({ presentationId: url.searchParams.get("presentationId") ?? "" });
+    const input = schema16.parse({ presentationId: url.searchParams.get("presentationId") ?? "" });
     const p3 = await db.selectFrom("presentations").select(["userId", "sourceType", "storagePath", "originalFileName", "slideCount"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!p3 || p3.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59734,20 +59832,20 @@ async function handle22(request) {
 // endpoints/presentations/rebuild_complete_POST.ts
 var rebuild_complete_POST_exports = {};
 __export(rebuild_complete_POST_exports, {
-  handle: () => handle23
+  handle: () => handle24
 });
 
 // endpoints/presentations/rebuild_complete_POST.schema.ts
-var schema16 = external_exports.object({
+var schema17 = external_exports.object({
   presentationId: external_exports.string().min(1),
   slides: external_exports.array(external_exports.object({ slideIndex: external_exports.number().int().min(0), thumbnailSizeBytes: external_exports.number().int().positive() })).min(1).max(500)
 });
 
 // endpoints/presentations/rebuild_complete_POST.ts
-async function handle23(request) {
+async function handle24(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const input = schema16.parse(SuperJSON.parse(await request.text()));
+    const input = schema17.parse(SuperJSON.parse(await request.text()));
     const p3 = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!p3 || p3.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59778,11 +59876,11 @@ async function handle23(request) {
 // endpoints/presentations/set_presentation_audio_POST.ts
 var set_presentation_audio_POST_exports = {};
 __export(set_presentation_audio_POST_exports, {
-  handle: () => handle24
+  handle: () => handle25
 });
 
 // endpoints/presentations/set_presentation_audio_POST.schema.ts
-var schema17 = external_exports.object({
+var schema18 = external_exports.object({
   presentationId: external_exports.string().min(1),
   // null clears the presentation-wide music.
   audioPath: external_exports.string().min(1).nullable(),
@@ -59791,11 +59889,11 @@ var schema17 = external_exports.object({
 });
 
 // endpoints/presentations/set_presentation_audio_POST.ts
-async function handle24(request) {
+async function handle25(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json4 = SuperJSON.parse(await request.text());
-    const input = schema17.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const input = schema18.parse(json5);
     const presentation = await db.selectFrom("presentations").select(["id", "userId", "audioPath"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59833,11 +59931,11 @@ async function handle24(request) {
 // endpoints/presentations/set_slide_audio_POST.ts
 var set_slide_audio_POST_exports = {};
 __export(set_slide_audio_POST_exports, {
-  handle: () => handle25
+  handle: () => handle26
 });
 
 // endpoints/presentations/set_slide_audio_POST.schema.ts
-var schema18 = external_exports.object({
+var schema19 = external_exports.object({
   presentationId: external_exports.string().min(1),
   slideIndex: external_exports.number().int().min(0),
   // null clears the slide's music.
@@ -59847,11 +59945,11 @@ var schema18 = external_exports.object({
 });
 
 // endpoints/presentations/set_slide_audio_POST.ts
-async function handle25(request) {
+async function handle26(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json4 = SuperJSON.parse(await request.text());
-    const input = schema18.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const input = schema19.parse(json5);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59896,11 +59994,11 @@ async function handle25(request) {
 // endpoints/presentations/thumbnails_presign_POST.ts
 var thumbnails_presign_POST_exports = {};
 __export(thumbnails_presign_POST_exports, {
-  handle: () => handle26
+  handle: () => handle27
 });
 
 // endpoints/presentations/thumbnails_presign_POST.schema.ts
-var schema19 = external_exports.object({
+var schema20 = external_exports.object({
   presentationId: external_exports.string().min(1),
   slides: external_exports.array(
     external_exports.object({
@@ -59916,11 +60014,11 @@ var schema19 = external_exports.object({
 });
 
 // endpoints/presentations/thumbnails_presign_POST.ts
-async function handle26(request) {
+async function handle27(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json4 = SuperJSON.parse(await request.text());
-    const input = schema19.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const input = schema20.parse(json5);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -59988,13 +60086,13 @@ async function handle26(request) {
 // endpoints/presentations/update_timers_POST.ts
 var update_timers_POST_exports = {};
 __export(update_timers_POST_exports, {
-  handle: () => handle27
+  handle: () => handle28
 });
 
 // endpoints/presentations/update_timers_POST.schema.ts
 var GLOBAL_TIMER_MODES = ["elapsed", "countdown", "off"];
 var MAX_GLOBAL_COUNTDOWN_SECONDS = 24 * 60 * 60;
-var schema20 = external_exports.object({
+var schema21 = external_exports.object({
   presentationId: external_exports.string().min(1),
   autoAdvance: external_exports.boolean().optional(),
   // "elapsed" counts up from zero; "countdown" counts down from a set time; "off" hides the
@@ -60014,11 +60112,11 @@ var schema20 = external_exports.object({
 });
 
 // endpoints/presentations/update_timers_POST.ts
-async function handle27(request) {
+async function handle28(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json4 = SuperJSON.parse(await request.text());
-    const input = schema20.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const input = schema21.parse(json5);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -60068,11 +60166,11 @@ async function handle27(request) {
 // endpoints/presentations/upload_complete_POST.ts
 var upload_complete_POST_exports = {};
 __export(upload_complete_POST_exports, {
-  handle: () => handle28
+  handle: () => handle29
 });
 
 // endpoints/presentations/upload_complete_POST.schema.ts
-var schema21 = external_exports.object({
+var schema22 = external_exports.object({
   presentationId: external_exports.string().min(1),
   fileSizeBytes: external_exports.number().int().nonnegative(),
   slides: external_exports.array(
@@ -60085,11 +60183,11 @@ var schema21 = external_exports.object({
 });
 
 // endpoints/presentations/upload_complete_POST.ts
-async function handle28(request) {
+async function handle29(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json4 = SuperJSON.parse(await request.text());
-    const input = schema21.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const input = schema22.parse(json5);
     const presentation = await db.selectFrom("presentations").select(["id", "userId"]).where("id", "=", input.presentationId).executeTakeFirst();
     if (!presentation || presentation.userId !== user.id) {
       return new Response(SuperJSON.stringify({ error: "Presentation not found" }), {
@@ -60137,12 +60235,12 @@ async function handle28(request) {
 // endpoints/presentations/upload_init_POST.ts
 var upload_init_POST_exports = {};
 __export(upload_init_POST_exports, {
-  handle: () => handle29
+  handle: () => handle30
 });
 
 // endpoints/presentations/upload_init_POST.schema.ts
 var uploadSourceTypes = ["pptx", "pdf"];
-var schema22 = external_exports.object({
+var schema23 = external_exports.object({
   title: external_exports.string().min(1).max(300),
   originalFileName: external_exports.string().min(1).max(300),
   sourceType: external_exports.enum(uploadSourceTypes),
@@ -60152,11 +60250,11 @@ var schema22 = external_exports.object({
 
 // endpoints/presentations/upload_init_POST.ts
 var ESTIMATED_THUMBNAIL_BYTES_PER_FILE = 2 * 1024 * 1024;
-async function handle29(request) {
+async function handle30(request) {
   try {
     const { user } = await getServerUserSession(request);
-    const json4 = SuperJSON.parse(await request.text());
-    const input = schema22.parse(json4);
+    const json5 = SuperJSON.parse(await request.text());
+    const input = schema23.parse(json5);
     await assertStorageAvailable(
       user.id,
       input.fileSizeBytes,
@@ -60214,9 +60312,9 @@ async function handle29(request) {
 // endpoints/storage/usage_GET.ts
 var usage_GET_exports = {};
 __export(usage_GET_exports, {
-  handle: () => handle30
+  handle: () => handle31
 });
-async function handle30(request) {
+async function handle31(request) {
   try {
     const { user } = await getServerUserSession(request);
     const usage = await reconcileUserStorage(user.id);
@@ -60251,6 +60349,7 @@ var routes = {
   "POST /canva/disconnect": disconnect_POST_exports,
   "POST /canva/import": import_POST_exports,
   "GET /canva/status": status_GET_exports,
+  "POST /feedback/send": send_POST_exports,
   "POST /presentations/audio_presign": audio_presign_POST_exports,
   "POST /presentations/delete": delete_POST_exports,
   "GET /presentations/detail": detail_GET_exports,

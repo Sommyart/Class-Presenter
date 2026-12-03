@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { usePwaInstall } from "../helpers/usePwaInstall";
 import { ThemeModeSwitch } from "./ThemeModeSwitch";
 import { Button } from "./Button";
+import { FeedbackButton } from "./FeedbackDialog";
 import { useAuth } from "../helpers/useAuth";
 import styles from "./AppShell.module.css";
 
@@ -64,10 +65,11 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
                   : install()
               }
             >
-              <Download className={styles.logoutIcon} />
+              <Download className={styles.downloadIcon} />
               Install app
             </Button>
           )}
+          <FeedbackButton className={styles.feedbackBtn} />
           {displayName && <span className={styles.userName}>{displayName}</span>}
           <div className={styles.sidebarFooterRow}>
             <ThemeModeSwitch />

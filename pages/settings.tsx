@@ -37,7 +37,7 @@ export default function SettingsPage() {
   const [warningsEnabled, setWarningsEnabled] = useState(true);
 
   const handleSave = () => {
-    toast("Settings saved — defaults apply the next time you present.");
+    toast("Settings saved, defaults apply the next time you present.");
   };
 
   return (

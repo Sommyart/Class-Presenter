@@ -109,6 +109,18 @@
   justify-content: space-between;
 }
 
+.downloadIcon {
+  width: 15px;
+  height: 15px;
+  color: #F5A524;
+  filter: drop-shadow(0 1px 0 rgba(245, 165, 36, 0.35));
+}
+
+.feedbackBtn {
+  justify-content: flex-start;
+  width: 100%;
+}
+
 .logoutIcon {
   width: 15px;
   height: 15px;

@@ -77,7 +77,7 @@ export const AddPresentationDialog = ({ open, onOpenChange, defaultTab = "upload
       { file, sourceType },
       {
         onSuccess: (result) => {
-          toast.success(`Added "${file.name}" — ${result.slideCount} slides processed.`);
+          toast.success(`Added "${file.name}", ${result.slideCount} slides processed.`);
           setProgress(null);
           onOpenChange(false);
         },

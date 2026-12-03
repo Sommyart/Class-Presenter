@@ -79,7 +79,7 @@
   margin: 0;
 }
 
-/* state accents — the bar and message shift tone as the quota fills */
+/* state accents, the bar and message shift tone as the quota fills */
 .normal .message {
   color: var(--muted-foreground);
 }

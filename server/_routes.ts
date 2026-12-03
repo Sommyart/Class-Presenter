@@ -16,20 +16,21 @@ import * as r12 from "../endpoints/canva/connect_GET";
 import * as r13 from "../endpoints/canva/disconnect_POST";
 import * as r14 from "../endpoints/canva/import_POST";
 import * as r15 from "../endpoints/canva/status_GET";
-import * as r16 from "../endpoints/presentations/audio_presign_POST";
-import * as r17 from "../endpoints/presentations/delete_POST";
-import * as r18 from "../endpoints/presentations/detail_GET";
-import * as r19 from "../endpoints/presentations/list_GET";
-import * as r20 from "../endpoints/presentations/mark_presented_POST";
-import * as r21 from "../endpoints/presentations/original_url_GET";
-import * as r22 from "../endpoints/presentations/rebuild_complete_POST";
-import * as r23 from "../endpoints/presentations/set_presentation_audio_POST";
-import * as r24 from "../endpoints/presentations/set_slide_audio_POST";
-import * as r25 from "../endpoints/presentations/thumbnails_presign_POST";
-import * as r26 from "../endpoints/presentations/update_timers_POST";
-import * as r27 from "../endpoints/presentations/upload_complete_POST";
-import * as r28 from "../endpoints/presentations/upload_init_POST";
-import * as r29 from "../endpoints/storage/usage_GET";
+import * as r16 from "../endpoints/feedback/send_POST";
+import * as r17 from "../endpoints/presentations/audio_presign_POST";
+import * as r18 from "../endpoints/presentations/delete_POST";
+import * as r19 from "../endpoints/presentations/detail_GET";
+import * as r20 from "../endpoints/presentations/list_GET";
+import * as r21 from "../endpoints/presentations/mark_presented_POST";
+import * as r22 from "../endpoints/presentations/original_url_GET";
+import * as r23 from "../endpoints/presentations/rebuild_complete_POST";
+import * as r24 from "../endpoints/presentations/set_presentation_audio_POST";
+import * as r25 from "../endpoints/presentations/set_slide_audio_POST";
+import * as r26 from "../endpoints/presentations/thumbnails_presign_POST";
+import * as r27 from "../endpoints/presentations/update_timers_POST";
+import * as r28 from "../endpoints/presentations/upload_complete_POST";
+import * as r29 from "../endpoints/presentations/upload_init_POST";
+import * as r30 from "../endpoints/storage/usage_GET";
 
 export type Handler = { handle: (request: Request) => Promise<Response> };
 
@@ -50,18 +51,19 @@ export const routes: Record<string, Handler> = {
   "POST /canva/disconnect": r13,
   "POST /canva/import": r14,
   "GET /canva/status": r15,
-  "POST /presentations/audio_presign": r16,
-  "POST /presentations/delete": r17,
-  "GET /presentations/detail": r18,
-  "GET /presentations/list": r19,
-  "POST /presentations/mark_presented": r20,
-  "GET /presentations/original_url": r21,
-  "POST /presentations/rebuild_complete": r22,
-  "POST /presentations/set_presentation_audio": r23,
-  "POST /presentations/set_slide_audio": r24,
-  "POST /presentations/thumbnails_presign": r25,
-  "POST /presentations/update_timers": r26,
-  "POST /presentations/upload_complete": r27,
-  "POST /presentations/upload_init": r28,
-  "GET /storage/usage": r29,
+  "POST /feedback/send": r16,
+  "POST /presentations/audio_presign": r17,
+  "POST /presentations/delete": r18,
+  "GET /presentations/detail": r19,
+  "GET /presentations/list": r20,
+  "POST /presentations/mark_presented": r21,
+  "GET /presentations/original_url": r22,
+  "POST /presentations/rebuild_complete": r23,
+  "POST /presentations/set_presentation_audio": r24,
+  "POST /presentations/set_slide_audio": r25,
+  "POST /presentations/thumbnails_presign": r26,
+  "POST /presentations/update_timers": r27,
+  "POST /presentations/upload_complete": r28,
+  "POST /presentations/upload_init": r29,
+  "GET /storage/usage": r30,
 };

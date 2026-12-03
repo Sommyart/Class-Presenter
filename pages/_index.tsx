@@ -30,6 +30,7 @@ import {
 } from "../components/Accordion";
 import { Button } from "../components/Button";
 import { Badge } from "../components/Badge";
+import { FeedbackButton } from "../components/FeedbackDialog";
 import { useScrollReveal } from "../helpers/useScrollReveal";
 import styles from "./_index.module.css";
 
@@ -37,12 +38,12 @@ const FEATURES = [
   {
     icon: Timer,
     title: "A timer that never resets",
-    body: "Countdown or count-up, running independently from your slides — changing slides, going full screen, or losing focus never touches it.",
+    body: "Countdown or count-up, running independently from your slides. Changing slides, going full screen, or losing focus never touches it.",
   },
   {
     icon: Clock3,
     title: "Per-slide timers",
-    body: "Give any slide its own time budget. The moment you land on it, its timer starts; leave it, and the timer stops — automatically.",
+    body: "Give any slide its own time budget. The moment you land on it, its timer starts; leave it, and the timer stops, automatically.",
   },
   {
     icon: MonitorPlay,
@@ -52,12 +53,12 @@ const FEATURES = [
   {
     icon: BellRing,
     title: "Time warnings",
-    body: "Set a warning point — like 1 minute left on a slide — with a subtle visual cue, never a jarring alarm.",
+    body: "Set a warning point, like 1 minute left on a slide, with a subtle visual cue, never a jarring alarm.",
   },
   {
     icon: FileText,
-    title: "PPTX, PDF, Canva & Google Slides",
-    body: "Upload a file or import a link — every source feeds into the same clean presentation viewer.",
+    title: "PPTX, PDF and Canva import",
+    body: "Upload a file or import a link. Every source feeds into the same clean presentation viewer.",
   },
   {
     icon: Palette,
@@ -67,8 +68,8 @@ const FEATURES = [
 ];
 
 const STEPS = [
-  { icon: Upload, title: "Add your presentation", body: "Upload a .pptx or .pdf, or paste a Canva or Google Slides link." },
-  { icon: Clock3, title: "Configure slide timers", body: "Open any slide's settings and give it its own duration — or set one global timer for the whole talk." },
+  { icon: Upload, title: "Add your presentation", body: "Upload a .pptx or .pdf, or import a design from Canva." },
+  { icon: Clock3, title: "Configure slide timers", body: "Open any slide's settings and give it its own duration, or set one global timer for the whole talk." },
   { icon: Presentation, title: "Start presenting", body: "One click opens full screen with timers already running, right on schedule." },
   { icon: Timer, title: "Present, distraction-free", body: "Controls fade away automatically; your slide and your time stay the only things on screen." },
 ];
@@ -87,23 +88,43 @@ const USE_CASES = [
 const FAQ = [
   {
     q: "Do I need to install anything?",
-    a: "No — ClassPresenter runs in your browser. A desktop companion is planned for a true always-on-top timer that stays visible over other applications.",
+    a: "No, ClassPresenter runs in your browser. You can also install it like an app on your phone or computer, using the Install app button or your browser's Add to Home Screen option. A desktop companion is planned for a true always-on-top timer.",
   },
   {
     q: "What happens when a slide timer hits zero?",
-    a: "It stops at 00:00 and shows a subtle visual cue — it never counts into negative numbers, and it only advances to the next slide if you've turned Auto Advance on.",
+    a: "It stops at 00:00 and shows a subtle visual cue. It never counts into negative numbers, and it only advances to the next slide if you've turned Auto Advance on.",
   },
   {
     q: "What if I jump back to a slide I already presented?",
-    a: "Its timer resumes from where it left off, rather than restarting — so a slide you glance back at doesn't quietly get extra time.",
+    a: "Its timer resumes from where it left off, rather than restarting, so a slide you glance back at doesn't quietly get extra time.",
   },
   {
     q: "Which presentation formats are supported?",
-    a: "PPTX and PDF upload directly. Canva and Google Slides are supported via link import where the required integration is available — we never fake an import we can't actually render.",
+    a: "PPTX and PDF upload directly. Canva link import works through a connected Canva account. For Google Slides, use File, then Download, then PPTX or PDF, and upload that file.",
   },
   {
     q: "Can I use it for a live lecture with slides I don't fully control?",
-    a: "Yes — the timer runs independently of your slides, so changing slides, going full screen, or briefly losing focus never resets it.",
+    a: "Yes, the timer runs independently of your slides, so changing slides, going full screen, or briefly losing focus never resets it.",
+  },
+  {
+    q: "Can I play background music?",
+    a: "Yes. Attach one track to a single slide or to the whole presentation. Audio files can be up to 20 MB each.",
+  },
+  {
+    q: "Can I download my slides again later?",
+    a: "Yes. Open the download button on any presentation card and choose a PDF of your slides or the original file you uploaded.",
+  },
+  {
+    q: "How much does it cost, and how much can I store?",
+    a: "It is free to start, and every account includes 1 GB of storage for your presentations. A storage bar on your dashboard shows how much you have used, and deleting a presentation frees its space right away.",
+  },
+  {
+    q: "I forgot my password. What do I do?",
+    a: "On the login page, choose Forgot password. We email you a 6-digit code that works for 15 minutes, and you use it to set a new password. You can also sign in with Google.",
+  },
+  {
+    q: "Something looks wrong. How do I report it?",
+    a: "Use the Send feedback button inside the app to report an error or share an idea. Tell us what you were doing and we will look into it.",
   },
 ];
 
@@ -155,7 +176,7 @@ export default function LandingPage() {
             </h1>
             <p className={styles.heroSubtitle}>
               Upload your slides, give any of them their own timer, and start
-              presenting — with your time visible the entire way through,
+              presenting, with your time visible the entire way through,
               independent of your slides, so you always know exactly where
               you stand.
             </p>
@@ -230,7 +251,7 @@ export default function LandingPage() {
             <p className={styles.sectionBody}>
               A phone on the podium gets ignored. A wall clock is never in
               your eyeline. Presentation software has no idea how much time
-              you have left on this slide or the whole talk — so lessons
+              you have left on this slide or the whole talk, so lessons
               run long, workshops overrun their slots, and talks end in a
               rush through the last third of the slides.
             </p>
@@ -242,13 +263,13 @@ export default function LandingPage() {
           <div ref={solutionRef} className={styles.reveal} data-revealed="false">
             <span className={styles.eyebrow}>The solution</span>
             <h2 className={styles.sectionTitle}>
-              A timer built into every slide — and the whole presentation.
+              A timer built into every slide, and the whole presentation.
             </h2>
             <p className={styles.sectionBody}>
               ClassPresenter overlays a persistent timer on top of your
               slides, running the whole way through. Give individual slides
               their own time budget and the timer starts and stops
-              automatically as you move between them — completely
+              automatically as you move between them, completely
               independent of slide rendering.
             </p>
           </div>
@@ -348,6 +369,7 @@ export default function LandingPage() {
             <span>ClassPresenter</span>
           </div>
           <p>© {new Date().getFullYear()} ClassPresenter. Present with confidence.</p>
+          <FeedbackButton variant="outline" label="Send feedback" />
         </div>
       </footer>
     </div>

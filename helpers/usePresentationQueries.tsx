@@ -20,7 +20,7 @@ export const presentationDetailKey = (id: string) => ["presentations", "detail",
 /**
  * The single source of truth for one presentation. Both the editor and the
  * present screen read through this key, so timer edits saved in the editor
- * are what Present loads — no separate copies of the state.
+ * are what Present loads, no separate copies of the state.
  */
 export function usePresentationDetail(presentationId: string | undefined) {
   return useQuery({
@@ -176,7 +176,7 @@ export function useStorageUsage() {
 
 /**
  * Both keys are invalidated after any mutation so the storage indicator
- * updates on its own — no page refresh needed.
+ * updates on its own, no page refresh needed.
  */
 function useInvalidateStorageAndList() {
   const queryClient = useQueryClient();

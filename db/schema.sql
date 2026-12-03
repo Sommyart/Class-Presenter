@@ -128,3 +128,15 @@ CREATE TABLE IF NOT EXISTS password_resets (
   attempts    INTEGER NOT NULL DEFAULT 0,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- In-app feedback and error reports (also emailed when FEEDBACK_TO is set).
+CREATE TABLE IF NOT EXISTS feedback (
+  id             SERIAL PRIMARY KEY,
+  user_id        INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  kind           TEXT NOT NULL,
+  message        TEXT NOT NULL,
+  contact_email  TEXT,
+  page           TEXT,
+  user_agent     TEXT,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);

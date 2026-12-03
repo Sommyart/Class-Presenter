@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// usePresentationTimer — timestamp-anchored global + slide timer.
+// usePresentationTimer, timestamp-anchored global + slide timer.
 //
 // This ports the approach proven out in the standalone ClassPresenter build
 // (Phases 1-2): elapsed time is computed fresh each tick from a timestamp
 // anchor plus a banked "accumulated" offset, never by summing per-tick
 // increments. That's what keeps both timers accurate through slide
-// changes, fullscreen transitions, tab throttling, and temporary lag —
+// changes, fullscreen transitions, tab throttling, and temporary lag , 
 // resuming after a stall just means the next tick computes a big jump,
 // not a drifted one.
 //
@@ -155,7 +155,7 @@ export function usePresentationTimer(slides: SlideTimerConfig[]) {
 
   // Moving to another slide: bank the outgoing slide's elapsed time (so
   // revisiting it resumes rather than restarts), then re-anchor for the
-  // incoming slide. The global timer's anchor is untouched — it keeps
+  // incoming slide. The global timer's anchor is untouched, it keeps
   // running straight through the slide change.
   const goToSlide = useCallback(
     (index: number) => {

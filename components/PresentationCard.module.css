@@ -129,6 +129,21 @@
   margin-right: var(--spacing-2);
 }
 
+.downloadIcon {
+  width: 15px;
+  height: 15px;
+  color: #F5A524;
+}
+
+.pdfIcon {
+  color: var(--primary);
+}
+
+.downloadButton:hover:not(:disabled) {
+  background: color-mix(in srgb, #F5A524 14%, transparent);
+  border-color: color-mix(in srgb, #F5A524 55%, var(--border));
+}
+
 .deleteItem {
   color: var(--error);
 }

@@ -95,7 +95,7 @@ export default function DashboardPage() {
               <Library className={styles.statIcon} />
             </div>
             <div className={styles.statBody}>
-              <span className={styles.statValue}>{isLoading ? "—" : stats.total}</span>
+              <span className={styles.statValue}>{isLoading ? "..." : stats.total}</span>
               <span className={styles.statLabel}>Presentations</span>
             </div>
             <span className={styles.statCaption}>In your library</span>
@@ -106,7 +106,7 @@ export default function DashboardPage() {
               <PresentIcon className={styles.statIcon} />
             </div>
             <div className={styles.statBody}>
-              <span className={styles.statValue}>{isLoading ? "—" : stats.totalSlides}</span>
+              <span className={styles.statValue}>{isLoading ? "..." : stats.totalSlides}</span>
               <span className={styles.statLabel}>Slides</span>
             </div>
             <span className={styles.statCaption}>Across all decks</span>
@@ -117,7 +117,7 @@ export default function DashboardPage() {
               <Timer className={styles.statIcon} />
             </div>
             <div className={styles.statBody}>
-              <span className={styles.statValue}>{isLoading ? "—" : stats.timed}</span>
+              <span className={styles.statValue}>{isLoading ? "..." : stats.timed}</span>
               <span className={styles.statLabel}>Timed slides</span>
             </div>
             <span className={styles.statCaption}>With a timer set</span>

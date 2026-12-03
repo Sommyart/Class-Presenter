@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { STORAGE_QUOTA_BYTES } from "./storageConfig";
 
-// Server-side storage accounting. Everything here runs in endpoints only —
+// Server-side storage accounting. Everything here runs in endpoints only , 
 // never trust a userId from the client; callers pass the id resolved from
 // getServerUserSession.
 
@@ -123,7 +123,7 @@ export class InsufficientStorageError extends Error {
  * upload is rejected up front rather than part-way through.
  *
  * estimatedAssetBytes covers the thumbnails the client will generate and
- * upload after the original file lands — counting them here keeps a user
+ * upload after the original file lands, counting them here keeps a user
  * from slipping just under the quota with the file alone and then blowing
  * past it with previews.
  */

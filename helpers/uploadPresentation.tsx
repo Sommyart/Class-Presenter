@@ -87,7 +87,7 @@ export async function uploadPresentation(
   // sent type disagree the presigned PUT is rejected with 403.
   const contentType = MIME_BY_SOURCE[sourceType];
 
-  // Server rejects here if the quota can't fit the file — before any bytes move.
+  // Server rejects here if the quota can't fit the file, before any bytes move.
   const initStart = performance.now();
   const init = await postPresentationUploadInit({
     title: file.name.replace(/\.(pptx|pdf)$/i, ""),

@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Clock3 } from "lucide-react";
 import styles from "./IntroSplash.module.css";
 
 // Shown once per app open (per browser tab session), not on every route
-// change — sessionStorage is the right scope for that: it clears when the
+// change, sessionStorage is the right scope for that: it clears when the
 // tab closes, so reopening the app replays it, but navigating around
 // inside the app does not.
 const SESSION_KEY = "classpresenter:intro-played";
@@ -19,7 +18,7 @@ export const IntroSplash = () => {
     try {
       alreadyPlayed = sessionStorage.getItem(SESSION_KEY) === "1";
     } catch {
-      // Private mode / storage disabled — just don't repeat within this mount.
+      // Private mode / storage disabled, just don't repeat within this mount.
       alreadyPlayed = false;
     }
 
@@ -66,7 +65,7 @@ export const IntroSplash = () => {
       <div className={styles.inner}>
         <div className={styles.markWrap}>
           <span className={styles.ring} />
-          <Clock3 className={styles.mark} />
+          <img src="/icons/icon-192.png" alt="" className={styles.mark} />
         </div>
 
         <h1 className={styles.title}>

@@ -6,7 +6,7 @@ export interface ScrollRevealOptions {
   rootMargin?: string;
 }
 /**
- * useScrollReveal — Scroll-triggered reveal hook
+ * useScrollReveal, Scroll-triggered reveal hook
  *
  * Returns a callback ref. Attach it DIRECTLY to the element that has the
  * "reveal" CSS class (the one with `opacity: 0`). When that element enters

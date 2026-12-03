@@ -145,3 +145,44 @@
   --chart-color-4: #82A4F5;
   --chart-color-5: #E37187;
 }
+
+/* Polish: gentle motion, clear focus, branded selection and scrollbars */
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+:where(a, button, input, textarea, select, [role="button"], [role="radio"], summary):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+:where(button, [role="button"], a):not(:disabled) {
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+:where(button, [role="button"]):not(:disabled):active {
+  transform: translateY(1px) scale(0.99);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary) 45%, transparent) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+input, textarea, select {
+  box-sizing: border-box;
+}

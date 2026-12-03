@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Clock3 } from "lucide-react";
 import { PasswordLoginForm } from "../components/PasswordLoginForm";
 import { OAuthButtonGroup } from "../components/OAuthButtonGroup";
+import { FeedbackButton } from "../components/FeedbackDialog";
 import styles from "./login.module.css";
 
 export default function LoginPage() {
@@ -30,6 +31,9 @@ export default function LoginPage() {
         <p className={styles.switchLine}>
           Don't have an account? <Link to="/register" className={styles.switchLink}>Create one</Link>
         </p>
+        <div className={styles.feedbackRow}>
+          <FeedbackButton label="Having trouble? Send feedback" />
+        </div>
       </div>
     </div>
   );

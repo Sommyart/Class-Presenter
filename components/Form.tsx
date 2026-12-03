@@ -431,7 +431,7 @@ function setValueByPath(obj: any, path: string, value: any): any {
   return newObj;
 }
 
-// DELETE helper — remove a path (and clean up empty containers)
+// DELETE helper, remove a path (and clean up empty containers)
 function deleteValueByPath(
   obj: any,
   path: string,

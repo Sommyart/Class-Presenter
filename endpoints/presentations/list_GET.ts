@@ -16,7 +16,7 @@ export async function handle(request: Request) {
   try {
     const { user } = await getServerUserSession(request);
 
-    // Scoped to the session user — a client cannot ask for anyone else's rows.
+    // Scoped to the session user, a client cannot ask for anyone else's rows.
     const rows = await db
       .selectFrom("presentations")
       .select([

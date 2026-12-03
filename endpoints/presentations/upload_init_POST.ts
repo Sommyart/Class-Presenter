@@ -49,7 +49,7 @@ export async function handle(request: Request) {
 
     // The row is created now but fileSizeBytes stays 0 until the client
     // confirms the bytes actually landed (upload_complete). That way a
-    // failed or abandoned upload never permanently consumes quota — the
+    // failed or abandoned upload never permanently consumes quota, the
     // reconciler sums real rows, and an unconfirmed row contributes 0.
     const [presentation] = await db
       .insertInto("presentations")

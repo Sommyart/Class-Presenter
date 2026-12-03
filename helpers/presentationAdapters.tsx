@@ -18,7 +18,7 @@ export interface PresentationAdapter {
 //
 // Canva and Google Slides are NOT implemented. Both need an authenticated
 // API integration (OAuth + an export/render permission) that has not been
-// configured for this project — there is no credential for either service.
+// configured for this project, there is no credential for either service.
 // Scraping a pasted share URL is deliberately not done: it is unreliable,
 // breaks on private links, and would amount to faking an import. These stay
 // `implemented: false` until real credentials exist.

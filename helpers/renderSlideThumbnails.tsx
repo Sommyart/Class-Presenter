@@ -1,6 +1,6 @@
 // Real client-side slide rendering. Both renderers run in the browser
 // because neither PDF.js nor the PPTX renderer can run in Floot's
-// serverless (no-DOM) backend — so the browser produces the image bytes and
+// serverless (no-DOM) backend, so the browser produces the image bytes and
 // only those are uploaded to cloud storage.
 
 // Rendered wide enough to look sharp when a slide fills a large display,
@@ -95,7 +95,7 @@ export async function renderPdfThumbnails(file: File, onSlide: SlideSink): Promi
  *
  * Two reasons this is necessary:
  *  1. The PPTX renderer points <image> elements at blob:/object URLs that
- *     are revoked when the viewer is destroyed — a stored SVG referencing
+ *     are revoked when the viewer is destroyed, a stored SVG referencing
  *     them would render blank later.
  *  2. Those same external references are what taint a canvas, which is the
  *     "Tainted canvases may not be exported" failure. Inlining removes the
@@ -121,7 +121,7 @@ async function inlineSvgImages(svg: SVGElement): Promise<void> {
         el.setAttribute("href", dataUri);
         el.removeAttributeNS(XLINK, "href");
       } catch {
-        // A single unreadable image shouldn't fail the whole slide — drop
+        // A single unreadable image shouldn't fail the whole slide, drop
         // the reference so the rest of the slide still renders.
         el.removeAttribute("href");
         el.removeAttributeNS(XLINK, "href");
@@ -136,7 +136,7 @@ async function inlineSvgImages(svg: SVGElement): Promise<void> {
  * PowerPoint stores a `normAutofit` fontScale / lnSpcReduction on text
  * boxes whose content was shrunk to fit ("Shrink text on overflow").
  * pptx-viewer parses these into `autofit` but does not apply them when
- * rendering, so the text draws at full size and spills outside its box —
+ * rendering, so the text draws at full size and spills outside its box , 
  * that's the overflowing/clipped paragraph seen on text-heavy slides.
  *
  * This does not change any content. It only applies the scale factors the
@@ -193,7 +193,7 @@ function applyAutofitToElements(elements: any[]): void {
  * The taint problem: drawing the renderer's SVG onto a canvas fails with
  * "Tainted canvases may not be exported" because the SVG points at
  * externally-referenced (blob:) images. The fix is to inline every embedded
- * image as a data URI first and then load the SVG itself from a data URI —
+ * image as a data URI first and then load the SVG itself from a data URI , 
  * a fully self-contained, same-origin image doesn't taint the canvas.
  *
  * JPEG is used rather than storing the SVG directly because Floot's storage
@@ -217,7 +217,7 @@ export async function renderPptxThumbnails(file: File, onSlide: SlideSink): Prom
   const slideHeight: number = presentation?.slideSize?.height || 540;
   const ratio = slideHeight / slideWidth;
 
-  // Offscreen render surface — the user never sees this.
+  // Offscreen render surface, the user never sees this.
   const host = document.createElement("div");
   host.style.cssText = `position:fixed;left:-10000px;top:0;width:${slideWidth}px;height:${slideHeight}px;`;
   document.body.appendChild(host);
@@ -254,7 +254,7 @@ export async function renderPptxThumbnails(file: File, onSlide: SlideSink): Prom
       await inlineSvgImages(clone);
 
       const svgText = new XMLSerializer().serializeToString(clone);
-      // data: URI (not blob:) — this is what keeps the canvas untainted.
+      // data: URI (not blob:), this is what keeps the canvas untainted.
       const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
 
       const image = new Image();
