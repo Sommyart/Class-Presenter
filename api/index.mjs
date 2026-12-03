@@ -55850,10 +55850,10 @@ async function handle3(request) {
     const user = await db.selectFrom("users").select(["id", "email", "displayName"]).where("email", "=", email).executeTakeFirst();
     if (!user) return sameReply();
     const hourAgo = new Date(Date.now() - 60 * 60 * 1e3);
-    const recent = await db.selectFrom("passwordResets").select(db.fn.countAll().as("n")).where("userId", "=", user.id).where("createdAt", ">=", hourAgo).executeTakeFirst();
-    if (Number(recent?.n ?? 0) >= MAX_CODES_PER_HOUR) return sameReply();
+    const recent = await db.selectFrom("passwordResets").select("id").where("userId", "=", user.id).where("createdAt", ">=", hourAgo).execute();
+    if (recent.length >= MAX_CODES_PER_HOUR) return sameReply();
     const code = newResetCode();
-    await db.deleteFrom("passwordResets").where("userId", "=", user.id).execute();
+    await db.deleteFrom("passwordResets").where("userId", "=", user.id).where("createdAt", "<", hourAgo).execute();
     await db.insertInto("passwordResets").values({
       userId: user.id,
       codeHash: hashResetCode(email, code),

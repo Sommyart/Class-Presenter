@@ -37,15 +37,20 @@ export async function handle(request: Request) {
     const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const recent = await db
       .selectFrom("passwordResets")
-      .select(db.fn.countAll<number>().as("n"))
+      .select("id")
       .where("userId", "=", user.id)
       .where("createdAt", ">=", hourAgo)
-      .executeTakeFirst();
-    if (Number(recent?.n ?? 0) >= MAX_CODES_PER_HOUR) return sameReply();
+      .execute();
+    if (recent.length >= MAX_CODES_PER_HOUR) return sameReply();
 
     const code = newResetCode();
-    // Only the newest code works.
-    await db.deleteFrom("passwordResets").where("userId", "=", user.id).execute();
+    // Older rows stay for an hour so the hourly limit can count them. The reset
+    // step only ever accepts the newest one. Tidy up anything older than that.
+    await db
+      .deleteFrom("passwordResets")
+      .where("userId", "=", user.id)
+      .where("createdAt", "<", hourAgo)
+      .execute();
     await db
       .insertInto("passwordResets")
       .values({
