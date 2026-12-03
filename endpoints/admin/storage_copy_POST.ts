@@ -3,7 +3,7 @@
 // are already in R2 are skipped, and nothing is ever deleted from the old
 // storage. Each call works for about 40 seconds and reports how many are left.
 import superjson from "superjson";
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
 import { db } from "../../helpers/db";
 import { getServerUserSession } from "../../helpers/getServerUserSession";
 import { bucketFor, s3For } from "../../helpers/storage";
@@ -19,14 +19,18 @@ function isNotFound(error: unknown): boolean {
   return e?.name === "NotFound" || e?.name === "NoSuchKey" || e?.$metadata?.httpStatusCode === 404;
 }
 
-async function existsInR2(key: string): Promise<boolean> {
-  try {
-    await s3For("r2").send(new HeadObjectCommand({ Bucket: bucketFor("r2"), Key: key }));
-    return true;
-  } catch (error) {
-    if (isNotFound(error)) return false;
-    throw error;
-  }
+/** Every file name already in R2, read with a few list calls instead of one check per file. */
+async function listR2Keys(): Promise<Set<string>> {
+  const found = new Set<string>();
+  let token: string | undefined;
+  do {
+    const page = await s3For("r2").send(
+      new ListObjectsV2Command({ Bucket: bucketFor("r2"), ContinuationToken: token, MaxKeys: 1000 }),
+    );
+    for (const item of page.Contents ?? []) if (item.Key) found.add(item.Key);
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  return found;
 }
 
 async function copyOne(key: string): Promise<void> {
@@ -73,47 +77,46 @@ export async function handle(request: Request) {
     ).sort();
 
     const started = Date.now();
-    let alreadyThere = 0;
+    const inR2 = await listR2Keys();
+    const alreadyThere = keys.filter((k) => inR2.has(k)).length;
+    const missing = keys.filter((k) => !inR2.has(k));
     let copied = 0;
-    let stillToCopy = 0;
     const failed: { path: string; reason: string }[] = [];
-    let processed = 0;
+    let handled = 0;
 
-    for (let i = 0; i < keys.length; i += CONCURRENCY) {
-      if (Date.now() - started > TIME_BUDGET_MS) break;
-      const batch = keys.slice(i, i + CONCURRENCY);
-      await Promise.all(
-        batch.map(async (key) => {
-          try {
-            if (await existsInR2(key)) {
-              alreadyThere++;
-            } else if (input.dryRun) {
-              stillToCopy++;
-            } else {
+    if (!input.dryRun) {
+      for (let i = 0; i < missing.length; i += CONCURRENCY) {
+        if (Date.now() - started > TIME_BUDGET_MS) break;
+        const batch = missing.slice(i, i + CONCURRENCY);
+        await Promise.all(
+          batch.map(async (key) => {
+            try {
               await copyOne(key);
               copied++;
+            } catch (error) {
+              failed.push({
+                path: key,
+                reason: isNotFound(error)
+                  ? "Not found in the old storage"
+                  : error instanceof Error
+                    ? error.message.slice(0, 160)
+                    : "Unknown error",
+              });
             }
-          } catch (error) {
-            failed.push({
-              path: key,
-              reason: isNotFound(error)
-                ? "Not found in the old storage"
-                : error instanceof Error
-                  ? error.message.slice(0, 160)
-                  : "Unknown error",
-            });
-          }
-        }),
-      );
-      processed += batch.length;
+          }),
+        );
+        handled += batch.length;
+      }
     }
 
-    const done = processed >= keys.length;
+    const stillToCopy = input.dryRun ? missing.length : missing.length - handled;
+    // Files missing from the old storage can never be copied, so they do not block finishing.
+    const done = !input.dryRun && stillToCopy === 0;
     const result: OutputType = {
       total: keys.length,
       alreadyThere,
       copied,
-      stillToCopy: input.dryRun ? stillToCopy : keys.length - processed,
+      stillToCopy,
       failed: failed.slice(0, 25),
       done,
     };
