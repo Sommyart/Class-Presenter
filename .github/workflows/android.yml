@@ -37,6 +37,21 @@ jobs:
       - name: Sync Capacitor into the Android project
         run: npx cap sync android
 
+      - name: Repair the Cordova helper files if Capacitor skipped them
+        run: |
+          D=android/capacitor-cordova-android-plugins
+          if [ ! -f "$D/cordova.variables.gradle" ]; then
+            printf '%s\n' 'ext {' \
+              "  cdvMinSdkVersion = project.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 24" \
+              '  cdvPluginPostBuildExtras = []' \
+              '  cordovaConfig = [:]' \
+              '}' > "$D/cordova.variables.gradle"
+          fi
+          if ! grep -q 'apply from: "cordova.variables.gradle"' "$D/build.gradle"; then
+            sed -i 's#^// PLUGIN GRADLE EXTENSIONS START#// PLUGIN GRADLE EXTENSIONS START\napply from: "cordova.variables.gradle"#' "$D/build.gradle"
+          fi
+          sed -n 50,62p "$D/build.gradle"
+
       - name: Build the APK
         working-directory: android
         run: |
