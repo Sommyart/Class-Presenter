@@ -536,3 +536,10 @@
     font-size: 0.95rem;
   }
 }
+
+.panelNote {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  opacity: 0.8;
+}

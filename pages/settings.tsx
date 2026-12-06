@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   Select,
@@ -10,6 +10,14 @@ import {
 import { Switch } from "../components/Switch";
 import { Separator } from "../components/Separator";
 import { Button } from "../components/Button";
+import { isNativeApp } from "../helpers/nativeApp";
+import {
+  getDndPreference,
+  getDndStatus,
+  openDndSettings,
+  setDndPreference,
+  type DndStatus,
+} from "../helpers/doNotDisturb";
 import styles from "./settings.module.css";
 
 type TimerDisplay = "global" | "slide" | "both" | "none";
@@ -26,6 +34,73 @@ const POSITIONS: { value: TimerPosition; label: string }[] = [
   { value: "bottom-center", label: "Bottom center" },
   { value: "bottom-right", label: "Bottom right" },
 ];
+
+// Shown only inside the Android app: silence calls and notifications while presenting.
+function DoNotDisturbSection() {
+  const [status, setStatus] = useState<DndStatus | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [enabled, setEnabled] = useState(getDndPreference());
+
+  const refresh = useCallback(() => {
+    void getDndStatus().then((next) => {
+      setStatus(next);
+      setLoaded(true);
+    });
+  }, []);
+
+  // Check again when the person comes back from the phone's settings screen.
+  useEffect(() => {
+    refresh();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [refresh]);
+
+  let hint = "Checking...";
+  if (loaded && !status) hint = "Install the newest version of the ClassPresenter app to use this.";
+  else if (status && !status.supported) hint = "This phone's Android version does not support it.";
+  else if (status && !status.granted) hint = "Android needs your permission once. In the list, find ClassPresenter and switch it on.";
+  else if (status) hint = "Ready. Calls and notifications go quiet while you present. Alarms still ring.";
+
+  return (
+    <>
+      <Separator className={styles.divider} />
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Do not disturb</h2>
+        <p className={styles.sectionBody}>Keep your presentation free of interruptions.</p>
+
+        <div className={styles.row}>
+          <div className={styles.rowLabel}>
+            <span className={styles.rowTitle}>Silence calls and notifications while presenting</span>
+            <span className={styles.rowHint}>{hint}</span>
+          </div>
+          <Switch
+            checked={enabled}
+            disabled={!status || !status.supported}
+            onCheckedChange={(next) => {
+              setEnabled(next);
+              setDndPreference(next);
+            }}
+          />
+        </div>
+
+        {status && status.supported && !status.granted && (
+          <div className={styles.row}>
+            <Button variant="primary" onClick={() => void openDndSettings()}>
+              Allow access
+            </Button>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
 
 export default function SettingsPage() {
   const [timerDisplay, setTimerDisplay] = useState<TimerDisplay>("both");
@@ -150,6 +225,8 @@ export default function SettingsPage() {
             <Switch checked={autoFullscreen} onCheckedChange={setAutoFullscreen} />
           </div>
         </section>
+
+        {isNativeApp() && <DoNotDisturbSection />}
 
         <div className={styles.footer}>
           <Button variant="primary" onClick={handleSave}>Save changes</Button>

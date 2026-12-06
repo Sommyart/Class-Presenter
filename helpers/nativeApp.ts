@@ -6,6 +6,7 @@ import { Capacitor } from "@capacitor/core";
 import { ScreenOrientation } from "@capacitor/screen-orientation";
 import { StatusBar } from "@capacitor/status-bar";
 import { KeepAwake } from "@capacitor-community/keep-awake";
+import { disableDnd, enableDnd } from "./doNotDisturb";
 
 export function isNativeApp(): boolean {
   try {
@@ -37,6 +38,8 @@ export async function enterPresentMode(root: HTMLElement | null): Promise<void> 
     await ScreenOrientation.lock({ orientation: "landscape" }).catch(() => undefined);
     await StatusBar.hide().catch(() => undefined);
     await KeepAwake.keepAwake().catch(() => undefined);
+    // Calls and notifications stay quiet while presenting (alarms still ring).
+    await enableDnd();
     return;
   }
   if (!isTouchDevice()) return;
@@ -60,6 +63,7 @@ export async function leavePresentMode(): Promise<void> {
     await ScreenOrientation.unlock().catch(() => undefined);
     await StatusBar.show().catch(() => undefined);
     await KeepAwake.allowSleep().catch(() => undefined);
+    await disableDnd();
     return;
   }
   try {

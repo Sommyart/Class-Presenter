@@ -25,7 +25,8 @@ import {
 import { usePresentationTimer } from "../helpers/usePresentationTimer";
 import { getCountdownAlertState } from "../helpers/countdownAlerts";
 import { playFinalAlarm, playWarningBell, unlockAlertAudio } from "../helpers/alertSounds";
-import { enterPresentMode, leavePresentMode } from "../helpers/nativeApp";
+import { enterPresentMode, isNativeApp, leavePresentMode } from "../helpers/nativeApp";
+import { getDndStatus, type DndStatus } from "../helpers/doNotDisturb";
 import { useTouchMode } from "../helpers/useTouchMode";
 import { AlarmClockWarning } from "../components/AlarmClockWarning";
 import { SessionSummary, type SessionSummaryData } from "../components/SessionSummary";
@@ -140,6 +141,12 @@ export default function PresentPage() {
   const [controlsVisible, setControlsVisible] = useState(false);
   const barHoverRef = useRef(false);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [dnd, setDnd] = useState<DndStatus | null>(null);
+  // Whether calls and notifications are being silenced (Android app only).
+  useEffect(() => {
+    if (!panelOpen || !isNativeApp()) return;
+    void getDndStatus().then(setDnd);
+  }, [panelOpen]);
   const panelOpenRef = useRef(false);
   panelOpenRef.current = panelOpen;
   const touchStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
@@ -1115,6 +1122,19 @@ export default function PresentPage() {
                   className={styles.panelVolume}
                   aria-label="Music volume"
                 />
+              </div>
+            )}
+
+            {dnd && dnd.supported && (
+              <div className={styles.panelSection}>
+                <h4 className={styles.panelTitle}>Do not disturb</h4>
+                <p className={styles.panelNote}>
+                  {dnd.active
+                    ? "On. Calls and notifications are silenced. Alarms still ring."
+                    : dnd.granted
+                      ? "Off. You can turn it on in Settings."
+                      : "Not allowed yet. Open Settings in the app to allow it."}
+                </p>
               </div>
             )}
 
