@@ -8,6 +8,7 @@ import { Button } from "./Button";
 import { FeedbackButton } from "./FeedbackDialog";
 import { useAuth } from "../helpers/useAuth";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./Sheet";
+import { AppUpdateBanner } from "./AppUpdateBanner";
 import styles from "./AppShell.module.css";
 
 const NAV_ITEMS = [
@@ -148,6 +149,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
       </Sheet>
 
       <div className={styles.contentColumn}>
+        <AppUpdateBanner />
         <main className={styles.main}>{children}</main>
       </div>
     </div>

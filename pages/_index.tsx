@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import {
   Clock3,
   Upload,
@@ -32,6 +32,7 @@ import { Button } from "../components/Button";
 import { Badge } from "../components/Badge";
 import { FeedbackButton } from "../components/FeedbackDialog";
 import { useScrollReveal } from "../helpers/useScrollReveal";
+import { isNativeApp } from "../helpers/nativeApp";
 import styles from "./_index.module.css";
 
 const FEATURES = [
@@ -137,6 +138,10 @@ export default function LandingPage() {
   const useCasesRef = useScrollReveal();
   const faqRef = useScrollReveal();
   const ctaRef = useScrollReveal();
+
+  // Inside the Android app there is no need for the marketing page: go straight
+  // to the app (which asks for sign-in first when needed).
+  if (isNativeApp()) return <Navigate to="/dashboard" replace />;
 
   return (
     <div className={styles.page}>

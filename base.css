@@ -146,6 +146,28 @@
   --chart-color-5: #E37187;
 }
 
+/* Page basics: no default 8px browser margin (it left a strip down both sides
+   of every screen on phones), and one font everywhere unless a page picks its own. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 /* Polish: gentle motion, clear focus, branded selection and scrollbars */
 html {
   scroll-behavior: smooth;

@@ -4,7 +4,10 @@
   align-items: center;
   justify-content: center;
   background: var(--surface);
-  padding: var(--spacing-6);
+  padding: max(var(--spacing-6), calc(env(safe-area-inset-top) + var(--spacing-4)))
+    max(var(--spacing-6), env(safe-area-inset-right))
+    max(var(--spacing-6), calc(env(safe-area-inset-bottom) + var(--spacing-4)))
+    max(var(--spacing-6), env(safe-area-inset-left));
 }
 
 .card {
