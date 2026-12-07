@@ -1,6 +1,9 @@
 import { db } from "../../helpers/db";
 import {
   createOAuthPopupResponseHtml,
+  APP_DEEP_LINK,
+  parseAppChallenge,
+  type OAuthPopupMessage,
   type OAuthTokenSuccessMessage,
   type OAuthErrorMessage,
 } from "../../helpers/oauthPopupMessage";
@@ -17,8 +20,20 @@ import { sql } from "kysely";
 import { ZodError } from "zod";
 
 export async function handle(request: Request) {
+  const url = new URL(request.url);
+  // The Android app starts sign-in with a state like "app.<challenge>.<random>".
+  // Its result goes back to the app through a link, not to a popup window.
+  const rawState = url.searchParams.get("state") ?? "";
+  const appChallenge = parseAppChallenge(rawState);
+  const respond = (message: OAuthPopupMessage, status: number) =>
+    new Response(
+      createOAuthPopupResponseHtml(message, {
+        appDeepLink: appChallenge ? APP_DEEP_LINK : undefined,
+      }),
+      { status, headers: { "Content-Type": "text/html" } },
+    );
+
   try {
-    const url = new URL(request.url);
     const queryParams = Object.fromEntries(url.searchParams.entries());
 
     // Parse and validate query parameters with specific Zod error handling
@@ -38,10 +53,7 @@ export async function handle(request: Request) {
               .join(", "),
           },
         };
-        return new Response(createOAuthPopupResponseHtml(errorMessage), {
-          status: 400,
-          headers: { "Content-Type": "text/html" },
-        });
+        return respond(errorMessage, 400);
       }
       // Re-throw non-Zod errors to be handled by the outer catch block
       throw validationError;
@@ -67,13 +79,32 @@ export async function handle(request: Request) {
           code: "invalid_state",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 400);
     }
 
     const oauthState = oauthStateResults[0];
+
+    // App sign-in must finish in the same in-app browser tab that started it.
+    // A link sent to someone else would not carry this cookie.
+    if (appChallenge) {
+      const cookieHeader = request.headers.get("cookie") ?? "";
+      const hasMatchingCookie = cookieHeader
+        .split(";")
+        .map((part) => part.trim())
+        .includes(`oauth_state=${state}`);
+      if (!hasMatchingCookie) {
+        console.error("App OAuth callback without the matching state cookie");
+        const errorMessage: OAuthErrorMessage = {
+          type: "OAUTH_ERROR",
+          provider: oauthState.provider,
+          error: {
+            message: "Sign-in did not start in this window. Please try again from the app.",
+            code: "state_mismatch",
+          },
+        };
+        return respond(errorMessage, 400);
+      }
+    }
 
     // Validate that the provider from the database is a supported provider
     if (!oauthProviders.includes(oauthState.provider as OAuthProviderType)) {
@@ -90,10 +121,7 @@ export async function handle(request: Request) {
           details: `Provider '${oauthState.provider}' is not supported`,
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 400);
     }
 
     // Cast to OAuthProviderType after validation
@@ -111,10 +139,7 @@ export async function handle(request: Request) {
           details: error,
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 400);
     }
 
     // When no error is present, code is required
@@ -128,10 +153,7 @@ export async function handle(request: Request) {
           code: "missing_code",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 400);
     }
 
     // Check if state has expired
@@ -151,10 +173,7 @@ export async function handle(request: Request) {
           code: "state_expired",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 400);
     }
 
     // Validate that redirect URI is stored
@@ -168,10 +187,7 @@ export async function handle(request: Request) {
           code: "invalid_state_redirect",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 400);
     }
 
     // Create provider instance using the helper
@@ -192,10 +208,7 @@ export async function handle(request: Request) {
               : "Unknown provider configuration error",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 500);
     }
 
     // Exchange authorization code for access token using stored redirect URI
@@ -230,10 +243,7 @@ export async function handle(request: Request) {
               : "Unknown error occurred during token exchange",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 500);
     }
 
     if (!tokens.accessToken) {
@@ -247,10 +257,7 @@ export async function handle(request: Request) {
           code: "no_access_token",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 500);
     }
 
     // Fetch user information from provider
@@ -279,10 +286,7 @@ export async function handle(request: Request) {
               : "Unknown error occurred while fetching user info",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 500);
     }
 
     // Map provider-specific user data to our format
@@ -303,10 +307,7 @@ export async function handle(request: Request) {
               : "Unknown error occurred while processing user data",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 500);
     }
 
     if (!mappedUserData.email || !mappedUserData.displayName) {
@@ -320,10 +321,7 @@ export async function handle(request: Request) {
           code: "incomplete_user_info",
         },
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" },
-      });
+      return respond(errorMessage, 500);
     }
 
     // Find or create user in database
@@ -375,10 +373,7 @@ export async function handle(request: Request) {
               details: mappedUserData.email,
             },
           };
-          return new Response(createOAuthPopupResponseHtml(errorMessage), {
-            status: 400,
-            headers: { "Content-Type": "text/html" },
-          });
+          return respond(errorMessage, 400);
         }
       }
 
@@ -474,7 +469,11 @@ export async function handle(request: Request) {
     }
 
     // Create temporary token that can be exchanged for a session
-    const tempToken = crypto.randomUUID();
+    // For the app, the token is tied to a secret only the app holds: the app
+    // must show it again when it trades the token for a session.
+    const tempToken = appChallenge
+      ? `${crypto.randomUUID()}.${appChallenge}`
+      : crypto.randomUUID();
     const tempTokenExpiresAt = new Date(now.getTime() + 5 * 60 * 1000); // 5 minutes
 
     await db
@@ -503,15 +502,7 @@ export async function handle(request: Request) {
       token: tempToken,
     };
 
-    const response = new Response(
-      createOAuthPopupResponseHtml(successMessage),
-      {
-        status: 200,
-        headers: { "Content-Type": "text/html" },
-      },
-    );
-
-    return response;
+    return respond(successMessage, 200);
   } catch (error) {
     console.error("Error in generic OAuth callback:", error);
 
@@ -536,9 +527,6 @@ export async function handle(request: Request) {
       },
     };
 
-    return new Response(createOAuthPopupResponseHtml(errorMessage), {
-      status: 500,
-      headers: { "Content-Type": "text/html" },
-    });
+    return respond(errorMessage, 500);
   }
 }

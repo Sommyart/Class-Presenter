@@ -15,6 +15,7 @@
     "@capacitor-community/keep-awake": "^8.0.1",
     "@capacitor/android": "^9.0.0",
     "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
     "@capacitor/core": "^9.0.0",
     "@capacitor/screen-orientation": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",

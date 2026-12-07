@@ -3,6 +3,8 @@ import superjson from "superjson";
 
 export const schema = z.object({
   tempToken: z.string().min(1, "Temporary token is required"),
+  // Only for the Android app: the secret whose SHA-256 was given when sign-in started.
+  verifier: z.string().regex(/^[a-f0-9]{64}$/).optional(),
 });
 
 export type InputType = z.infer<typeof schema>;

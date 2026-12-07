@@ -3970,14 +3970,14 @@ var init_getProfileName = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getSSOTokenFilepath.js
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 import { join } from "node:path";
 var getSSOTokenFilepath;
 var init_getSSOTokenFilepath = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getSSOTokenFilepath.js"() {
     init_getHomeDir();
     getSSOTokenFilepath = (id) => {
-      const hasher = createHash2("sha1");
+      const hasher = createHash3("sha1");
       const cacheName = hasher.update(id).digest("hex");
       return join(getHomeDir(), ".aws", "sso", "cache", `${cacheName}.json`);
     };
@@ -6175,7 +6175,7 @@ var init_serdePlugin = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/serde/hash-node/hash-node.js
-import { createHash as createHash3, createHmac as createHmac2 } from "node:crypto";
+import { createHash as createHash4, createHmac as createHmac2 } from "node:crypto";
 function castSourceData(toCast, encoding) {
   if (Buffer.isBuffer(toCast)) {
     return toCast;
@@ -6209,7 +6209,7 @@ var init_hash_node = __esm({
         return Promise.resolve(this.hash.digest());
       }
       reset() {
-        this.hash = this.secret ? createHmac2(this.algorithmIdentifier, castSourceData(this.secret)) : createHash3(this.algorithmIdentifier);
+        this.hash = this.secret ? createHmac2(this.algorithmIdentifier, castSourceData(this.secret)) : createHash4(this.algorithmIdentifier);
       }
     };
   }
@@ -7428,11 +7428,11 @@ var init_Md5Js = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/checksum/md5/Md5Node.js
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
 function buildNativeClass() {
   return class Md5Node {
     digestLength = 16;
-    hash = createHash4("md5");
+    hash = createHash5("md5");
     update(data) {
       this.hash.update(toUint8Array(data));
     }
@@ -7441,7 +7441,7 @@ function buildNativeClass() {
       return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
     }
     reset() {
-      this.hash = createHash4("md5");
+      this.hash = createHash5("md5");
     }
   };
 }
@@ -7452,7 +7452,7 @@ var init_Md5Node = __esm({
     init_Md5Js();
     hasNativeCrypto = (() => {
       try {
-        createHash4("md5");
+        createHash5("md5");
         return true;
       } catch {
         return false;
@@ -7769,7 +7769,7 @@ var init_Sha256Js = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/checksum/sha256/Sha256Node.js
-import { createHash as createHash5, createHmac as createHmac3 } from "node:crypto";
+import { createHash as createHash6, createHmac as createHmac3 } from "node:crypto";
 function buildNativeClass3() {
   return class Sha256Node {
     digestLength = 32;
@@ -7803,7 +7803,7 @@ function buildNativeClass3() {
       this.finished = false;
     }
     createHash() {
-      return this.secret ? createHmac3("sha256", toBuffer(this.secret)) : createHash5("sha256");
+      return this.secret ? createHmac3("sha256", toBuffer(this.secret)) : createHash6("sha256");
     }
   };
 }
@@ -7822,7 +7822,7 @@ var init_Sha256Node = __esm({
     init_Sha256Js();
     hasNativeCrypto2 = (() => {
       try {
-        createHash5("sha256");
+        createHash6("sha256");
         return true;
       } catch {
         return false;
@@ -25884,7 +25884,7 @@ var require_dist_cjs11 = __commonJS({
     var { setCredentialFeature: setCredentialFeature2 } = (init_client3(), __toCommonJS(client_exports2));
     var { CredentialsProviderError: CredentialsProviderError2, parseKnownFiles: parseKnownFiles2, getProfileName: getProfileName2 } = (init_config2(), __toCommonJS(config_exports));
     var { HttpRequest: HttpRequest2 } = (init_protocols(), __toCommonJS(protocols_exports));
-    var { createHash: createHash7, createPrivateKey, createPublicKey, sign: sign3 } = __require("node:crypto");
+    var { createHash: createHash8, createPrivateKey, createPublicKey, sign: sign3 } = __require("node:crypto");
     var { promises } = __require("node:fs");
     var { homedir: homedir2 } = __require("node:os");
     var { dirname, join: join5 } = __require("node:path");
@@ -26053,7 +26053,7 @@ var require_dist_cjs11 = __commonJS({
       getTokenFilePath() {
         const directory = process.env.AWS_LOGIN_CACHE_DIRECTORY ?? join5(homedir2(), ".aws", "login", "cache");
         const loginSessionBytes = Buffer.from(this.loginSession, "utf8");
-        const loginSessionSha256 = createHash7("sha256").update(loginSessionBytes).digest("hex");
+        const loginSessionSha256 = createHash8("sha256").update(loginSessionBytes).digest("hex");
         return join5(directory, `${loginSessionSha256}.json`);
       }
       derToRawSignature(derSignature) {
@@ -26823,7 +26823,7 @@ var init_Sha1Js = __esm({
 });
 
 // node_modules/@aws-sdk/checksums/dist-es/submodules/sha/sha1/Sha1Node.js
-import { createHash as createHash6, createHmac as createHmac4 } from "node:crypto";
+import { createHash as createHash7, createHmac as createHmac4 } from "node:crypto";
 function buildNativeClass4() {
   return class Sha1Node {
     digestLength = 20;
@@ -26857,7 +26857,7 @@ function buildNativeClass4() {
       this.finished = false;
     }
     createHash() {
-      return this.secret ? createHmac4("sha1", toBuffer2(this.secret)) : createHash6("sha1");
+      return this.secret ? createHmac4("sha1", toBuffer2(this.secret)) : createHash7("sha1");
     }
   };
 }
@@ -26876,7 +26876,7 @@ var init_Sha1Node = __esm({
     init_Sha1Js();
     hasNativeCrypto3 = (() => {
       try {
-        createHash6("sha1");
+        createHash7("sha1");
         return true;
       } catch {
         return false;
@@ -54703,7 +54703,9 @@ var NEVER = INVALID;
 
 // endpoints/auth/establish_session_POST.schema.ts
 var schema = external_exports.object({
-  tempToken: external_exports.string().min(1, "Temporary token is required")
+  tempToken: external_exports.string().min(1, "Temporary token is required"),
+  // Only for the Android app: the secret whose SHA-256 was given when sign-in started.
+  verifier: external_exports.string().regex(/^[a-f0-9]{64}$/).optional()
 });
 
 // node_modules/jose/dist/webapi/lib/buffer_utils.js
@@ -55448,11 +55450,11 @@ function clearServerSession(response) {
 }
 
 // endpoints/auth/establish_session_POST.ts
-import { randomBytes } from "crypto";
+import { createHash, randomBytes, timingSafeEqual } from "crypto";
 async function handle2(request) {
   try {
     const json5 = SuperJSON.parse(await request.text());
-    const { tempToken } = schema.parse(json5);
+    const { tempToken, verifier } = schema.parse(json5);
     const tempSession = await db.selectFrom("sessions").selectAll().where("id", "=", tempToken).limit(1).executeTakeFirst();
     if (!tempSession) {
       return new Response(
@@ -55464,6 +55466,18 @@ async function handle2(request) {
           }
         }
       );
+    }
+    const dot = tempToken.indexOf(".");
+    if (dot !== -1) {
+      const challenge = tempToken.slice(dot + 1);
+      const proof = verifier ? createHash("sha256").update(verifier).digest("hex") : "";
+      const matches = proof.length === challenge.length && timingSafeEqual(Buffer.from(proof), Buffer.from(challenge));
+      if (!matches) {
+        return new Response(
+          SuperJSON.stringify({ error: "Invalid or expired token" }),
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        );
+      }
     }
     const now = /* @__PURE__ */ new Date();
     if (tempSession.expiresAt < now) {
@@ -55583,7 +55597,7 @@ async function sendEmail(args) {
 }
 
 // helpers/resetCode.ts
-import { createHmac, randomInt, timingSafeEqual } from "crypto";
+import { createHmac, randomInt, timingSafeEqual as timingSafeEqual2 } from "crypto";
 var RESET_CODE_MINUTES = 15;
 var RESET_MAX_ATTEMPTS = 5;
 function newResetCode() {
@@ -55596,7 +55610,7 @@ function hashResetCode(email, code) {
 function codesMatch(expectedHash, email, code) {
   const a5 = Buffer.from(expectedHash, "hex");
   const b6 = Buffer.from(hashResetCode(email, code), "hex");
-  return a5.length === b6.length && timingSafeEqual(a5, b6);
+  return a5.length === b6.length && timingSafeEqual2(a5, b6);
 }
 
 // endpoints/auth/forgot_password_POST.schema.ts
@@ -57901,7 +57915,12 @@ async function handle6(request) {
         { status: 400 }
       );
     }
-    const state2 = crypto4.randomBytes(32).toString("hex");
+    const appChallenge = url.searchParams.get("app") === "1" ? url.searchParams.get("challenge") : null;
+    if (appChallenge !== null && !/^[a-f0-9]{64}$/.test(appChallenge)) {
+      return Response.json({ error: "Invalid app challenge" }, { status: 400 });
+    }
+    const randomPart = crypto4.randomBytes(32).toString("hex");
+    const state2 = appChallenge ? `app.${appChallenge}.${randomPart}` : randomPart;
     const { url: authUrl, codeVerifier } = oauthProvider.generateAuthorizationUrl(state2);
     try {
       await db.deleteFrom("oauthStates").where("expiresAt", "<", /* @__PURE__ */ new Date()).execute();
@@ -57960,41 +57979,90 @@ __export(oauth_callback_GET_exports, {
 });
 
 // helpers/oauthPopupMessage.tsx
-function createOAuthPopupResponseHtml(message2) {
-  const messageJson = JSON.stringify(message2);
+var APP_DEEP_LINK = "online.sommyartimagery.classpresenter://auth";
+function parseAppChallenge(state2) {
+  const match = /^app\.([a-f0-9]{64})\.[a-f0-9]+$/.exec(state2);
+  return match ? match[1] : null;
+}
+function createOAuthPopupResponseHtml(message2, options = {}) {
+  const messageJson = JSON.stringify(message2).replace(/</g, "\\u003c");
   const isSuccess = message2.type === "OAUTH_SUCCESS" || message2.type === "OAUTH_TOKEN_SUCCESS";
+  const deepLinkJson = JSON.stringify(options.appDeepLink ?? null);
+  const heading = isSuccess ? "Signed in" : "Sign-in did not finish";
+  const body = options.appDeepLink ? isSuccess ? "Tap the button to go back to ClassPresenter." : "Go back to ClassPresenter and try again." : isSuccess ? "Authentication successful! Closing window..." : "Authentication failed. Please try again.";
   return `
     <!DOCTYPE html>
     <html>
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ClassPresenter</title>
+        <style>
+          body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f3f0ff; color: #1b1630; }
+          main { background: #fff; border-radius: 20px; padding: 28px 24px; margin: 16px; max-width: 360px; width: 100%;
+            text-align: center; box-shadow: 0 10px 30px rgba(80, 50, 160, 0.12); }
+          h1 { font-size: 20px; margin: 0 0 8px; }
+          p { margin: 0 0 20px; color: #5b5470; line-height: 1.4; }
+          a.btn { display: inline-block; background: #7c5cf0; color: #fff; text-decoration: none; padding: 14px 22px;
+            border-radius: 999px; font-weight: 600; }
+          #err { font-size: 13px; color: #8a2a2a; }
+        </style>
+      </head>
       <body>
-        ${isSuccess ? "Authentication successful! Closing window..." : "Authentication failed. Please try again."}
+        <main>
+          <h1>${heading}</h1>
+          <p>${body}</p>
+          <div id="actions"></div>
+          <p id="err"></p>
+        </main>
         <script>
-          function sendMessageToParent() {
-            const message = ${messageJson};
-            if (!window.opener) {
-              location.href = "/";
-              return true;
+          (function () {
+            var message = ${messageJson};
+            var appDeepLink = ${deepLinkJson};
+            var isSuccess = message.type === "OAUTH_TOKEN_SUCCESS" || message.type === "OAUTH_SUCCESS";
+            var actions = document.getElementById("actions");
+
+            function addLink(href, text) {
+              var a = document.createElement("a");
+              a.className = "btn";
+              a.href = href;
+              a.textContent = text;
+              actions.appendChild(a);
+              return a;
             }
+
+            if (appDeepLink) {
+              var query = isSuccess
+                ? "token=" + encodeURIComponent(message.token || "")
+                : "error=" + encodeURIComponent((message.error && message.error.message) || "failed");
+              var target = appDeepLink + "?" + query;
+              addLink(target, "Return to ClassPresenter");
+              setTimeout(function () { window.location.href = target; }, 400);
+              return;
+            }
+
+            if (!window.opener) {
+              // A phone's browser: no popup to report to, so finish here.
+              if (message.type === "OAUTH_TOKEN_SUCCESS") {
+                window.location.replace("/signin-complete#token=" + encodeURIComponent(message.token));
+              } else {
+                var errBox = document.getElementById("err");
+                errBox.textContent = (message.error && message.error.message) || "";
+                addLink("/login", "Back to login");
+              }
+              return;
+            }
+
             try {
               window.opener.postMessage(message, location.origin);
-              return true
+              setTimeout(function () {
+                try { window.close(); } catch (error) { console.error("Failed to close popup window:", error); }
+              }, 1000);
             } catch (error) {
               console.error(error);
             }
-            return false
-          }
-          
-          const success = sendMessageToParent();
-          
-          if (success) {
-            setTimeout(() => {
-              try {
-                window.close();
-              } catch (error) {
-                console.error('Failed to close popup window:', error);
-              }
-            }, 1000);
-          }
+          })();
         </script>
       </body>
     </html>
@@ -58067,8 +58135,16 @@ var schema5 = external_exports.object({
 // endpoints/auth/oauth_callback_GET.ts
 import crypto5 from "crypto";
 async function handle7(request) {
+  const url = new URL(request.url);
+  const rawState = url.searchParams.get("state") ?? "";
+  const appChallenge = parseAppChallenge(rawState);
+  const respond = (message2, status) => new Response(
+    createOAuthPopupResponseHtml(message2, {
+      appDeepLink: appChallenge ? APP_DEEP_LINK : void 0
+    }),
+    { status, headers: { "Content-Type": "text/html" } }
+  );
   try {
-    const url = new URL(request.url);
     const queryParams = Object.fromEntries(url.searchParams.entries());
     let result;
     try {
@@ -58084,10 +58160,7 @@ async function handle7(request) {
             details: validationError.errors.map((err) => err.message).join(", ")
           }
         };
-        return new Response(createOAuthPopupResponseHtml(errorMessage), {
-          status: 400,
-          headers: { "Content-Type": "text/html" }
-        });
+        return respond(errorMessage, 400);
       }
       throw validationError;
     }
@@ -58103,12 +58176,25 @@ async function handle7(request) {
           code: "invalid_state"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 400);
     }
     const oauthState = oauthStateResults[0];
+    if (appChallenge) {
+      const cookieHeader = request.headers.get("cookie") ?? "";
+      const hasMatchingCookie = cookieHeader.split(";").map((part) => part.trim()).includes(`oauth_state=${state2}`);
+      if (!hasMatchingCookie) {
+        console.error("App OAuth callback without the matching state cookie");
+        const errorMessage = {
+          type: "OAUTH_ERROR",
+          provider: oauthState.provider,
+          error: {
+            message: "Sign-in did not start in this window. Please try again from the app.",
+            code: "state_mismatch"
+          }
+        };
+        return respond(errorMessage, 400);
+      }
+    }
     if (!oauthProviders.includes(oauthState.provider)) {
       console.error(
         "Unsupported OAuth provider from database:",
@@ -58123,10 +58209,7 @@ async function handle7(request) {
           details: `Provider '${oauthState.provider}' is not supported`
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 400);
     }
     const providerName = oauthState.provider;
     if (error2) {
@@ -58140,10 +58223,7 @@ async function handle7(request) {
           details: error2
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 400);
     }
     if (!code) {
       console.error("Missing required code parameter");
@@ -58155,10 +58235,7 @@ async function handle7(request) {
           code: "missing_code"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 400);
     }
     const now = /* @__PURE__ */ new Date();
     if (oauthState.expiresAt < now) {
@@ -58172,10 +58249,7 @@ async function handle7(request) {
           code: "state_expired"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 400);
     }
     if (!oauthState.redirectUrl) {
       console.error("Missing redirect URL in stored OAuth state");
@@ -58187,10 +58261,7 @@ async function handle7(request) {
           code: "invalid_state_redirect"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 400,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 400);
     }
     let oauthProvider;
     try {
@@ -58206,10 +58277,7 @@ async function handle7(request) {
           details: providerError instanceof Error ? providerError.message : "Unknown provider configuration error"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 500);
     }
     let tokens;
     try {
@@ -58236,10 +58304,7 @@ async function handle7(request) {
           details: tokenError instanceof Error ? tokenError.message : "Unknown error occurred during token exchange"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 500);
     }
     if (!tokens.accessToken) {
       console.error("No access token received from provider");
@@ -58252,10 +58317,7 @@ async function handle7(request) {
           code: "no_access_token"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 500);
     }
     let userInfo;
     try {
@@ -58277,10 +58339,7 @@ async function handle7(request) {
           details: userInfoError instanceof Error ? userInfoError.message : "Unknown error occurred while fetching user info"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 500);
     }
     let mappedUserData;
     try {
@@ -58296,10 +58355,7 @@ async function handle7(request) {
           details: mappingError instanceof Error ? mappingError.message : "Unknown error occurred while processing user data"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 500);
     }
     if (!mappedUserData.email || !mappedUserData.displayName) {
       console.error("Missing required user information from provider");
@@ -58312,10 +58368,7 @@ async function handle7(request) {
           code: "incomplete_user_info"
         }
       };
-      return new Response(createOAuthPopupResponseHtml(errorMessage), {
-        status: 500,
-        headers: { "Content-Type": "text/html" }
-      });
+      return respond(errorMessage, 500);
     }
     let user;
     const existingUsers = await db.selectFrom("users").select(["id", "email", "displayName", "role", "avatarUrl"]).where(sql`LOWER(email)`, "=", mappedUserData.email.toLowerCase()).limit(1).execute();
@@ -58336,10 +58389,7 @@ async function handle7(request) {
               details: mappedUserData.email
             }
           };
-          return new Response(createOAuthPopupResponseHtml(errorMessage), {
-            status: 400,
-            headers: { "Content-Type": "text/html" }
-          });
+          return respond(errorMessage, 400);
         }
       }
       const existingProviderAccount = existingOAuthAccounts.find(
@@ -58395,7 +58445,7 @@ async function handle7(request) {
         updatedAt: now
       }).execute();
     }
-    const tempToken = crypto5.randomUUID();
+    const tempToken = appChallenge ? `${crypto5.randomUUID()}.${appChallenge}` : crypto5.randomUUID();
     const tempTokenExpiresAt = new Date(now.getTime() + 5 * 60 * 1e3);
     await db.insertInto("sessions").values({
       id: tempToken,
@@ -58411,14 +58461,7 @@ async function handle7(request) {
       provider: oauthState.provider,
       token: tempToken
     };
-    const response = new Response(
-      createOAuthPopupResponseHtml(successMessage),
-      {
-        status: 200,
-        headers: { "Content-Type": "text/html" }
-      }
-    );
-    return response;
+    return respond(successMessage, 200);
   } catch (error2) {
     console.error("Error in generic OAuth callback:", error2);
     if (error2 instanceof Error) {
@@ -58437,10 +58480,7 @@ async function handle7(request) {
         details: error2 instanceof Error ? error2.message : "Unknown internal error occurred"
       }
     };
-    return new Response(createOAuthPopupResponseHtml(errorMessage), {
-      status: 500,
-      headers: { "Content-Type": "text/html" }
-    });
+    return respond(errorMessage, 500);
   }
 }
 

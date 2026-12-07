@@ -1,14 +1,14 @@
 import { db } from "../../helpers/db";
 import { schema } from "./establish_session_POST.schema";
 import { setServerSession } from "../../helpers/getSetServerSession";
-import { randomBytes } from "crypto";
+import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import superjson from "superjson";
 
 export async function handle(request: Request) {
   try {
     const json = superjson.parse(await request.text());
 
-    const { tempToken } = schema.parse(json);
+    const { tempToken, verifier } = schema.parse(json);
 
     // We reuse the session table for temporary tokens, with a much shorter lifetime
     const tempSession = await db
@@ -28,6 +28,26 @@ export async function handle(request: Request) {
           },
         }
       );
+    }
+
+    // A token made for the Android app ends in ".<challenge>". Only the app that
+    // started the sign-in knows the secret behind that challenge.
+    const dot = tempToken.indexOf(".");
+    if (dot !== -1) {
+      const challenge = tempToken.slice(dot + 1);
+      const proof = verifier
+        ? createHash("sha256").update(verifier).digest("hex")
+        : "";
+      const matches =
+        proof.length === challenge.length &&
+        timingSafeEqual(Buffer.from(proof), Buffer.from(challenge));
+      if (!matches) {
+        // The token stays valid for the real app until it expires.
+        return new Response(
+          superjson.stringify({ error: "Invalid or expired token" }),
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        );
+      }
     }
 
     // Check if session is expired

@@ -37,7 +37,14 @@ export async function handle(request: Request) {
       );
     }
 
-    const state = crypto.randomBytes(32).toString("hex");
+    // The Android app adds app=1 and a challenge (SHA-256 of a secret it keeps).
+    // That makes the finished sign-in return to the app instead of a popup.
+    const appChallenge = url.searchParams.get("app") === "1" ? url.searchParams.get("challenge") : null;
+    if (appChallenge !== null && !/^[a-f0-9]{64}$/.test(appChallenge)) {
+      return Response.json({ error: "Invalid app challenge" }, { status: 400 });
+    }
+    const randomPart = crypto.randomBytes(32).toString("hex");
+    const state = appChallenge ? `app.${appChallenge}.${randomPart}` : randomPart;
 
     const { url: authUrl, codeVerifier } =
       oauthProvider.generateAuthorizationUrl(state);
