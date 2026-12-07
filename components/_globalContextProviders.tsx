@@ -8,6 +8,7 @@ import { ScrollToHashElement } from "./ScrollToHashElement";
 import { IntroSplash } from "./IntroSplash";
 import { NativeBackHandler } from "./NativeBackHandler";
 import { NativeAuthLinkHandler } from "./NativeAuthLinkHandler";
+import { InstallAppPrompt } from "./InstallAppPrompt";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,6 +33,7 @@ export const GlobalContextProviders = ({
             <NativeBackHandler />
             <NativeAuthLinkHandler />
             {children}
+            <InstallAppPrompt />
             <SonnerToaster />
           </TooltipProvider>
         </ThemeModeProvider>

@@ -1,0 +1,71 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: max(var(--spacing-4), env(safe-area-inset-top)) var(--spacing-4) max(var(--spacing-4), env(safe-area-inset-bottom));
+  background: var(--background);
+  box-sizing: border-box;
+}
+
+.card {
+  width: 100%;
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4);
+  text-align: center;
+  padding: var(--spacing-6);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+  box-sizing: border-box;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.icon {
+  border-radius: 18px;
+}
+
+.lead,
+.note {
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+.note {
+  font-size: 0.8rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: 14px 24px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  line-height: 1.45;
+  font-size: 0.9rem;
+}
+
+.web {
+  color: var(--primary);
+  font-size: 0.9rem;
+}

@@ -22,6 +22,13 @@
       "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }]
     }
   ],
+  "redirects": [
+    {
+      "source": "/app.apk",
+      "destination": "https://github.com/Sommyart/Class-Presenter/releases/download/android-latest/ClassPresenter.apk",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/_api/:path*",
