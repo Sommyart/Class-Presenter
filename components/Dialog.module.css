@@ -14,15 +14,18 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    max-width: 90vw;
-    max-height: 85vh;
-    width: 32rem;
+    /* Never wider than the screen, with a little air on each side (phones too). */
+    width: min(32rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+    max-height: min(85vh, calc(100dvh - 2rem));
+    box-sizing: border-box;
     background-color: var(--popup);
     color: var(--popup-foreground);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-lg);
     z-index: var(--z-overlay) !important;
-    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
     padding: var(--spacing-6);
     animation: contentShow var(--animation-duration-normal)
       cubic-bezier(0.16, 1, 0.3, 1);

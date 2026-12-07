@@ -1,5 +1,12 @@
 .content {
-  max-width: 480px;
+  width: min(30rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: var(--spacing-4);
+  }
 }
 
 .tabs {
