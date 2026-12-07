@@ -62,27 +62,49 @@ async function uploadAudioFile(
   presentationId: string,
   slideIndex: number | null,
   file: File,
-): Promise<{ audioPath: string }> {
-  if (file.size > MAX_AUDIO_BYTES) {
+): Promise<{ audioPath: string; sizeBytes: number }> {
+  const contentType = file.type || "audio/mpeg";
+
+  // Some Android file pickers report a size of 0 until the file is actually read
+  // (for example music still stored in the cloud). Read it to find out.
+  let body: Blob = file;
+  let sizeBytes = file.size;
+  if (sizeBytes === 0) {
+    try {
+      const bytes = await file.arrayBuffer();
+      if (bytes.byteLength > 0) {
+        body = new Blob([bytes], { type: contentType });
+        sizeBytes = bytes.byteLength;
+      }
+    } catch {
+      // Falls through to the message below.
+    }
+  }
+  if (sizeBytes === 0) {
     throw new Error(
-      `That file is ${(file.size / (1024 * 1024)).toFixed(1)}MB. The limit for background music is 20MB.`,
+      "Your phone gave an empty file. If the music is in Google Drive or another cloud app, download it to your phone first, then choose it again.",
     );
   }
-  const contentType = file.type || "audio/mpeg";
+  if (sizeBytes > MAX_AUDIO_BYTES) {
+    throw new Error(
+      `That file is ${(sizeBytes / (1024 * 1024)).toFixed(1)}MB. The limit for background music is 20MB.`,
+    );
+  }
+
   const presign = await postSlideAudioPresign({
     presentationId,
     slideIndex,
     fileName: file.name,
     contentType,
-    sizeBytes: file.size,
+    sizeBytes,
   });
   const put = await fetch(presign.presignedUrl, {
     method: "PUT",
-    body: file,
+    body,
     headers: { "Content-Type": contentType },
   });
   if (!put.ok) throw new Error(`Upload failed (${put.status}).`);
-  return { audioPath: presign.audioPath };
+  return { audioPath: presign.audioPath, sizeBytes };
 }
 
 /**
@@ -101,12 +123,12 @@ export function useSetPresentationAudio(presentationId: string | undefined) {
           audioSizeBytes: 0,
         });
       }
-      const { audioPath } = await uploadAudioFile(presentationId, null, file);
+      const { audioPath, sizeBytes } = await uploadAudioFile(presentationId, null, file);
       return postSetPresentationAudio({
         presentationId,
         audioPath,
         audioName: file.name,
-        audioSizeBytes: file.size,
+        audioSizeBytes: sizeBytes,
       });
     },
     onSuccess: () => {
@@ -140,14 +162,14 @@ export function useSetSlideAudio(presentationId: string | undefined) {
       }
 
       const file = input.file;
-      const { audioPath } = await uploadAudioFile(presentationId, input.slideIndex, file);
+      const { audioPath, sizeBytes } = await uploadAudioFile(presentationId, input.slideIndex, file);
 
       return postSetSlideAudio({
         presentationId,
         slideIndex: input.slideIndex,
         audioPath,
         audioName: file.name,
-        audioSizeBytes: file.size,
+        audioSizeBytes: sizeBytes,
       });
     },
     onSuccess: () => {

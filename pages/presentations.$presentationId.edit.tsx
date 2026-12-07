@@ -440,13 +440,18 @@ export default function EditPresentationPage() {
             accept="audio/mpeg,audio/mp3,.mp3"
             className={styles.hiddenInput}
             onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
+              const input = e.target;
+              const file = input.files?.[0];
               if (!file) return;
+              // Clear the picker only after the upload, because on Android clearing it
+              // first can leave the chosen file empty.
               deckAudioMutation.mutate(file, {
                 onSuccess: () => toast.success(`"${file.name}" will play through the presentation`),
                 onError: (err) =>
                   toast.error(err instanceof Error ? err.message : "Upload failed."),
+                onSettled: () => {
+                  input.value = "";
+                },
               });
             }}
           />
@@ -684,15 +689,22 @@ export default function EditPresentationPage() {
                 accept="audio/mpeg,audio/mp3,.mp3"
                 className={styles.hiddenInput}
                 onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (!file || openSlideIndex === null) return;
+                  const input = e.target;
+                  const file = input.files?.[0];
+                  if (!file || openSlideIndex === null) {
+                    input.value = "";
+                    return;
+                  }
+                  // Clear the picker only after the upload (see the presentation music picker).
                   audioMutation.mutate(
                     { slideIndex: openSlideIndex, file },
                     {
                       onSuccess: () => toast.success(`"${file.name}" attached`),
                       onError: (err) =>
                         toast.error(err instanceof Error ? err.message : "Upload failed."),
+                      onSettled: () => {
+                        input.value = "";
+                      },
                     },
                   );
                 }}
