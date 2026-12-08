@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 
 import com.getcapacitor.JSObject;
@@ -110,24 +112,47 @@ public class DoNotDisturbPlugin extends Plugin {
     @PluginMethod
     public void disable(PluginCall call) {
         wanted = false;
+        handler.removeCallbacks(delayedRestore);
         restore();
         call.resolve(status());
     }
 
+    /**
+     * How long to keep the phone silent after the app is paused. A phone call
+     * pauses the app the moment it arrives, and handing the phone back right
+     * then made the call ring out loud. Waiting lets the call stay quiet, and
+     * the phone still goes back to normal if the person really leaves the app.
+     */
+    private static final long RESTORE_DELAY_MS = 45_000;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable delayedRestore = new Runnable() {
+        @Override
+        public void run() {
+            restore();
+        }
+    };
+
     @Override
     protected void handleOnPause() {
-        // Leaving the app (home button, screen off): hand the phone back.
-        if (wanted) restore();
+        // Leaving the app (a call, home button, screen off): hand the phone
+        // back, but not instantly.
+        if (wanted) {
+            handler.removeCallbacks(delayedRestore);
+            handler.postDelayed(delayedRestore, RESTORE_DELAY_MS);
+        }
     }
 
     @Override
     protected void handleOnResume() {
         // Back in the app while a presentation is still open: silence again.
+        handler.removeCallbacks(delayedRestore);
         if (wanted) apply();
     }
 
     @Override
     protected void handleOnDestroy() {
+        handler.removeCallbacks(delayedRestore);
         wanted = false;
         restore();
     }
