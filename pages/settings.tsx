@@ -12,10 +12,15 @@ import { Separator } from "../components/Separator";
 import { Button } from "../components/Button";
 import { isNativeApp } from "../helpers/nativeApp";
 import {
+  getBlockCallsPreference,
   getDndPreference,
   getDndStatus,
+  getSilenceAlarmsPreference,
   openDndSettings,
+  requestCallBlockAccess,
+  setBlockCallsPreference,
   setDndPreference,
+  setSilenceAlarmsPreference,
   type DndStatus,
 } from "../helpers/doNotDisturb";
 import styles from "./settings.module.css";
@@ -40,6 +45,8 @@ function DoNotDisturbSection() {
   const [status, setStatus] = useState<DndStatus | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [enabled, setEnabled] = useState(getDndPreference());
+  const [silenceAlarms, setSilenceAlarms] = useState(getSilenceAlarmsPreference());
+  const [blockCalls, setBlockCalls] = useState(getBlockCallsPreference());
 
   const refresh = useCallback(() => {
     void getDndStatus().then((next) => {
@@ -66,7 +73,19 @@ function DoNotDisturbSection() {
   if (loaded && !status) hint = "Install the newest version of the ClassPresenter app to use this.";
   else if (status && !status.supported) hint = "This phone's Android version does not support it.";
   else if (status && !status.granted) hint = "Android needs your permission once. In the list, find ClassPresenter and switch it on.";
-  else if (status) hint = "Ready. Calls and notifications go quiet while you present. Alarms still ring.";
+  else if (status)
+    hint = silenceAlarms
+      ? "Ready. Calls, notifications and alarms go quiet while you present."
+      : "Ready. Calls and notifications go quiet while you present. Alarms still ring.";
+
+  // Call blocking needs the newest app build, so older builds report nothing about it.
+  const callBlockKnown = status?.callBlockSupported !== undefined;
+  let callHint = "Install the newest version of the ClassPresenter app to use this.";
+  if (callBlockKnown && !status?.callBlockSupported) callHint = "This phone's Android version does not support it.";
+  else if (callBlockKnown && !status?.callBlockGranted)
+    callHint = "Needs your permission once. Android will ask you to make ClassPresenter your call screening app.";
+  else if (callBlockKnown)
+    callHint = "Ready. Incoming phone calls are declined while you present. They show up as missed calls.";
 
   return (
     <>
@@ -94,6 +113,46 @@ function DoNotDisturbSection() {
           <div className={styles.row}>
             <Button variant="primary" onClick={() => void openDndSettings()}>
               Allow access
+            </Button>
+          </div>
+        )}
+
+        <div className={styles.row}>
+          <div className={styles.rowLabel}>
+            <span className={styles.rowTitle}>Also silence alarms</span>
+            <span className={styles.rowHint}>
+              Off by default. When on, alarms stay quiet too, so a real alarm could be missed.
+            </span>
+          </div>
+          <Switch
+            checked={silenceAlarms}
+            disabled={!status || !status.supported}
+            onCheckedChange={(next) => {
+              setSilenceAlarms(next);
+              setSilenceAlarmsPreference(next);
+            }}
+          />
+        </div>
+
+        <div className={styles.row}>
+          <div className={styles.rowLabel}>
+            <span className={styles.rowTitle}>Decline phone calls while presenting</span>
+            <span className={styles.rowHint}>{callHint}</span>
+          </div>
+          <Switch
+            checked={blockCalls}
+            disabled={!callBlockKnown || !status?.callBlockSupported}
+            onCheckedChange={(next) => {
+              setBlockCalls(next);
+              setBlockCallsPreference(next);
+            }}
+          />
+        </div>
+
+        {callBlockKnown && status?.callBlockSupported && !status.callBlockGranted && (
+          <div className={styles.row}>
+            <Button variant="primary" onClick={() => void requestCallBlockAccess()}>
+              Allow call blocking
             </Button>
           </div>
         )}

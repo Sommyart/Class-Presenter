@@ -33,6 +33,17 @@
 
         </activity>
 
+        <!-- Lets the app decline phone calls while presenting, once the person
+             makes ClassPresenter their call screening app. -->
+        <service
+            android:name=".CallBlockService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

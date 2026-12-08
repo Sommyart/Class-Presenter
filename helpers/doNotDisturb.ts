@@ -14,18 +14,67 @@ export type DndStatus = {
   granted: boolean;
   /** Calls and notifications are being silenced right now. */
   active: boolean;
+  /** Android can let the app decline phone calls. Missing in older app builds. */
+  callBlockSupported?: boolean;
+  /** The person made ClassPresenter their call screening app. Missing in older app builds. */
+  callBlockGranted?: boolean;
 };
 
 type DoNotDisturbPlugin = {
   getStatus(): Promise<DndStatus>;
   openSettings(): Promise<void>;
-  enable(): Promise<DndStatus>;
+  requestCallBlockAccess(): Promise<void>;
+  enable(options?: { silenceAlarms: boolean; blockCalls: boolean }): Promise<DndStatus>;
   disable(): Promise<DndStatus>;
 };
 
 const DoNotDisturb = registerPlugin<DoNotDisturbPlugin>("DoNotDisturb");
 
 const PREFERENCE_KEY = "classpresenter.doNotDisturb";
+const ALARMS_KEY = "classpresenter.silenceAlarms";
+const BLOCK_CALLS_KEY = "classpresenter.blockCalls";
+
+/** Off unless the person turned it on: alarms keep ringing by default. */
+export function getSilenceAlarmsPreference(): boolean {
+  try {
+    return window.localStorage.getItem(ALARMS_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function setSilenceAlarmsPreference(on: boolean): void {
+  try {
+    window.localStorage.setItem(ALARMS_KEY, on ? "on" : "off");
+  } catch {
+    // Storage unavailable: the choice just will not be remembered.
+  }
+}
+
+/** On unless the person turned it off. It only works once Android has allowed it. */
+export function getBlockCallsPreference(): boolean {
+  try {
+    return window.localStorage.getItem(BLOCK_CALLS_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function setBlockCallsPreference(on: boolean): void {
+  try {
+    window.localStorage.setItem(BLOCK_CALLS_KEY, on ? "on" : "off");
+  } catch {
+    // Storage unavailable: the choice just will not be remembered.
+  }
+}
+
+export async function requestCallBlockAccess(): Promise<void> {
+  try {
+    await DoNotDisturb.requestCallBlockAccess();
+  } catch {
+    // Older app build, or nothing to open on this phone.
+  }
+}
 
 function inApp(): boolean {
   try {
@@ -74,7 +123,10 @@ export async function openDndSettings(): Promise<void> {
 export async function enableDnd(): Promise<DndStatus | null> {
   if (!inApp() || !getDndPreference()) return null;
   try {
-    return await DoNotDisturb.enable();
+    return await DoNotDisturb.enable({
+      silenceAlarms: getSilenceAlarmsPreference(),
+      blockCalls: getBlockCallsPreference(),
+    });
   } catch {
     return null;
   }
