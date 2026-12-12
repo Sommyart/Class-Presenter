@@ -37652,27 +37652,22 @@ var registerSymbol = SuperJSON.registerSymbol;
 var allowErrorProps = SuperJSON.allowErrorProps;
 
 // endpoints/app/version_GET.ts
-var RELEASE_API = "https://api.github.com/repos/Sommyart/Class-Presenter/releases/tags/android-latest";
+var SITE = "https://presenter.sommyartimagery.online";
 async function handle(_request) {
   const empty = { versionCode: null, versionName: null, apkUrl: null };
   try {
-    const response = await fetch(RELEASE_API, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "ClassPresenter" }
-    });
+    const response = await fetch(`${SITE}/app-version.json`, { cache: "no-store" });
     let result = empty;
     if (response.ok) {
-      const release2 = await response.json();
-      const asset = release2.assets?.find((a5) => a5.name === "ClassPresenter.apk");
-      const match = /versionCode:\s*(\d+)/.exec(release2.body ?? "");
-      if (asset && match) {
-        const code = Number.parseInt(match[1], 10);
-        result = { versionCode: code, versionName: `1.0.${code}`, apkUrl: asset.browser_download_url };
+      const info = await response.json();
+      const code = Number(info.versionCode);
+      if (Number.isFinite(code) && code > 0) {
+        result = { versionCode: code, versionName: `1.0.${code}`, apkUrl: `${SITE}/app.apk` };
       }
     }
     return new Response(SuperJSON.stringify(result), {
       headers: {
         "Content-Type": "application/json",
-        // A few minutes is plenty, and keeps GitHub's request limit safe.
         "Cache-Control": "public, max-age=60, s-maxage=300"
       }
     });
