@@ -91,3 +91,14 @@ jobs:
             --title "ClassPresenter for Android" \
             --notes "Latest Android app. Download ClassPresenter.apk on your phone and open it to install. Web updates reach the app automatically, so you only need a new APK when this file changes. The app checks this line to know when to offer an update. versionCode: ${{ github.run_number }}" \
             --latest=false
+
+      - name: Put the APK on the site (served at /app.apk) and record its version
+        run: |
+          cp ClassPresenter.apk public/ClassPresenter.apk
+          printf '{ "versionCode": %s }\n' "${{ github.run_number }}" > public/app-version.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/ClassPresenter.apk public/app-version.json
+          git commit -m "Update the Android APK on the site" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
