@@ -48,6 +48,7 @@ import { playAlertPreview } from "../helpers/alertSounds";
 import { rebuildSlides } from "../helpers/rebuildSlides";
 import { useQueryClient } from "@tanstack/react-query";
 import { presentationDetailKey, STORAGE_QUERY_KEY } from "../helpers/usePresentationQueries";
+import { MUSIC_LIBRARY, libraryTrackUrl } from "../helpers/musicLibrary";
 import styles from "./presentations.$presentationId.edit.module.css";
 
 function formatDuration(totalSeconds: number): string {
@@ -106,6 +107,10 @@ export default function EditPresentationPage() {
   const audioInputRef = React.useRef<HTMLInputElement | null>(null);
   const audioMutation = useSetSlideAudio(presentationId);
   const deckAudioInputRef = React.useRef<HTMLInputElement | null>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [previewAudio, setPreviewAudio] = useState<HTMLAudioElement | null>(null);
+  useEffect(() => () => previewAudio?.pause(), [previewAudio]);
   const deckAudioMutation = useSetPresentationAudio(presentationId);
   const openSlide =
     openSlideIndex === null ? undefined : slides.find((s) => s.slideIndex === openSlideIndex);
@@ -487,8 +492,69 @@ export default function EditPresentationPage() {
             ) : (
               <Music className={styles.toolbarIcon} />
             )}
-            {data.audioName ? "Replace music" : "Music for whole presentation"}
+            Upload your own music
           </Button>
+          {MUSIC_LIBRARY.length > 0 ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={deckAudioMutation.isPending}
+              onClick={() => setLibraryOpen((v) => !v)}
+            >
+              <Music className={styles.toolbarIcon} />
+              Choose from library
+            </Button>
+          ) : null}
+          {libraryOpen ? (
+            <div className={styles.audioCurrent} style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+              {MUSIC_LIBRARY.map((track) => (
+                <div key={track.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <strong>{track.title}</strong> <small>{track.mood}</small>
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      if (previewAudio) previewAudio.pause();
+                      if (previewId === track.id) {
+                        setPreviewId(null);
+                        return;
+                      }
+                      const a = new Audio(libraryTrackUrl(track));
+                      a.play().catch(() => {});
+                      a.onended = () => setPreviewId(null);
+                      setPreviewAudio(a);
+                      setPreviewId(track.id);
+                    }}
+                  >
+                    {previewId === track.id ? "Stop" : "Preview"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={deckAudioMutation.isPending}
+                    onClick={() => {
+                      previewAudio?.pause();
+                      setPreviewId(null);
+                      deckAudioMutation.mutate(
+                        { libraryId: track.id, title: track.title },
+                        {
+                          onSuccess: () => {
+                            toast.success(`"${track.title}" will play through the presentation`);
+                            setLibraryOpen(false);
+                          },
+                          onError: (err) =>
+                            toast.error(err instanceof Error ? err.message : "Couldn't set the music."),
+                        },
+                      );
+                    }}
+                  >
+                    Use this track
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <Button variant="outline" size="sm" disabled={rebuilding !== null} onClick={handleRebuild}>

@@ -113,13 +113,22 @@ async function uploadAudioFile(
 export function useSetPresentationAudio(presentationId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (file: File | null) => {
+    mutationFn: async (file: File | null | { libraryId: string; title: string }) => {
       if (!presentationId) throw new Error("No presentation.");
       if (!file) {
         return postSetPresentationAudio({
           presentationId,
           audioPath: null,
           audioName: null,
+          audioSizeBytes: 0,
+        });
+      }
+      if (!(file instanceof File)) {
+        // A built-in library track: nothing is uploaded and no storage is used.
+        return postSetPresentationAudio({
+          presentationId,
+          audioPath: `library:${file.libraryId}`,
+          audioName: file.title,
           audioSizeBytes: 0,
         });
       }

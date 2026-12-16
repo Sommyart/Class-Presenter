@@ -26,6 +26,7 @@ import { presentationAdapters } from "../helpers/presentationAdapters";
 import type { UploadProgress } from "../helpers/uploadPresentation";
 import { getCanvaStatus } from "../endpoints/canva/status_GET.schema";
 import { postCanvaImport } from "../endpoints/canva/import_POST.schema";
+import { postGoogleSlidesImport } from "../endpoints/google_slides/import_POST.schema";
 import { postCanvaCleanup } from "../endpoints/canva/cleanup_POST.schema";
 import { postCanvaDisconnect } from "../endpoints/canva/disconnect_POST.schema";
 import styles from "./AddPresentationDialog.module.css";
@@ -93,20 +94,23 @@ export const AddPresentationDialog = ({ open, onOpenChange, defaultTab = "upload
   const isUploading = upload.isPending || canvaBusy;
 
   const handleCanvaImport = async () => {
+    const isGoogle = linkSource === "google_slides";
     setCanvaBusy(true);
     let tempPath: string | null = null;
     try {
-      const staged = await postCanvaImport({ url: linkUrl });
+      const staged = isGoogle
+        ? await postGoogleSlidesImport({ url: linkUrl })
+        : await postCanvaImport({ url: linkUrl });
       tempPath = staged.tempPath;
       const response = await fetch(staged.downloadUrl);
       if (!response.ok) throw new Error("Could not download the exported PDF.");
       const blob = await response.blob();
-      const safeTitle = staged.title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Canva design";
+      const safeTitle = staged.title.replace(/[\\/:*?"<>|]+/g, " ").trim() || (isGoogle ? "Google Slides deck" : "Canva design");
       const file = new File([blob], `${safeTitle}.pdf`, { type: "application/pdf" });
       setLinkUrl("");
       handleFiles([file]);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Canva import failed.");
+      toast.error(error instanceof Error ? error.message : "Import failed.");
     } finally {
       setCanvaBusy(false);
       if (tempPath) postCanvaCleanup({ tempPath }).catch(() => {});
@@ -201,7 +205,26 @@ export const AddPresentationDialog = ({ open, onOpenChange, defaultTab = "upload
                 onChange={(e) => setLinkUrl(e.target.value)}
               />
 
-              {linkSource === "canva" && canvaStatus.data?.configured ? (
+              {linkSource === "google_slides" ? (
+                <>
+                  <p className={styles.helpText}>
+                    In Google Slides tap Share and set General access to &quot;Anyone with the link&quot; (Viewer), then paste the link here.
+                  </p>
+                  <Button
+                    className={styles.linkSubmit}
+                    disabled={!linkUrl.trim() || canvaBusy}
+                    onClick={handleCanvaImport}
+                  >
+                    {canvaBusy ? (
+                      <>
+                        <Loader2 size={16} className={styles.spin} /> Importing from Google Slides…
+                      </>
+                    ) : (
+                      "Import from Google Slides"
+                    )}
+                  </Button>
+                </>
+              ) : linkSource === "canva" && canvaStatus.data?.configured ? (
                 canvaStatus.data.connected ? (
                   <>
                     <Button

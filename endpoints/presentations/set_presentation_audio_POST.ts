@@ -3,6 +3,7 @@ import { remove } from "../../helpers/storage";
 import { db } from "../../helpers/db";
 import { getServerUserSession } from "../../helpers/getServerUserSession";
 import { reconcileUserStorage } from "../../helpers/userStorage";
+import { findLibraryTrack, isLibraryPath } from "../../helpers/musicLibrary";
 import { schema, OutputType } from "./set_presentation_audio_POST.schema";
 
 export async function handle(request: Request) {
@@ -24,10 +25,17 @@ export async function handle(request: Request) {
       });
     }
 
+    if (isLibraryPath(input.audioPath) && !findLibraryTrack(input.audioPath)) {
+      return new Response(superjson.stringify({ error: "That library track does not exist" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     // Replacing or clearing: delete the previous file so it doesn't linger
     // in storage consuming quota with nothing pointing at it.
     const previousPath = presentation.audioPath;
-    if (previousPath && previousPath !== input.audioPath) {
+    if (previousPath && !isLibraryPath(previousPath) && previousPath !== input.audioPath) {
       try {
         await remove({ visibility: "private", filename: previousPath });
       } catch {
@@ -40,7 +48,7 @@ export async function handle(request: Request) {
       .set({
         audioPath: input.audioPath,
         audioName: input.audioName,
-        audioSizeBytes: input.audioPath ? input.audioSizeBytes : 0,
+        audioSizeBytes: input.audioPath && !isLibraryPath(input.audioPath) ? input.audioSizeBytes : 0,
         updatedAt: new Date(),
       })
       .where("id", "=", input.presentationId)

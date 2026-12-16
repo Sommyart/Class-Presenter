@@ -4,6 +4,7 @@ import { db } from "../../helpers/db";
 import { getServerUserSession } from "../../helpers/getServerUserSession";
 import { reconcileUserStorage } from "../../helpers/userStorage";
 import { schema, OutputType } from "./delete_POST.schema";
+import { isLibraryPath } from "../../helpers/musicLibrary";
 
 export async function handle(request: Request) {
   try {
@@ -39,7 +40,7 @@ export async function handle(request: Request) {
       presentation.audioPath,
       ...slideRows.map((s) => s.thumbnailPath),
       ...slideRows.map((s) => s.audioPath),
-    ].filter((p): p is string => !!p);
+    ].filter((p): p is string => !!p && !isLibraryPath(p));
 
     let assetsRemoved = 0;
     let assetsFailed = 0;

@@ -3,6 +3,7 @@ import { getUrl } from "../../helpers/storage";
 import { db } from "../../helpers/db";
 import { getServerUserSession } from "../../helpers/getServerUserSession";
 import { schema, OutputType, SlideDetail } from "./detail_GET.schema";
+import { findLibraryTrack, isLibraryPath, libraryTrackUrl } from "../../helpers/musicLibrary";
 
 // Signed links last 6 hours (the presenter also refreshes them every 30 minutes).
 const SIGNED_URL_SECONDS = 6 * 60 * 60;
@@ -67,7 +68,10 @@ export async function handle(request: Request) {
           thumbnailUrl = signed.ok ? signed.url : null;
         }
         let audioUrl: string | null = null;
-        if (row.audioPath) {
+        if (isLibraryPath(row.audioPath)) {
+          const track = findLibraryTrack(row.audioPath);
+          audioUrl = track ? libraryTrackUrl(track) : null;
+        } else if (row.audioPath) {
           const signed = await getUrl({
             visibility: "private",
             filename: row.audioPath,
@@ -88,7 +92,10 @@ export async function handle(request: Request) {
     );
 
     let presentationAudioUrl: string | null = null;
-    if (presentation.audioPath) {
+    if (isLibraryPath(presentation.audioPath)) {
+      const track = findLibraryTrack(presentation.audioPath);
+      presentationAudioUrl = track ? libraryTrackUrl(track) : null;
+    } else if (presentation.audioPath) {
       const signed = await getUrl({
         visibility: "private",
         filename: presentation.audioPath,

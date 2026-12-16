@@ -16,12 +16,10 @@ export interface PresentationAdapter {
 // the browser renders every slide/page with pptx-viewer or PDF.js, and the
 // resulting JPEGs are stored and shown as real thumbnails.
 //
-// Canva and Google Slides are NOT implemented. Both need an authenticated
-// API integration (OAuth + an export/render permission) that has not been
-// configured for this project, there is no credential for either service.
-// Scraping a pasted share URL is deliberately not done: it is unreliable,
-// breaks on private links, and would amount to faking an import. These stay
-// `implemented: false` until real credentials exist.
+// Canva needs an authenticated API integration (OAuth) and stays unavailable
+// until its credentials exist. Google Slides works for decks shared as
+// "Anyone with the link": the server downloads the deck as a PDF (see
+// endpoints/google_slides/import_POST.ts) and the normal PDF pipeline runs.
 export const presentationAdapters: Record<PresentationSourceType, PresentationAdapter> = {
   pptx: {
     source: "pptx",
@@ -46,9 +44,8 @@ export const presentationAdapters: Record<PresentationSourceType, PresentationAd
   google_slides: {
     source: "google_slides",
     label: "Google Slides",
-    implemented: false,
+    implemented: true,
     acceptsUpload: false,
-    unavailableReason:
-      "Google Slides import needs a connected Google account (OAuth plus Slides/Drive export access). No Google credentials are configured for this app yet, so links can't be imported.",
+    unavailableReason: "",
   },
 };
