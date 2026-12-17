@@ -15,6 +15,8 @@ import {
   VolumeX,
   Sparkles,
   PanelRightOpen,
+  Video,
+  Square,
 } from "lucide-react";
 import { Button } from "../components/Button";
 import { Spinner } from "../components/Spinner";
@@ -28,6 +30,7 @@ import { playFinalAlarm, playWarningBell, unlockAlertAudio } from "../helpers/al
 import { enterPresentMode, isNativeApp, leavePresentMode } from "../helpers/nativeApp";
 import { getDndStatus, type DndStatus } from "../helpers/doNotDisturb";
 import { useTouchMode } from "../helpers/useTouchMode";
+import { isScreenRecordingSupported, useScreenRecorder } from "../helpers/useScreenRecorder";
 import { AlarmClockWarning } from "../components/AlarmClockWarning";
 import { SessionSummary, type SessionSummaryData } from "../components/SessionSummary";
 import styles from "./present.$presentationId.module.css";
@@ -139,6 +142,26 @@ export default function PresentPage() {
   const startedRef = useRef(false);
   const touch = useTouchMode();
   const [controlsVisible, setControlsVisible] = useState(false);
+  const [recordMenuOpen, setRecordMenuOpen] = useState(false);
+  const [recMic, setRecMic] = useState(true);
+  const [recCamera, setRecCamera] = useState(false);
+  const recordingSupported = useMemo(() => isScreenRecordingSupported() && !isNativeApp(), []);
+  const cameraVideoRef = useRef<HTMLVideoElement | null>(null);
+  const recorder = useScreenRecorder((blob, extension, secs) => {
+    const safeTitle = (data?.title ?? "presentation").replace(/[\\/:*?"<>|]+/g, " ").trim() || "presentation";
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${safeTitle} recording.${extension}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    toast.success(`Recording saved (${formatMs(secs * 1000)}). Check your Downloads folder.`);
+  });
+  useEffect(() => {
+    if (cameraVideoRef.current) cameraVideoRef.current.srcObject = recorder.cameraStream;
+  }, [recorder.cameraStream]);
   const barHoverRef = useRef(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [dnd, setDnd] = useState<DndStatus | null>(null);
@@ -780,6 +803,9 @@ export default function PresentPage() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
+      {recorder.cameraStream && (
+        <video ref={cameraVideoRef} className={styles.cameraBubble} autoPlay muted playsInline />
+      )}
       <audio ref={audioRef} preload="auto" />
       <audio ref={deckAudioRef} preload="auto" />
 
@@ -979,6 +1005,56 @@ export default function PresentPage() {
             </div>
           )}
 
+          {!touch && recordingSupported && (
+            <div className={styles.recordGroup}>
+              {recorder.state === "recording" ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => recorder.stop()}
+                  aria-label="Stop recording"
+                  className={`${styles.controlBtn} ${styles.recordingBtn}`}
+                >
+                  <Square className={styles.controlIcon} />
+                  <span>{formatMs(recorder.seconds * 1000)}</span>
+                </Button>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={recorder.state === "starting"}
+                  onClick={() => setRecordMenuOpen((v) => !v)}
+                  aria-label="Record this presentation"
+                  title="Record this presentation"
+                  className={styles.controlBtn}
+                >
+                  <Video className={styles.controlIcon} />
+                </Button>
+              )}
+              {recordMenuOpen && recorder.state === "idle" && (
+                <div className={styles.recordMenu}>
+                  <label>
+                    <input type="checkbox" checked={recMic} onChange={(e) => setRecMic(e.target.checked)} /> Microphone
+                  </label>
+                  <label>
+                    <input type="checkbox" checked={recCamera} onChange={(e) => setRecCamera(e.target.checked)} /> Camera bubble
+                  </label>
+                  <small>Choose &quot;This tab&quot; when your browser asks, so the slides are recorded.</small>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setRecordMenuOpen(false);
+                      recorder
+                        .start({ microphone: recMic, camera: recCamera })
+                        .catch((err) => toast.error(err instanceof Error ? err.message : "Could not start recording."));
+                    }}
+                  >
+                    Start recording
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
           <Button
             variant="ghost"
             size={touch ? "icon-md" : "icon-sm"}
