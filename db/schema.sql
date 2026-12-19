@@ -140,3 +140,11 @@ CREATE TABLE IF NOT EXISTS feedback (
   user_agent     TEXT,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Daily count of AI session notes per user (caps the speech-to-text bill).
+CREATE TABLE IF NOT EXISTS note_usage (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day     TEXT NOT NULL,
+  count   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);

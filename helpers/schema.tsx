@@ -45,6 +45,12 @@ export interface LoginAttempts {
   success: Generated<boolean | null>;
 }
 
+export interface NoteUsage {
+  count: Generated<number>;
+  day: string;
+  userId: number;
+}
+
 export interface OauthAccounts {
   createdAt: Generated<Timestamp | null>;
   id: Generated<number>;
@@ -146,6 +152,7 @@ export interface DB {
   canvaConnections: CanvaConnections;
   feedback: Feedback;
   loginAttempts: LoginAttempts;
+  noteUsage: NoteUsage;
   oauthAccounts: OauthAccounts;
   oauthStates: OauthStates;
   passwordResets: PasswordResets;

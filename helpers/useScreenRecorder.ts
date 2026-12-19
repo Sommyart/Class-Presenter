@@ -26,7 +26,16 @@ export const isScreenRecordingSupported = (): boolean =>
   typeof MediaRecorder !== "undefined" &&
   !!pickMimeType();
 
-export function useScreenRecorder(onFinished: (blob: Blob, extension: string, seconds: number) => void) {
+const pickAudioMimeType = (): string | undefined => {
+  if (typeof MediaRecorder === "undefined") return undefined;
+  return ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
+};
+
+// `audio` is a small speech-only copy (low bitrate) used for session notes. It is
+// null when nothing was said into a microphone or shared as tab audio.
+export function useScreenRecorder(
+  onFinished: (blob: Blob, extension: string, seconds: number, audio: Blob | null) => void,
+) {
   const [state, setState] = useState<RecorderState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
@@ -34,6 +43,9 @@ export function useScreenRecorder(onFinished: (blob: Blob, extension: string, se
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamsRef = useRef<MediaStream[]>([]);
   const chunksRef = useRef<Blob[]>([]);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioDoneRef = useRef<Promise<void>>(Promise.resolve());
   const audioCtxRef = useRef<AudioContext | null>(null);
   const startedAtRef = useRef(0);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -48,6 +60,7 @@ export function useScreenRecorder(onFinished: (blob: Blob, extension: string, se
     audioCtxRef.current?.close().catch(() => {});
     audioCtxRef.current = null;
     recorderRef.current = null;
+    audioRecorderRef.current = null;
     setCameraStream(null);
     setSeconds(0);
     setState("idle");
@@ -55,8 +68,12 @@ export function useScreenRecorder(onFinished: (blob: Blob, extension: string, se
 
   const stop = useCallback(() => {
     const recorder = recorderRef.current;
-    if (recorder && recorder.state !== "inactive") recorder.stop();
-    else cleanup();
+    if (recorder && recorder.state !== "inactive") {
+      // Stop the audio copy first so its last chunk is in before the video finishes.
+      const audioRecorder = audioRecorderRef.current;
+      if (audioRecorder && audioRecorder.state !== "inactive") audioRecorder.stop();
+      recorder.stop();
+    } else cleanup();
   }, [cleanup]);
 
   const start = useCallback(
@@ -107,16 +124,47 @@ export function useScreenRecorder(onFinished: (blob: Blob, extension: string, se
 
         const recorder = new MediaRecorder(new MediaStream(tracks), { mimeType });
         chunksRef.current = [];
+        audioChunksRef.current = [];
+        audioDoneRef.current = Promise.resolve();
+
+        // A second, speech-only recording at a low bitrate for the notes feature.
+        const audioMime = pickAudioMimeType();
+        const audioTracks = tracks.filter((t) => t.kind === "audio");
+        if (audioMime && audioTracks.length > 0) {
+          try {
+            const audioRecorder = new MediaRecorder(new MediaStream(audioTracks), {
+              mimeType: audioMime,
+              audioBitsPerSecond: 32_000,
+            });
+            audioRecorder.ondataavailable = (e) => {
+              if (e.data.size > 0) audioChunksRef.current.push(e.data);
+            };
+            audioDoneRef.current = new Promise<void>((resolve) => {
+              audioRecorder.onstop = () => resolve();
+            });
+            audioRecorder.start(2000);
+            audioRecorderRef.current = audioRecorder;
+          } catch {
+            audioRecorderRef.current = null;
+          }
+        }
         recorder.ondataavailable = (e) => {
           if (e.data.size > 0) chunksRef.current.push(e.data);
         };
-        recorder.onstop = () => {
+        recorder.onstop = async () => {
+          // Wait for the audio copy to hand over its last piece.
+          await Promise.race([audioDoneRef.current, new Promise<void>((r) => setTimeout(r, 3000))]);
           const elapsed = Math.round((Date.now() - startedAtRef.current) / 1000);
           const blob = new Blob(chunksRef.current, { type: mimeType.split(";")[0] });
           const extension = mimeType.startsWith("video/mp4") ? "mp4" : "webm";
           chunksRef.current = [];
+          const audioBlob =
+            audioChunksRef.current.length > 0
+              ? new Blob(audioChunksRef.current, { type: (audioRecorderRef.current?.mimeType || "audio/webm").split(";")[0] })
+              : null;
+          audioChunksRef.current = [];
           cleanup();
-          if (blob.size > 0) finishedRef.current(blob, extension, elapsed);
+          if (blob.size > 0) finishedRef.current(blob, extension, elapsed, audioBlob);
         };
         // The browser's own "Stop sharing" button ends the video track.
         display.getVideoTracks()[0]?.addEventListener("ended", () => stop());
@@ -143,6 +191,8 @@ export function useScreenRecorder(onFinished: (blob: Blob, extension: string, se
   useEffect(() => () => {
     const recorder = recorderRef.current;
     if (recorder) recorder.onstop = null;
+    const audioRecorder = audioRecorderRef.current;
+    if (audioRecorder && audioRecorder.state !== "inactive") audioRecorder.stop();
     cleanup();
   }, [cleanup]);
 

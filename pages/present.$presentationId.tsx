@@ -33,6 +33,7 @@ import { useTouchMode } from "../helpers/useTouchMode";
 import { isScreenRecordingSupported, useScreenRecorder } from "../helpers/useScreenRecorder";
 import { AlarmClockWarning } from "../components/AlarmClockWarning";
 import { SessionSummary, type SessionSummaryData } from "../components/SessionSummary";
+import { SessionNotesDialog } from "../components/SessionNotesDialog";
 import styles from "./present.$presentationId.module.css";
 
 function formatMs(ms: number): string {
@@ -147,7 +148,9 @@ export default function PresentPage() {
   const [recCamera, setRecCamera] = useState(false);
   const recordingSupported = useMemo(() => isScreenRecordingSupported() && !isNativeApp(), []);
   const cameraVideoRef = useRef<HTMLVideoElement | null>(null);
-  const recorder = useScreenRecorder((blob, extension, secs) => {
+  const [notesAudio, setNotesAudio] = useState<Blob | null>(null);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const recorder = useScreenRecorder((blob, extension, secs, audio) => {
     const safeTitle = (data?.title ?? "presentation").replace(/[\\/:*?"<>|]+/g, " ").trim() || "presentation";
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -157,7 +160,11 @@ export default function PresentPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    toast.success(`Recording saved (${formatMs(secs * 1000)}). Check your Downloads folder.`);
+    setNotesAudio(audio);
+    toast.success(`Recording saved (${formatMs(secs * 1000)}). Check your Downloads folder.`, {
+      duration: 15000,
+      action: audio ? { label: "Make notes", onClick: () => setNotesOpen(true) } : undefined,
+    });
   });
   useEffect(() => {
     if (cameraVideoRef.current) cameraVideoRef.current.srcObject = recorder.cameraStream;
@@ -1225,6 +1232,13 @@ export default function PresentPage() {
       {summary && (
         <SessionSummary data={summary} onBack={() => void handleLeave()} onPresentAgain={handlePresentAgain} />
       )}
+
+      <SessionNotesDialog
+        open={notesOpen}
+        onOpenChange={setNotesOpen}
+        audio={notesAudio}
+        title={data?.title ?? "Presentation"}
+      />
     </div>
   );
 }
