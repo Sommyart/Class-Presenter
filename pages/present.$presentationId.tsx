@@ -17,6 +17,7 @@ import {
   PanelRightOpen,
   Video,
   Square,
+  MonitorUp,
 } from "lucide-react";
 import { Button } from "../components/Button";
 import { Spinner } from "../components/Spinner";
@@ -148,6 +149,39 @@ export default function PresentPage() {
   const [recCamera, setRecCamera] = useState(false);
   const recordingSupported = useMemo(() => isScreenRecordingSupported() && !isNativeApp(), []);
   const cameraVideoRef = useRef<HTMLVideoElement | null>(null);
+  // Sharing a browser tab or window in place of the slides (for browsing during class).
+  const [shareStream, setShareStream] = useState<MediaStream | null>(null);
+  const shareVideoRef = useRef<HTMLVideoElement | null>(null);
+  const stopShare = useCallback(() => {
+    setShareStream((current) => {
+      current?.getTracks().forEach((t) => t.stop());
+      return null;
+    });
+  }, []);
+  const startShare = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      stream.getVideoTracks()[0]?.addEventListener("ended", () => stopShare());
+      setShareStream(stream);
+    } catch (err) {
+      const name = err instanceof DOMException ? err.name : "";
+      if (name !== "NotAllowedError" && name !== "AbortError") toast.error("Could not start sharing.");
+    }
+  }, [stopShare]);
+  useEffect(() => {
+    if (shareVideoRef.current) shareVideoRef.current.srcObject = shareStream;
+  }, [shareStream]);
+  useEffect(() => () => {
+    shareStream?.getTracks().forEach((t) => t.stop());
+  }, [shareStream]);
+  const shareSupported = useMemo(
+    () =>
+      typeof navigator !== "undefined" &&
+      !!navigator.mediaDevices &&
+      typeof navigator.mediaDevices.getDisplayMedia === "function" &&
+      !isNativeApp(),
+    [],
+  );
   const [notesAudio, setNotesAudio] = useState<Blob | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const recorder = useScreenRecorder((blob, extension, secs, audio) => {
@@ -817,6 +851,15 @@ export default function PresentPage() {
       <audio ref={deckAudioRef} preload="auto" />
 
       <div className={styles.slideArea}>
+        {shareStream && (
+          <video
+            ref={shareVideoRef}
+            className={styles.shareView}
+            autoPlay
+            playsInline
+            onClick={(e) => e.stopPropagation()}
+          />
+        )}
         {currentSlide?.thumbnailUrl ? (
           <div className={styles.stage} style={{ "--dir": direction === "forward" ? 1 : -1 } as React.CSSProperties}>
             {slideAnim.fromUrl && slideAnim.style && (
@@ -1010,6 +1053,20 @@ export default function PresentPage() {
                 />
               )}
             </div>
+          )}
+
+          {!touch && shareSupported && (
+            <Button
+              variant="ghost"
+              size={shareStream ? "sm" : "icon-sm"}
+              onClick={() => (shareStream ? stopShare() : void startShare())}
+              aria-label={shareStream ? "Stop sharing and return to slides" : "Share a tab or window"}
+              title={shareStream ? "Stop sharing and return to slides" : "Share a tab or window"}
+              className={`${styles.controlBtn} ${shareStream ? styles.recordingBtn : ""}`}
+            >
+              <MonitorUp className={styles.controlIcon} />
+              {shareStream && <span>Back to slides</span>}
+            </Button>
           )}
 
           {!touch && recordingSupported && (
