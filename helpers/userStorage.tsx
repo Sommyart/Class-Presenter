@@ -87,7 +87,21 @@ export async function reconcileUserStorage(userId: number): Promise<StorageUsage
     .where("presentations.userId", "=", userId)
     .executeTakeFirst();
 
+  // Saved class recordings (video plus any audio copy kept for notes).
+  const recordingVideoTotal = await db
+    .selectFrom("recordings")
+    .select((eb) => eb.fn.sum<string>("videoSizeBytes").as("total"))
+    .where("userId", "=", userId)
+    .executeTakeFirst();
+  const recordingAudioTotal = await db
+    .selectFrom("recordings")
+    .select((eb) => eb.fn.sum<string>("audioSizeBytes").as("total"))
+    .where("userId", "=", userId)
+    .executeTakeFirst();
+
   const usedBytes =
+    toNum(recordingVideoTotal?.total) +
+    toNum(recordingAudioTotal?.total) +
     toNum(presentationTotal?.total) +
     toNum(presentationAudioTotal?.total) +
     toNum(thumbnailTotal?.total) +

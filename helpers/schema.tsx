@@ -101,6 +101,24 @@ export interface Presentations {
   userId: number;
 }
 
+export interface Recordings {
+  audioPath: string | null;
+  audioSizeBytes: Generated<Int8>;
+  createdAt: Generated<Timestamp>;
+  durationSeconds: Generated<number>;
+  id: Generated<Int8>;
+  notesError: string | null;
+  notesStartedAt: Timestamp | null;
+  notesStatus: Generated<string>;
+  notesSummary: string | null;
+  notesTranscript: string | null;
+  presentationId: Int8 | null;
+  title: string;
+  userId: number;
+  videoPath: string;
+  videoSizeBytes: Generated<Int8>;
+}
+
 export interface Sessions {
   createdAt: Generated<Timestamp | null>;
   expiresAt: Timestamp;
@@ -157,6 +175,7 @@ export interface DB {
   oauthStates: OauthStates;
   passwordResets: PasswordResets;
   presentations: Presentations;
+  recordings: Recordings;
   sessions: Sessions;
   slides: Slides;
   userPasswords: UserPasswords;

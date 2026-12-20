@@ -1,6 +1,6 @@
 import React, { ReactNode, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LayoutGrid, Presentation, Settings as SettingsIcon, LogOut, Download, Menu } from "lucide-react";
+import { LayoutGrid, Presentation, Settings as SettingsIcon, LogOut, Download, Menu, Video } from "lucide-react";
 import { toast } from "sonner";
 import { usePwaInstall } from "../helpers/usePwaInstall";
 import { ThemeModeSwitch } from "./ThemeModeSwitch";
@@ -14,6 +14,7 @@ import styles from "./AppShell.module.css";
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutGrid },
   { to: "/presentations", label: "Presentations", icon: Presentation },
+  { to: "/recordings", label: "Recordings", icon: Video },
   { to: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 

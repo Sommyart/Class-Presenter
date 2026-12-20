@@ -98,11 +98,21 @@ export async function getUrl(args: {
   visibility: Visibility;
   filename: string;
   expiresInSeconds?: number;
+  /** When set, the browser saves the file under this name instead of playing it. */
+  downloadName?: string;
 }): Promise<{ ok: true; url: string } | { ok: false }> {
   try {
     const url = await getSignedUrl(
       s3(),
-      new GetObjectCommand({ Bucket: bucket(), Key: args.filename }),
+      new GetObjectCommand({
+        Bucket: bucket(),
+        Key: args.filename,
+        ...(args.downloadName
+          ? {
+              ResponseContentDisposition: `attachment; filename="${args.downloadName.replace(/[^\w. -]+/g, "_")}"`,
+            }
+          : {}),
+      }),
       { expiresIn: args.expiresInSeconds ?? 3600 },
     );
     return { ok: true, url };

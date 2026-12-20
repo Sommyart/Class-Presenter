@@ -35,6 +35,7 @@ import { isScreenRecordingSupported, useScreenRecorder } from "../helpers/useScr
 import { AlarmClockWarning } from "../components/AlarmClockWarning";
 import { SessionSummary, type SessionSummaryData } from "../components/SessionSummary";
 import { SessionNotesDialog } from "../components/SessionNotesDialog";
+import { makeRecordingNotes, saveRecording } from "../helpers/recordingsApi";
 import styles from "./present.$presentationId.module.css";
 
 function formatMs(ms: number): string {
@@ -185,20 +186,48 @@ export default function PresentPage() {
   const [notesAudio, setNotesAudio] = useState<Blob | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const recorder = useScreenRecorder((blob, extension, secs, audio) => {
-    const safeTitle = (data?.title ?? "presentation").replace(/[\\/:*?"<>|]+/g, " ").trim() || "presentation";
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${safeTitle} recording.${extension}`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    setNotesAudio(audio);
-    toast.success(`Recording saved (${formatMs(secs * 1000)}). Check your Downloads folder.`, {
-      duration: 15000,
-      action: audio ? { label: "Make notes", onClick: () => setNotesOpen(true) } : undefined,
-    });
+    const title = data?.title ?? "presentation";
+    const saveLocally = () => {
+      const safeTitle = title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "presentation";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${safeTitle} recording.${extension}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    };
+
+    // Save into the app (inside the user's storage allowance), then start the notes.
+    const toastId = toast.loading("Saving your recording to the app. Please keep this page open.");
+    saveRecording({
+      title,
+      presentationId: presentationId ?? null,
+      video: blob,
+      audio,
+      durationSeconds: secs,
+    })
+      .then((recordingId) => {
+        toast.success(`Recording saved (${formatMs(secs * 1000)}).`, {
+          id: toastId,
+          duration: 20000,
+          action: { label: "Open Recordings", onClick: () => window.open("/recordings", "_blank") },
+        });
+        if (audio) {
+          // Notes run on the server, so they finish even if this page is closed.
+          void makeRecordingNotes(recordingId).catch(() => {});
+        }
+      })
+      .catch((err) => {
+        // Never lose a class: keep a copy on the computer if saving fails.
+        saveLocally();
+        setNotesAudio(audio);
+        toast.error(
+          `${err instanceof Error ? err.message : "Could not save the recording."} A copy was downloaded to your computer instead.`,
+          { id: toastId, duration: 20000, action: audio ? { label: "Make notes", onClick: () => setNotesOpen(true) } : undefined },
+        );
+      });
   });
   useEffect(() => {
     if (cameraVideoRef.current) cameraVideoRef.current.srcObject = recorder.cameraStream;

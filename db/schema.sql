@@ -148,3 +148,23 @@ CREATE TABLE IF NOT EXISTS note_usage (
   count   INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, day)
 );
+
+-- Saved class recordings (counted in the user's storage quota).
+CREATE TABLE IF NOT EXISTS recordings (
+  id                BIGSERIAL PRIMARY KEY,
+  user_id           INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  presentation_id   BIGINT REFERENCES presentations(id) ON DELETE SET NULL,
+  title             TEXT NOT NULL,
+  video_path        TEXT NOT NULL,
+  video_size_bytes  BIGINT NOT NULL DEFAULT 0,
+  audio_path        TEXT,
+  audio_size_bytes  BIGINT NOT NULL DEFAULT 0,
+  duration_seconds  INTEGER NOT NULL DEFAULT 0,
+  notes_status      TEXT NOT NULL DEFAULT 'none',
+  notes_summary     TEXT,
+  notes_transcript  TEXT,
+  notes_error       TEXT,
+  notes_started_at  TIMESTAMPTZ,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_recordings_user ON recordings (user_id, created_at DESC);

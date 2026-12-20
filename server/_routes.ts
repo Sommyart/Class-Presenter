@@ -33,7 +33,13 @@ import * as r29 from "../endpoints/presentations/thumbnails_presign_POST";
 import * as r30 from "../endpoints/presentations/update_timers_POST";
 import * as r31 from "../endpoints/presentations/upload_complete_POST";
 import * as r32 from "../endpoints/presentations/upload_init_POST";
-import * as r33 from "../endpoints/storage/usage_GET";
+import * as r33 from "../endpoints/recordings/complete_POST";
+import * as r34 from "../endpoints/recordings/delete_POST";
+import * as r35 from "../endpoints/recordings/list_GET";
+import * as r36 from "../endpoints/recordings/notes_POST";
+import * as r37 from "../endpoints/recordings/presign_POST";
+import * as r38 from "../endpoints/recordings/url_POST";
+import * as r39 from "../endpoints/storage/usage_GET";
 
 export type Handler = { handle: (request: Request) => Promise<Response> };
 
@@ -71,5 +77,11 @@ export const routes: Record<string, Handler> = {
   "POST /presentations/update_timers": r30,
   "POST /presentations/upload_complete": r31,
   "POST /presentations/upload_init": r32,
-  "GET /storage/usage": r33,
+  "POST /recordings/complete": r33,
+  "POST /recordings/delete": r34,
+  "GET /recordings/list": r35,
+  "POST /recordings/notes": r36,
+  "POST /recordings/presign": r37,
+  "POST /recordings/url": r38,
+  "GET /storage/usage": r39,
 };
